@@ -29,15 +29,19 @@ pipeline {
 
         stage('원격 서버 배포') {
             steps {
-                sshagent(credentials: ['A507_SERVER']) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
-                            cd /home/ubuntu &&
-                            sudo docker compose down &&
-                            sudo docker compose pull &&
-                            sudo docker compose up -d
-                        "
-                    '''
+                withCredentials([
+                            string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
+                ]){
+                    sshagent(credentials: ['A507_SERVER']) {
+                        sh '''
+                            ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
+                                cd /home/ubuntu &&
+                                sudo docker compose down &&
+                                sudo docker compose pull &&
+                                sudo docker compose up -d
+                            "
+                        '''
+                    }
                 }
             }
         }
