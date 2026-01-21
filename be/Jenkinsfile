@@ -4,7 +4,10 @@ pipeline {
     stages {
         stage('도커 이미지 빌드') {
             steps {
-                sh 'docker build -t festival .'
+                sh '''
+                cd be
+                docker build -t festival .
+                '''
             }
         }
 
