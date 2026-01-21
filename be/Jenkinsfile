@@ -6,10 +6,7 @@ pipeline {
             steps {
                 sh '''
                 cd be
-                docker buildx build \
-                  --platform linux/amd64 \
-                  -t festival \
-                  --push .
+                docker build -t festival .
                 '''
             }
         }
@@ -35,7 +32,7 @@ pipeline {
                 withCredentials([
                             string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
                 ]){
-                    sshagent(credentials: ['A507_SERVER']) {
+                    sshagent(credentials: ['ssafy_server']) {
                         sh '''
                             ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
                                 cd /home/ubuntu &&
