@@ -19,7 +19,7 @@ pipeline {
                 ]) {
                     sh '''
                         docker login -u $DOCKER_ID -p $DOCKER_PW
-                        docker tag yumyum:latest $DOCKER_ID/festival:latest
+                        docker tag festival:latest $DOCKER_ID/festival:latest
                         docker push $DOCKER_ID/festival:latest
                         docker logout
                     '''
