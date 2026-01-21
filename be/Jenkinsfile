@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('도커 이미지 빌드') {
+            steps {
+                sh 'docker build -t festival .'
+            }
+        }
+
+        stage('도커 이미지 푸시') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'DOCKER_PW', variable: 'DOCKER_PW'),
+                    string(credentialsId: 'DOCKER_ID', variable: 'DOCKER_ID')
+                ]) {
+                    sh '''
+                        docker login -u $DOCKER_ID -p $DOCKER_PW
+                        docker tag yumyum:latest $DOCKER_ID/festival:latest
+                        docker push $DOCKER_ID/festival:latest
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('원격 서버 배포') {
+            steps {
+                sshagent(credentials: ['A507_SERVER']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
+                            cd /home/ubuntu &&
+                            sudo docker compose down &&
+                            sudo docker compose pull &&
+                            sudo docker compose up -d
+                        "
+                    '''
+                }
+            }
+        }
+    }
+}
