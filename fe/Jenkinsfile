@@ -30,8 +30,8 @@ pipeline {
                         echo 'Pushing to Docker Hub...'
                         
                         withCredentials([
-                            string(credentialsId: 'DOCKER_PW', variable: 'DOCKER_PW'),
-                            string(credentialsId: 'DOCKER_ID', variable: 'DOCKER_ID')
+                            string(credentialsId: 'FE_DOCKER_PW', variable: 'DOCKER_PW'),
+                            string(credentialsId: 'FE_DOCKER_ID', variable: 'DOCKER_ID')
                         ]) {
                             // 가져온 변수($DOCKER_ID, $DOCKER_PW)로 로그인
                             sh "docker login -u $DOCKER_ID -p $DOCKER_PW"
