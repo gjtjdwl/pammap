@@ -1,0 +1,43 @@
+package com.ssafy.festival.festival.model;
+
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Festival {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String address;
+
+    private String description;
+    private String organization;
+
+    @Column(length = 11)
+    private String contact;
+
+    @Column(name = "hompage_link")
+    private String homepageLink;
+
+    @Column(name = "sns_link")
+    private String snsLink;
+
+    private LocalDate startDate;
+    private LocalDate endDate;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal longitude;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal latitude;
+
+}
