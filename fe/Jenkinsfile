@@ -53,10 +53,10 @@ pipeline {
                             script {
                             sh """
                                 ssh -o StrictHostKeyChecking=no ubuntu@${SSAFY_SERVER} '
-                                    docker pull ${DOCKER_IMAGE_NAME}:latest
-                                    docker stop fe-container || true
-                                    docker rm fe-container || true
-                                    docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
+                                    sudo docker pull ${DOCKER_IMAGE_NAME}:latest
+                                    sudo docker stop fe-container || true
+                                    sudo docker rm fe-container || true
+                                    sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
                                 '
                             """
                         }
