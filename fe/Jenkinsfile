@@ -15,9 +15,10 @@ pipeline {
                         
                         echo 'Building Docker Image...'
                         // 도커 이미지를 빌드합니다. 태그는 빌드 번호로 매깁니다.
-                        sh "
+                        sh '''
                         cd fe
-                        docker build -t ${DOCKER_IMAGE_NAME}:latest ."
+                        docker build -t ${DOCKER_IMAGE_NAME}:latest .
+                        '''
                     }
                 }
             }
