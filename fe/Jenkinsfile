@@ -1,0 +1,68 @@
+pipeline {
+    agent any
+
+    // 여기가 핵심! 친구한테 물어보고 채워야 하는 변수들입니다.
+    environment {
+        // 1. 도커 허브 이미지 이름 
+        DOCKER_IMAGE_NAME = 'co4331/fe'
+    }
+
+    stages {
+            // 1단계: 도커 이미지 만들기
+            stage('Build Image') {
+                steps {
+                    script {
+                        
+                        echo 'Building Docker Image...'
+                        // 도커 이미지를 빌드합니다. 태그는 빌드 번호로 매깁니다.
+                        sh '''
+                        cd fe
+                        docker build -t ${DOCKER_IMAGE_NAME}:latest .
+                        '''
+                    }
+                }
+            }
+
+            // 2단계: 도커 허브에 올리기
+            stage('Push to Registry') {
+                steps {
+                    script {
+                        echo 'Pushing to Docker Hub...'
+                        
+                        withCredentials([
+                            string(credentialsId: 'FE_DOCKER_PW', variable: 'DOCKER_PW'),
+                            string(credentialsId: 'FE_DOCKER_ID', variable: 'DOCKER_ID')
+                        ]) {
+                            // 가져온 변수($DOCKER_ID, $DOCKER_PW)로 로그인
+                            sh "docker login -u $DOCKER_ID -p $DOCKER_PW"
+                            // 이미지 푸시
+                            sh "docker push ${DOCKER_IMAGE_NAME}:latest"
+                        }
+                    }
+                }
+            }
+
+            // 3단계: 실제 서버에 배포하기
+            stage('Deploy to Server') {
+                steps {
+                    withCredentials([
+                        string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
+                    ])
+                    {
+                        sshagent(credentials: ['ssafy_server']) {                    
+                            script {
+                            sh """
+                                ssh -o StrictHostKeyChecking=no ubuntu@${SSAFY_SERVER} '
+                                    sudo docker pull ${DOCKER_IMAGE_NAME}:latest
+                                    sudo docker stop fe-container || true
+                                    sudo docker rm fe-container || true
+                                    sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
+                                '
+                            """
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
