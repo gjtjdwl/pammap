@@ -44,7 +44,7 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # 공용 파일 복사
-# COPY --from=builder /app/public ./public
+COPY --from=builder /app/public ./public
 
 # [핵심] Standalone 결과물 복사
 # 권한을 nextjs 유저에게 줍니다.
