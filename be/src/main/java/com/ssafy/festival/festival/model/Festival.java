@@ -31,6 +31,8 @@ public class Festival {
     @Column(name = "sns_link")
     private String snsLink;
 
+    private Long price;
+
     private LocalDate startDate;
     private LocalDate endDate;
 
