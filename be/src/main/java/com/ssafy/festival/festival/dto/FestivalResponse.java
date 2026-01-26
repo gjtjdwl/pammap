@@ -2,37 +2,32 @@ package com.ssafy.festival.festival.dto;
 
 import com.ssafy.festival.festival.model.Festival;
 import com.ssafy.festival.festival.model.enums.ProvinceType;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
-public class FestivalResponse {
-    private Long id;
-    private String name;
-    private String address;
-    private ProvinceType province;
-    private String description;
-    private String organization;
-    private String contact;
-    private String homepageLink;
-    private String snsLink;
-    private Long price;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private boolean nowHolding;
-    private BigDecimal longitude;
-    private BigDecimal latitude;
 
-    public static FestivalResponse fromEntity(Festival festival){
+public record FestivalResponse(
+        Long id,
+        String name,
+        String address,
+        ProvinceType province,
+        String description,
+        String organization,
+        String contact,
+        String homepageLink,
+        String snsLink,
+        Long price,
+        LocalDate startDate,
+        LocalDate endDate,
+        boolean nowHolding,
+        BigDecimal longitude,
+        BigDecimal latitude) {
+
+    public static FestivalResponse fromEntity(Festival festival) {
         LocalDate now = LocalDate.now();
         boolean holding = false;
-        if(now.equals(festival.getStartDate()) || now.equals(festival.getEndDate())
+        if (now.equals(festival.getStartDate()) || now.equals(festival.getEndDate())
                 || (now.isAfter(festival.getStartDate()) && now.isBefore(festival.getEndDate()))) holding = true;
 
         return new FestivalResponse(
