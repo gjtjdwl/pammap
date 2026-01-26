@@ -2,7 +2,11 @@
 import { useRouter } from 'next/navigation';
 import SouthKoreaMap from './SouthKoreaSvgComponent';
 
-export default function MapComponent() {
+interface MapComponentProps {
+  selectedRegion?: string;
+}
+
+export default function MapComponent({ selectedRegion }: MapComponentProps) {
   const router = useRouter();
 
   const handleRegionClick = (region: string) => {
@@ -19,7 +23,7 @@ export default function MapComponent() {
         </p>
       </div>
       <div className="w-full h-auto p-4">
-        <SouthKoreaMap onRegionClick={handleRegionClick} />
+        <SouthKoreaMap onRegionClick={handleRegionClick} selectedRegion={selectedRegion} />
       </div>
     </div>
   );

@@ -2,12 +2,18 @@
 
 interface MapProps {
   onRegionClick?: (regionName: string) => void;
+  selectedRegion?: string;
 }
 
-export default function SouthKoreaMap({ onRegionClick }: MapProps) {
+export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProps) {
   // 공통 스타일: 기본 회색, 호버 시 인디고색, 클릭 커서, 색상 전환 애니메이션
-  const groupClass =
-    'fill-gray-200 hover:fill-indigo-500 cursor-pointer transition-colors duration-200 stroke-white stroke-[0.5]';
+  const getGroupClass = (region: string) => {
+    const isSelected = selectedRegion === region;
+    const baseClass =
+      'cursor-pointer transition-colors duration-200 stroke-white stroke-[0.5] hover:fill-indigo-500';
+    const fillClass = isSelected ? 'fill-sky-400' : 'fill-gray-200';
+    return `${baseClass} ${fillClass}`;
+  };
 
   const handleClick = (region: string) => {
     if (onRegionClick) onRegionClick(region);
@@ -19,7 +25,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       viewBox="-30 150 530 660" // 좌표값에 맞춰 뷰박스 조정함 (원본 비율 유지)
     >
       {/* 서울 */}
-      <g onClick={() => handleClick('서울')} className={groupClass}>
+      <g onClick={() => handleClick('서울')} className={getGroupClass('서울')}>
         <title>서울특별시</title>
         <path
           id="KR-11"
@@ -28,7 +34,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 경기 */}
-      <g onClick={() => handleClick('경기')} className={groupClass}>
+      <g onClick={() => handleClick('경기')} className={getGroupClass('경기')}>
         <title>경기도/인천</title>
         <path
           id="KR-41"
@@ -41,7 +47,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 강원 */}
-      <g onClick={() => handleClick('강원')} className={groupClass}>
+      <g onClick={() => handleClick('강원')} className={getGroupClass('강원')}>
         <title>강원도</title>
         <path
           id="KR-42"
@@ -50,7 +56,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 충북 */}
-      <g onClick={() => handleClick('충북')} className={groupClass}>
+      <g onClick={() => handleClick('충북')} className={getGroupClass('충북')}>
         <title>충청북도</title>
         <path
           id="KR-43"
@@ -59,7 +65,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 충남 */}
-      <g onClick={() => handleClick('충남')} className={groupClass}>
+      <g onClick={() => handleClick('충남')} className={getGroupClass('충남')}>
         <title>충청남도/대전/세종</title>
         <path
           id="KR-44"
@@ -76,7 +82,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 전북 */}
-      <g onClick={() => handleClick('전북')} className={groupClass}>
+      <g onClick={() => handleClick('전북')} className={getGroupClass('전북')}>
         <title>전라북도</title>
         <path
           id="KR-45"
@@ -85,7 +91,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 전남 */}
-      <g onClick={() => handleClick('전남')} className={groupClass}>
+      <g onClick={() => handleClick('전남')} className={getGroupClass('전남')}>
         <title>전라남도/광주</title>
         <path
           id="KR-46"
@@ -98,7 +104,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 경북 */}
-      <g onClick={() => handleClick('경북')} className={groupClass}>
+      <g onClick={() => handleClick('경북')} className={getGroupClass('경북')}>
         <title>경상북도/대구</title>
         <path
           id="KR-47"
@@ -112,7 +118,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 경남 */}
-      <g onClick={() => handleClick('경남')} className={groupClass}>
+      <g onClick={() => handleClick('경남')} className={getGroupClass('경남')}>
         <title>경상남도/부산/울산</title>
         <path
           id="KR-48"
@@ -129,7 +135,7 @@ export default function SouthKoreaMap({ onRegionClick }: MapProps) {
       </g>
 
       {/* 제주 */}
-      <g onClick={() => handleClick('제주')} className={groupClass}>
+      <g onClick={() => handleClick('제주')} className={getGroupClass('제주')}>
         <title>제주특별자치도</title>
         <path
           id="KR-49"
