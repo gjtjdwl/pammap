@@ -13,31 +13,46 @@ interface FestivalProps {
 }
 
 export default function FestivalCard({ data }: FestivalProps) {
+  if (!data) {
+    return (
+      <div className="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl h-full flex items-center justify-center p-8 text-center">
+        <div>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">🗺️</h1>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">지역을 선택해주세요</h2>
+          <p className="text-gray-600 whitespace-pre-wrap leading-relaxed">
+            왼쪽 지도에서 원하는 지역을 클릭하면{'\n'}
+            해당 지역의 대표 축제 정보를 확인할 수 있습니다
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
       {/* Header */}
       <div className="p-8 pb-6">
-        <p className="text-sm text-gray-600 mb-2">{data?.description}</p>
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">{data?.title}</h1>
+        <p className="text-sm text-gray-600 mb-2">{data.description}</p>
+        <h1 className="text-4xl font-bold text-gray-900 mb-6">{data.title}</h1>
 
         <div className="flex gap-3 mb-4">
           <span className="bg-pink-500 text-white px-6 py-2 rounded-full text-sm font-medium">
-            {data?.location}
+            {data.location}
           </span>
           <span className="border-2 border-gray-300 px-4 py-2 rounded-full text-sm flex items-center gap-2">
-            <span className="text-gray-700">-19° | -6°</span>
+            <span className="text-gray-700">{data.temp}</span>
           </span>
         </div>
 
-        <p className="text-gray-700 font-medium">2026.01.10 ~ 2026.02.01</p>
+        <p className="text-gray-700 font-medium">{data.period}</p>
       </div>
 
       {/* Image */}
-      <div className="relative h-64 bg-gradient-to-br ">
+      <div className="relative h-64 bg-gradient-to-br from-blue-50 to-blue-100">
         <Image
-          src={data?.imgSrc || '/defaultImg.png'}
-          alt={data?.title || '축제 이미지'}
-          className="object-contain"
+          src={data.imgSrc || '/defaultImg.png'}
+          alt={data.title || '축제 이미지'}
+          className="object-contain p-4"
           fill
         />
       </div>
@@ -49,7 +64,7 @@ export default function FestivalCard({ data }: FestivalProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-3 mb-6">
-          {data?.programs.map((program, index) => (
+          {data.programs.map((program, index) => (
             <button
               key={index}
               className="px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-700 hover:border-pink-500 hover:text-pink-500 transition-colors text-left"
