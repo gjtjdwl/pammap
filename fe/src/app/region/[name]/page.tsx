@@ -1,5 +1,5 @@
-import FestivalCard from '@/component/home/FestivalCard';
-import MapCard from '@/component/home/MapCard';
+import FestivalCard from '@/components/home/FestivalCard';
+import MapCard from '@/components/home/MapCard';
 import { Metadata } from 'next';
 
 // SEO 메타데이터
