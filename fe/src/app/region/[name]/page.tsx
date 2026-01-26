@@ -44,7 +44,7 @@ export default async function RegionPage({
     <main className="min-h-screen bg-black flex items-center justify-center p-4">
       <div className="flex flex-row gap-8 w-full max-w-7xl justify-center items-stretch">
         <div className="flex-1 flex justify-center">
-          <MapComponent />
+          <MapComponent selectedRegion={regionKey} />
         </div>
         <div className="flex-1 flex justify-center">
           <FestivalCard data={data} />
