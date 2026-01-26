@@ -25,7 +25,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       viewBox="-30 150 530 660" // 좌표값에 맞춰 뷰박스 조정함 (원본 비율 유지)
     >
       {/* 경기 */}
-      <g onClick={() => handleClick('경기')} className={getGroupClass('경기')}>
+      <g onClick={() => handleClick('gyeonggi')} className={getGroupClass('gyeonggi')}>
         <title>서울/경기</title>
         <path
           id="KR-11"
@@ -42,7 +42,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 강원 */}
-      <g onClick={() => handleClick('강원')} className={getGroupClass('강원')}>
+      <g onClick={() => handleClick('gangwon')} className={getGroupClass('gangwon')}>
         <title>강원도</title>
         <path
           id="KR-42"
@@ -51,7 +51,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 충북 */}
-      <g onClick={() => handleClick('충북')} className={getGroupClass('충북')}>
+      <g onClick={() => handleClick('chungbuk')} className={getGroupClass('chungbuk')}>
         <title>충청북도</title>
         <path
           id="KR-43"
@@ -60,7 +60,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 충남 */}
-      <g onClick={() => handleClick('충남')} className={getGroupClass('충남')}>
+      <g onClick={() => handleClick('chungnam')} className={getGroupClass('chungnam')}>
         <title>충청남도/대전/세종</title>
         <path
           id="KR-44"
@@ -77,7 +77,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 전북 */}
-      <g onClick={() => handleClick('전북')} className={getGroupClass('전북')}>
+      <g onClick={() => handleClick('jeonbuk')} className={getGroupClass('jeonbuk')}>
         <title>전라북도</title>
         <path
           id="KR-45"
@@ -86,7 +86,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 전남 */}
-      <g onClick={() => handleClick('전남')} className={getGroupClass('전남')}>
+      <g onClick={() => handleClick('jeonnam')} className={getGroupClass('jeonnam')}>
         <title>전라남도/광주</title>
         <path
           id="KR-46"
@@ -99,7 +99,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 경북 */}
-      <g onClick={() => handleClick('경북')} className={getGroupClass('경북')}>
+      <g onClick={() => handleClick('gyeongbuk')} className={getGroupClass('gyeongbuk')}>
         <title>경상북도/대구</title>
         <path
           id="KR-47"
@@ -113,7 +113,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 경남 */}
-      <g onClick={() => handleClick('경남')} className={getGroupClass('경남')}>
+      <g onClick={() => handleClick('gyeongnam')} className={getGroupClass('gyeongnam')}>
         <title>경상남도/부산/울산</title>
         <path
           id="KR-48"
@@ -130,7 +130,7 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
       </g>
 
       {/* 제주 */}
-      <g onClick={() => handleClick('제주')} className={getGroupClass('제주')}>
+      <g onClick={() => handleClick('jeju')} className={getGroupClass('jeju')}>
         <title>제주특별자치도</title>
         <path
           id="KR-49"
