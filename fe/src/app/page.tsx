@@ -1,6 +1,12 @@
+'use client';
+
+import { festivals, Festival } from '@/data/festivalData';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import HeaderNav from '@/components/layout/HeaderNav';
+import { Metadata } from 'next';
 import FestivalCard from '@/component/home/FestivalCard';
 import MapCard from '@/component/home/MapCard';
-import { Metadata } from 'next';
 
 // SEO 메타데이터
 export const metadata: Metadata = {
@@ -9,6 +15,25 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const router = useRouter();
+
+  // 아무 지역도 선택되지 않은 상태(null)로 시작하여 지역 차별을 방지합니다.
+  const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
+
+  const handleRegionClick = (festival: Festival) => {
+    setSelectedFestival(festival);
+  };
+
+  const handleTabChange = (tab: 'realtime' | 'detail') => {
+    if (!selectedFestival) return;
+
+    if (tab === 'realtime') {
+      router.push(`/festival/${selectedFestival.id}`);
+    } else {
+      router.push(`/festival/${selectedFestival.id}?tab=detail`);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-black flex items-center justify-center p-4">
       <div className="flex flex-row gap-8 w-full max-w-7xl justify-center items-stretch">
