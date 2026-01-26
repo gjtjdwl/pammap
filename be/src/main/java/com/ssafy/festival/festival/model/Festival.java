@@ -60,4 +60,7 @@ public class Festival {
     @OneToMany(mappedBy = "festival")
     List<Zone> zones = new ArrayList<>();
 
+    @OneToMany(mappedBy = "festival")
+    List<Facility> facilities = new ArrayList<>();
+
 }

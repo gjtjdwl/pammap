@@ -94,5 +94,19 @@ public class FestivalController {
         return ResponseEntity.ok(festivalService.getFestivalZonesById(festivalId));
     }
 
+    @Operation(summary = "id로 축제 편의시설 목록 조회", description = "축제 id를 path variable로 전달 시 해당 축제에 존재하는 편의시설 목록 반환")
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(
+                    array = @ArraySchema(
+                            schema = @Schema(implementation = FestivalZoneResponse.class)
+                    )
+            )
+    )
+    @GetMapping("/{festivalId}/map/facilities")
+    public ResponseEntity<?> getFestivalFacillitiesById(
+            @PathVariable(required = true, name = "festivalId")Long festivalId){
+        return ResponseEntity.ok(festivalService.getFestivalFacillitiesById(festivalId));
+    }
+
 
 }

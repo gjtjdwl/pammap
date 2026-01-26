@@ -1,15 +1,9 @@
 package com.ssafy.festival.festival.service;
 
 import com.ssafy.festival.festival.dto.*;
-import com.ssafy.festival.festival.model.Festival;
-import com.ssafy.festival.festival.model.Image;
-import com.ssafy.festival.festival.model.Program;
-import com.ssafy.festival.festival.model.Zone;
+import com.ssafy.festival.festival.model.*;
 import com.ssafy.festival.festival.model.enums.ProvinceType;
-import com.ssafy.festival.festival.repository.FestivalRepository;
-import com.ssafy.festival.festival.repository.ImageRepository;
-import com.ssafy.festival.festival.repository.ProgramRepository;
-import com.ssafy.festival.festival.repository.ZoneRepository;
+import com.ssafy.festival.festival.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +16,7 @@ public class FestivalService {
     private final ImageRepository imageRepository;
     private final ProgramRepository programRepository;
     private final ZoneRepository zoneRepository;
+    private final FacilityReposittory facilityReposittory;
 
     public List<FestivalResponse> getFestivalList(ProvinceType province){
         List<Festival> festivalList = festivalRepository.findByProvince(province);
@@ -55,6 +50,13 @@ public class FestivalService {
         List<Zone> zoneList = zoneRepository.findByIdWithSpots(festivalId);
         return zoneList.stream()
                 .map(FestivalZoneResponse::fromEntity)
+                .toList();
+    }
+
+    public List<FestivalFacilityResponse> getFestivalFacillitiesById(Long festivalId){
+        List<Facility> facilityList = facilityReposittory.findByName(festivalId);
+        return facilityList.stream()
+                .map(FestivalFacilityResponse::fromEntity)
                 .toList();
     }
 }
