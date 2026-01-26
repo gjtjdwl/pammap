@@ -1,4 +1,6 @@
+'use client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 interface FestivalProps {
   data?: {
@@ -13,6 +15,8 @@ interface FestivalProps {
 }
 
 export default function FestivalCard({ data }: FestivalProps) {
+  const router = useRouter();
+
   if (!data) {
     return (
       <div className="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl h-full flex items-center justify-center p-8 text-center">
@@ -29,7 +33,23 @@ export default function FestivalCard({ data }: FestivalProps) {
   }
 
   return (
-    <div className="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+    <div className="relative max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <button
+        onClick={() => router.push('/')}
+        className="absolute top-6 right-6 p-2 text-gray-400 hover:text-gray-600 transition-colors z-10"
+        aria-label="닫기"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={2}
+          stroke="currentColor"
+          className="w-6 h-6"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
       {/* Header */}
       <div className="p-8 pb-6">
         <p className="text-sm text-gray-600 mb-2">{data.description}</p>
