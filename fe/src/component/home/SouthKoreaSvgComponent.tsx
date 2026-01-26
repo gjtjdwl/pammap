@@ -1,12 +1,10 @@
 'use client';
-import React from 'react';
 
 interface MapProps {
-  className?: string;
   onRegionClick?: (regionName: string) => void;
 }
 
-export default function SouthKoreaMap({ className, onRegionClick }: MapProps) {
+export default function SouthKoreaMap({ onRegionClick }: MapProps) {
   // 공통 스타일: 기본 회색, 호버 시 인디고색, 클릭 커서, 색상 전환 애니메이션
   const groupClass =
     'fill-gray-200 hover:fill-indigo-500 cursor-pointer transition-colors duration-200 stroke-white stroke-[0.5]';
@@ -18,8 +16,7 @@ export default function SouthKoreaMap({ className, onRegionClick }: MapProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 524 635" // 좌표값에 맞춰 뷰박스 조정함 (원본 비율 유지)
-      className={className}
+      viewBox="-30 150 530 660" // 좌표값에 맞춰 뷰박스 조정함 (원본 비율 유지)
     >
       {/* 서울 */}
       <g onClick={() => handleClick('서울')} className={groupClass}>

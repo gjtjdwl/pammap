@@ -48,12 +48,13 @@ export default function FestivalCard({ data }: FestivalProps) {
       </div>
 
       {/* Image */}
-      <div className="relative h-64 bg-gradient-to-br from-blue-50 to-blue-100">
+      <div className="relative h-64 bg-gradient-to-br">
         <Image
           src={data.imgSrc || '/defaultImg.png'}
           alt={data.title || '축제 이미지'}
           className="object-contain p-4"
           fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       </div>
 
