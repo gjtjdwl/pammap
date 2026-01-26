@@ -1,9 +1,6 @@
 package com.ssafy.festival.festival.controller;
 
-import com.ssafy.festival.festival.dto.FestivalDetailResponse;
-import com.ssafy.festival.festival.dto.FestivalProgramResponse;
-import com.ssafy.festival.festival.dto.FestivalResponse;
-import com.ssafy.festival.festival.dto.ImageResponse;
+import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.model.enums.ProvinceType;
 import com.ssafy.festival.festival.service.FestivalService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -82,5 +79,20 @@ public class FestivalController {
             @PathVariable(required = true, name = "festivalId")Long festivalId){
         return ResponseEntity.ok(festivalService.getFestivalProgramById(festivalId));
     }
+
+    @Operation(summary = "id로 축제 존 목록 조회", description = "축제 id를 path variable로 전달 시 해당 축제에 존재하는 존(zone) 목록 반환")
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(
+                    array = @ArraySchema(
+                            schema = @Schema(implementation = FestivalZoneResponse.class)
+                    )
+            )
+    )
+    @GetMapping("/{festivalId}/map/zones")
+    public ResponseEntity<?> getFestivalZonesById(
+            @PathVariable(required = true, name = "festivalId")Long festivalId){
+        return ResponseEntity.ok(festivalService.getFestivalZonesById(festivalId));
+    }
+
 
 }
