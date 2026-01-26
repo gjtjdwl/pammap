@@ -1,12 +1,12 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import SouthKoreaMap from './SouthKoreaSvgComponent';
+import SouthKoreaMap from './SouthKoreaMap';
 
-interface MapComponentProps {
+interface MapCardProps {
   selectedRegion?: string;
 }
 
-export default function MapComponent({ selectedRegion }: MapComponentProps) {
+export default function MapCard({ selectedRegion }: MapCardProps) {
   const router = useRouter();
 
   const handleRegionClick = (region: string) => {

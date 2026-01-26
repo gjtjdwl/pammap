@@ -1,5 +1,5 @@
-import FestivalCard from '@/component/home/FestivalCardComponent';
-import MapComponent from '@/component/home/MapComponent';
+import FestivalCard from '@/component/home/FestivalCard';
+import MapCard from '@/component/home/MapCard';
 import { Metadata } from 'next';
 
 // SEO 메타데이터
@@ -44,7 +44,7 @@ export default async function RegionPage({
     <main className="min-h-screen bg-black flex items-center justify-center p-4">
       <div className="flex flex-row gap-8 w-full max-w-7xl justify-center items-stretch">
         <div className="flex-1 flex justify-center">
-          <MapComponent selectedRegion={regionKey} />
+          <MapCard selectedRegion={regionKey} />
         </div>
         <div className="flex-1 flex justify-center">
           <FestivalCard data={data} />
