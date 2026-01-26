@@ -38,3 +38,9 @@ out/
 
 ### env ###
 **/.env
+
+### Local Development ###
+db_data/
+docker-compose-local.yml
+src/main/resources/application-local.properties
+AIguideLine/
