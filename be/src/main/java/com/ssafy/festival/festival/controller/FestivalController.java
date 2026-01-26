@@ -121,5 +121,17 @@ public class FestivalController {
         return ResponseEntity.ok(festivalService.getFestivalFacillitiesById(festivalId, category));
     }
 
+    @GetMapping("/{festivalId}/weather")
+    @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+    @Parameter(name = "festivalId", description = "축제 ID")
+    @Parameter(name = "date", description = "날짜")
+    public ResponseEntity<?> getFestivalWeatherById(
+            @PathVariable(required = true, name = "festivalId")Long festivalId,
+            @RequestParam(required = false, name = "date") LocalDate date){
+        // TODO: 날씨 API 연동 필요
+        if(date == null) date = LocalDate.now();
+        return ResponseEntity.ok().build();
+    }
+
 
 }
