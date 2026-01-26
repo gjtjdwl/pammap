@@ -1,15 +1,13 @@
 package com.ssafy.festival.festival.dto;
 
 import com.ssafy.festival.festival.model.Festival;
-import com.ssafy.festival.festival.model.ImageType;
-import com.ssafy.festival.festival.model.ProvinceType;
+import com.ssafy.festival.festival.model.enums.ProvinceType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Getter
 @NoArgsConstructor

@@ -1,9 +1,7 @@
 package com.ssafy.festival.festival.dto;
 
 import com.ssafy.festival.festival.model.Image;
-import com.ssafy.festival.festival.model.ImageType;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import com.ssafy.festival.festival.model.enums.ImageType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

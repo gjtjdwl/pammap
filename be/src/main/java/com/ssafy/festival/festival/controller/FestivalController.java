@@ -4,7 +4,7 @@ import com.ssafy.festival.festival.dto.FestivalDetailResponse;
 import com.ssafy.festival.festival.dto.FestivalProgramResponse;
 import com.ssafy.festival.festival.dto.FestivalResponse;
 import com.ssafy.festival.festival.dto.ImageResponse;
-import com.ssafy.festival.festival.model.ProvinceType;
+import com.ssafy.festival.festival.model.enums.ProvinceType;
 import com.ssafy.festival.festival.service.FestivalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

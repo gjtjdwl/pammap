@@ -1,6 +1,7 @@
 package com.ssafy.festival.festival.model;
 
 
+import com.ssafy.festival.festival.model.enums.ProvinceType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -55,5 +56,8 @@ public class Festival {
 
     @OneToMany(mappedBy = "festival")
     List<Program> programs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "festival")
+    List<Zone> zones = new ArrayList<>();
 
 }

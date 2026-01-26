@@ -7,7 +7,7 @@ import com.ssafy.festival.festival.dto.ImageResponse;
 import com.ssafy.festival.festival.model.Festival;
 import com.ssafy.festival.festival.model.Image;
 import com.ssafy.festival.festival.model.Program;
-import com.ssafy.festival.festival.model.ProvinceType;
+import com.ssafy.festival.festival.model.enums.ProvinceType;
 import com.ssafy.festival.festival.repository.FestivalRepository;
 import com.ssafy.festival.festival.repository.ImageRepository;
 import com.ssafy.festival.festival.repository.ProgramRepository;
