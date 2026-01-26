@@ -6,6 +6,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -19,7 +21,7 @@ public class Festival {
     private String name;
     private String address;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     private ProvinceType province;
 
     private String description;
@@ -44,5 +46,11 @@ public class Festival {
 
     @Column(precision = 10, scale = 2)
     private BigDecimal latitude;
+
+    @OneToMany(mappedBy = "festival")
+    List<Image> images = new ArrayList<>();
+
+    @OneToMany(mappedBy = "festival")
+    List<Program> programs = new ArrayList<>();
 
 }
