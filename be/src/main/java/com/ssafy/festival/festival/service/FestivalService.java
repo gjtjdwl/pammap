@@ -2,11 +2,13 @@ package com.ssafy.festival.festival.service;
 
 import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.model.*;
+import com.ssafy.festival.festival.model.enums.FacilityCategory;
 import com.ssafy.festival.festival.model.enums.ProvinceType;
 import com.ssafy.festival.festival.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -36,8 +38,10 @@ public class FestivalService {
         return FestivalDetailResponse.fromEntity(festival);
     }
 
-    public List<FestivalProgramResponse> getFestivalProgramById(Long festivalId){
-        List<Program> programList = programRepository.findByFestivalIdOrderByStartTime(festivalId);
+    public List<FestivalProgramResponse> getFestivalProgramById(Long festivalId, LocalDate date){
+        List<Program> programList;
+        if(date != null) programList = programRepository.findByFestivalIdAndDateOrderByStartTime(festivalId, date);
+        else programList = programRepository.findByFestivalIdOrderByStartTime(festivalId);
         for(Program p : programList){
             System.out.println(p.toString());
         }
@@ -53,8 +57,10 @@ public class FestivalService {
                 .toList();
     }
 
-    public List<FestivalFacilityResponse> getFestivalFacillitiesById(Long festivalId){
-        List<Facility> facilityList = facilityReposittory.findByName(festivalId);
+    public List<FestivalFacilityResponse> getFestivalFacillitiesById(Long festivalId, FacilityCategory category){
+        List<Facility> facilityList;
+        if(category != null) facilityList = facilityReposittory.findByFestivalIdAndCategory(festivalId, category);
+        else facilityList = facilityReposittory.findByFestivalId(festivalId);
         return facilityList.stream()
                 .map(FestivalFacilityResponse::fromEntity)
                 .toList();
