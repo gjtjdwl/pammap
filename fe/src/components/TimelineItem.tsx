@@ -35,9 +35,9 @@ export default function TimelineItem({
       {/* 시간 축 */}
       <div className="w-[60px] flex-shrink-0 relative flex flex-col">
         {/* 시간 텍스트 */}
-        <div className="h-6 flex items-center">
+        <div className="h-6 flex items-start pt-[5px]">
           {isFirstInGroup && (
-            <span className="text-[#747474] font-bold text-[14px] bg-white pr-[5px] relative z-20">
+            <span className="text-[#747474] font-bold text-[14px] bg-white pr-[5px] relative z-20 leading-none">
               {timeLabel}
             </span>
           )}
@@ -68,30 +68,31 @@ export default function TimelineItem({
               <span
                 className={`${
                   isInProgress ? 'bg-[#FFC83D]' : 'bg-[#747474]'
-                } text-white text-[12px] font-bold px-2 py-0.5 rounded-[5px]`}
+                } text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]`}
               >
                 {isInProgress ? '진행 중' : '예정'}
               </span>
             </div>
           )}
 
-          <span
-            className={`text-[14px] font-bold mb-1 ${
-              isEnded ? 'text-[#D9D9D9]' : 'text-[#000000]'
-            }`}
-          >
-            {program.title}
-          </span>
+          <div className="flex flex-col gap-[5px]">
+            <span
+              className={`text-[14px] font-bold ${isEnded ? 'text-[#D9D9D9]' : 'text-[#000000]'}`}
+            >
+              {program.title}
+            </span>
 
-          <div
-            className={`text-[12px] flex flex-col gap-0.5 ${
-              isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'
-            }`}
-          >
-            <span>
+            <span
+              className={`text-[12px] font-normal ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+            >
               {program.startTime} - {program.endTime}
             </span>
-            <span className="font-bold">{program.location}</span>
+
+            <span
+              className={`text-[12px] font-medium ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+            >
+              {program.location}
+            </span>
           </div>
         </div>
       </div>
