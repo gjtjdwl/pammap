@@ -19,6 +19,9 @@ public class Festival {
     private String name;
     private String address;
 
+    @Enumerated(EnumType.ORDINAL)
+    private ProvinceType province;
+
     private String description;
     private String organization;
 
