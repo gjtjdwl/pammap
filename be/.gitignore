@@ -38,3 +38,6 @@ out/
 
 ### env ###
 **/.env
+
+### Local Development ###
+db_data/
