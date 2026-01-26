@@ -45,10 +45,10 @@ public class Festival {
     private LocalDate startDate;
     private LocalDate endDate;
 
-    @Column(precision = 10, scale = 2)
+    @Column(precision = 17, scale = 14)
     private BigDecimal longitude;
 
-    @Column(precision = 10, scale = 2)
+    @Column(precision = 17, scale = 14)
     private BigDecimal latitude;
 
     @OneToMany(mappedBy = "festival")
