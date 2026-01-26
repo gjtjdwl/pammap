@@ -9,7 +9,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Tailwind의 기본 sans 폰트를 Pretendard로 교체 */
   --font-sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto,
     'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
@@ -26,6 +25,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  /* 모든 텍스트에 Pretendard 적용 */
   font-family: var(--font-sans);
 }
