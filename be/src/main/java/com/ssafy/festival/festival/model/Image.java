@@ -1,5 +1,6 @@
 package com.ssafy.festival.festival.model;
 
+import com.ssafy.festival.festival.model.enums.ImageType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

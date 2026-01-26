@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.model.enums;
 
 public enum ImageType {
     POSTER,

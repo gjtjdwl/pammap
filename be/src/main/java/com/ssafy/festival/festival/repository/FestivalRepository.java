@@ -1,10 +1,9 @@
 package com.ssafy.festival.festival.repository;
 
 import com.ssafy.festival.festival.model.Festival;
-import com.ssafy.festival.festival.model.ProvinceType;
+import com.ssafy.festival.festival.model.enums.ProvinceType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
