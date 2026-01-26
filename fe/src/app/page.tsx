@@ -1,6 +1,3 @@
-import { festivals, Festival } from '@/data/festivalData';
-// import { useRouter } from 'next/navigation';
-// import { useState } from 'react';
 import HeaderNav from '@/components/layout/HeaderNav';
 import { Metadata } from 'next';
 import FestivalCard from '@/components/home/FestivalCard';
@@ -13,38 +10,31 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  /*const router = useRouter();
-
-  // 아무 지역도 선택되지 않은 상태(null)로 시작하여 지역 차별을 방지합니다.
-  const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
-
-  const handleRegionClick = (festival: Festival) => {
-    setSelectedFestival(festival);
-  };
-
-  const handleTabChange = (tab: 'realtime' | 'detail') => {
-    if (!selectedFestival) return;
-
-    if (tab === 'realtime') {
-      router.push(`/festival/${selectedFestival.id}`);
-    } else {
-      router.push(`/festival/${selectedFestival.id}?tab=detail`);
-    }
-  };*/
-
   return (
     <>
-      <HeaderNav />
-      <main className="min-h-screen bg-black flex items-center justify-center p-4">
-        <div className="flex flex-row gap-8 w-full max-w-7xl justify-center items-stretch">
-          <div className="flex-1 flex justify-center">
-            <MapCard />
+      <div className="min-h-screen bg-gray-50">
+        {/* selectedFestival이 null이면 내부 로직에 의해 
+                로고를 제외한 우측 메뉴가 렌더링되지 않도록 설정
+            */}
+        <HeaderNav />
+
+        <main className="max-w-7xl mx-auto p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* 왼쪽: 지도 영역 */}
+            <div className="bg-white rounded-3xl shadow-sm p-10 border border-gray-100 h-full">
+              <div className="mb-8 text-center">
+                <h2 className="text-2xl font-bold text-gray-800">지도로 찾기</h2>
+                <p className="text-gray-400 mt-2">확인하고 싶은 지역을 클릭해 주세요</p>
+                <MapCard />
+              </div>
+            </div>
+            {/* 아무것도 선택하지 않았을 때의 화면 (Empty State) */}
+            <div className="h-full min-h-[550px]">
+              <FestivalCard />
+            </div>
           </div>
-          <div className="flex-1 flex justify-center">
-            <FestivalCard />
-          </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </>
   );
 }
