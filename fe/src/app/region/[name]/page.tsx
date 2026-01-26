@@ -32,9 +32,9 @@ const FESTIVAL_DB: Record<string, any> = {
 export default async function RegionPage({
   params,
 }: {
-  params: Promise<{ name: string }>; // 2. 타입 정의를 Promise로 변경 (Next.js 15 기준)
+  params: Promise<{ name: string }>; // 타입 정의를 Promise로 변경 (Next.js 15 기준)
 }) {
-  // 3. params를 await로 기다려서 꺼내야 합니다.
+  // params를 await로 기다려서 꺼내야 합니다.
   const { name } = await params;
   const regionKey = decodeURIComponent(name);
 
