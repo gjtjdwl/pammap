@@ -9,7 +9,9 @@ export default function MapItem() {
   const mapElement = useRef<HTMLDivElement | null>(null);
   const [map, setMap] = useState<naver.maps.Map | null>(null);
   const markersRef = useRef<naver.maps.Marker[]>([]);
+  const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
+  // 선택된 장소 데이터
   const [selectedPlace, setSelectedPlace] = useState<any | null>(null);
 
   const initMap = () => {
@@ -25,11 +27,12 @@ export default function MapItem() {
     setMap(initialMap);
   };
 
-  // 마커 아이콘 HTML 생성
+  // 1. [시설물 마커] 아이콘 생성 함수
   const getMarkerContent = (category: string, name: string, isSelected: boolean) => {
-    let color = '#3B82F6';
+    let color = '#3B82F6'; // 기본 파랑
     let iconChar = '';
 
+    // 카테고리별 색상 및 아이콘 설정
     if (category.includes('화장실')) {
       color = '#EF4444';
       iconChar = 'WC';
@@ -41,69 +44,189 @@ export default function MapItem() {
       iconChar = '🎣';
     } else if (category.includes('매점') || category.includes('식당')) {
       color = '#F59E0B';
-      iconChar = '🍖';
+      iconChar = '🏪';
     } else if (category.includes('흡연실')) {
       color = '#000000';
       iconChar = '🚬';
     }
 
-    const size = isSelected ? 48 : 32;
-    const fontSize = isSelected ? 18 : 14;
-    const border = isSelected ? '4px solid white' : '2px solid white';
-    const zIndex = isSelected ? '1000' : '100';
+    // [Group A] 크게 보여줄 "주요 시설" 정의
+    const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((keyword) =>
+      category.includes(keyword),
+    );
 
+    // ----------------------------------------------------------------
+    // Case 1: 선택되지 않은 상태 (기본 뷰)
+    // ----------------------------------------------------------------
+    if (!isSelected) {
+      // [A] 주요 시설 -> 큰 아이콘 (이름 숨김, 아이콘으로 식별)
+      if (isBigCategory) {
+        return `
+                <div style="
+                    background-color: ${color}; 
+                    color: white; 
+                    border-radius: 50%; 
+                    width: 36px; height: 36px; 
+                    display: flex; align-items: center; justify-content: center; 
+                    font-size: 16px; font-weight: bold;
+                    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+                    border: 2px solid white;
+                    cursor: pointer;
+                ">
+                    ${iconChar || name[0]}
+                </div>
+            `;
+      }
+
+      // [B] 나머지 액티비티 -> 작은 점(★) + 이름표
+      return `
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <div style="
+                    width: 22px; height: 22px;
+                    background-color: ${color};
+                    color: white;
+                    border: 2px solid white;
+                    border-radius: 50%;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                    display: flex; align-items: center; justify-content: center;
+                    cursor: pointer;
+                ">
+                    
+                </div>
+                <div style="
+                    margin-top: 3px;
+                    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+                    font-size: 11px; font-weight: 700; color: #333;
+                    white-space: nowrap;
+                    background-color: rgba(255,255,255,0.6);
+                    border-radius: 4px;
+                    padding: 0 3px;
+                ">
+                    ${name}
+                </div>
+            </div>
+        `;
+    }
+
+    // ----------------------------------------------------------------
+    // Case 2: 선택된 상태 (공통 - 아주 큰 아이콘 + 상세 라벨)
+    // ----------------------------------------------------------------
+    // 선택되면 구분 없이 모두 커져서 정보를 보여줌
     return `
-      <div style="
-        background-color: ${color}; 
-        color: white; 
-        border-radius: 50%; 
-        width: ${size}px; 
-        height: ${size}px; 
-        display: flex; 
-        align-items: center; 
-        justify-content: center; 
-        font-size: ${fontSize}px; 
-        font-weight: bold;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        border: ${border};
-        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-        position: relative;
-        z-index: ${zIndex};
-      ">
-        ${iconChar || name[0]}
+      <div style="display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1000;">
+        <div style="
+          background-color: ${color}; 
+          color: white; 
+          border-radius: 50%; 
+          width: 52px; height: 52px; 
+          display: flex; align-items: center; justify-content: center; 
+          font-size: 24px; font-weight: bold;
+          box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+          border: 4px solid white;
+          transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        ">
+          ${iconChar || ''}
+        </div>
+        <div style="
+          margin-top: 6px;
+          background-color: white;
+          padding: 6px 10px;
+          border-radius: 8px;
+          border: 1px solid #ddd;
+          font-size: 14px; font-weight: 800; color: #1f2937;
+          white-space: nowrap;
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        ">
+          ${name}
+        </div>
       </div>
     `;
   };
 
-  // 선택된 장소 변경 시 효과
+  // 2. 다각형 중심 계산
+  const getPolygonCenter = (coordinates: Coordinate[]) => {
+    let latSum = 0;
+    let lngSum = 0;
+    coordinates.forEach((coord) => {
+      lngSum += coord[0];
+      latSum += coord[1];
+    });
+    return new naver.maps.LatLng(latSum / coordinates.length, lngSum / coordinates.length);
+  };
+
+  // 3. 구역 라벨(텍스트 마커) 생성
+  const createTextMarker = (
+    mapInstance: naver.maps.Map,
+    position: naver.maps.LatLng,
+    name: string,
+  ) => {
+    return new naver.maps.Marker({
+      position: position,
+      map: mapInstance,
+      icon: {
+        content: `
+                <div style="
+                    background: transparent;
+                    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+                    font-size: 13px; font-weight: 800; color: #1e3a8a; 
+                    white-space: nowrap;
+                    transform: translate(-50%, -50%);
+                    pointer-events: none;
+                ">
+                    ${name}
+                </div>
+              `,
+        size: new naver.maps.Size(0, 0),
+        anchor: new naver.maps.Point(0, 0),
+      },
+      clickable: false,
+    });
+  };
+
+  // 선택된 장소 변경 시 스타일 업데이트
   useEffect(() => {
     if (!map || markersRef.current.length === 0) return;
 
     markersRef.current.forEach((marker) => {
       const placeData = (marker as any).customData;
       const isSelected = selectedPlace && selectedPlace.id === placeData.id;
+      const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>
+        placeData.category.includes(k),
+      );
+
+      // 앵커(중심점) 조정:
+      // 선택됨 -> 아이콘이 커서 위로 올라가야 함 (26, 50)
+      // 안선택됨(Big) -> 원형 중심 (18, 18)
+      // 안선택됨(Small) -> 작은 원 중심 (11, 11)
+      let anchorPoint;
+      if (isSelected) anchorPoint = new naver.maps.Point(26, 50);
+      else if (isBigCategory) anchorPoint = new naver.maps.Point(18, 18);
+      else anchorPoint = new naver.maps.Point(11, 11);
 
       marker.setIcon({
         content: getMarkerContent(placeData.category, placeData.name, isSelected),
-        size: isSelected ? new naver.maps.Size(48, 48) : new naver.maps.Size(32, 32),
-        anchor: isSelected ? new naver.maps.Point(24, 24) : new naver.maps.Point(16, 16),
+        anchor: anchorPoint,
       });
-      marker.setZIndex(isSelected ? 1000 : 100);
+
+      // Z-Index: 선택된 놈 > 주요 시설 > 나머지
+      let zIndex = 100;
+      if (isSelected) zIndex = 1000;
+      else if (isBigCategory) zIndex = 500;
+      else zIndex = 300;
+
+      marker.setZIndex(zIndex);
     });
 
-    // 선택 시 지도 중심 이동
     if (selectedPlace) {
-      // PC(왼쪽 사이드바)일 때는 지도의 왼쪽이 가려지므로, 중심을 약간 오른쪽으로 옮겨주면 더 좋습니다.
-      // 하지만 여기서는 간단히 해당 위치로 이동시킵니다.
       map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
     }
   }, [selectedPlace, map]);
 
-  // 데이터 그리기
+  // 초기 데이터 렌더링
   useEffect(() => {
     if (!map) return;
 
-    // 도로/구역 그리기 (생략 없이 포함)
+    // (1) 도로
     const drawPolyline = (data: any[]) => {
       data?.forEach((road) => {
         new naver.maps.Polyline({
@@ -122,31 +245,42 @@ export default function MapItem() {
       ...(festivalData.bridgeData || []),
     ]);
 
-    const drawPolygon = (data: any[], color: string, stroke: string) => {
+    // (2) 구역
+    const drawPolygonWithLabel = (data: any[], color: string, stroke: string) => {
       data?.forEach((zone) => {
+        const path = zone.coordinates[0].map((c: Coordinate) => new naver.maps.LatLng(c[1], c[0]));
         new naver.maps.Polygon({
           map: map,
-          paths: [zone.coordinates[0].map((c: Coordinate) => new naver.maps.LatLng(c[1], c[0]))],
+          paths: [path],
           fillColor: color,
           fillOpacity: 0.4,
           strokeColor: stroke,
           strokeWeight: 1,
         });
+        const center = getPolygonCenter(zone.coordinates[0]);
+        const labelMarker = createTextMarker(map, center, zone.name);
+        labelMarkersRef.current.push(labelMarker);
       });
     };
-    drawPolygon(festivalData.icePanel, '#A0D9F7', '#3B82F6');
-    drawPolygon(festivalData.parkingData, '#E5E7EB', '#6B7280');
+    drawPolygonWithLabel(festivalData.icePanel, '#A0D9F7', '#3B82F6');
+    drawPolygonWithLabel(festivalData.parkingData, '#E5E7EB', '#6B7280');
 
-    // 마커 생성
+    // (3) 마커 생성
     const newMarkers: naver.maps.Marker[] = [];
     festivalData.locationData.forEach((place: any) => {
+      if (place.category.includes('주차장')) return; // 주차장은 중복 방지
+
+      const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>
+        place.category.includes(k),
+      );
+
       const marker = new naver.maps.Marker({
         position: new naver.maps.LatLng(place.lat, place.lng),
         map: map,
         icon: {
           content: getMarkerContent(place.category, place.name, false),
-          size: new naver.maps.Size(32, 32),
-          anchor: new naver.maps.Point(16, 16),
+          // 초기 상태 앵커 설정
+          anchor: isBigCategory ? new naver.maps.Point(18, 18) : new naver.maps.Point(11, 11),
         },
       });
       (marker as any).customData = place;
@@ -167,45 +301,28 @@ export default function MapItem() {
     <>
       <Script
         strategy="afterInteractive"
-        src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=rog0tqtqgo"
+        src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=rog0tqtqgo`}
         onReady={initMap}
       />
 
-      {/* 전체 컨테이너 */}
-      <div className="relative w-full h-[600px] bg-gray-100 rounded-xl overflow-hidden border border-gray-200 shadow-md">
-        {/* 지도 영역 */}
+      <div className="relative w-full h-[600px] bg-gray-100 rounded-xl overflow-hidden shadow-md">
         <div ref={mapElement} className="w-full h-full outline-none" />
 
-        {/* [반응형 사이드바/바텀시트]
-            - 기본(모바일): bottom-0, left-0 (아래에서 위로)
-            - md(PC): top-0, left-0 (왼쪽에서 오른쪽으로)
-        */}
+        {/* 사이드바 UI */}
         <div
           className={`
-                absolute z-50 bg-white shadow-2xl transition-transform duration-300 ease-in-out
-                
-                /* [Mobile Default] 바텀시트: 아래에 붙음 */
+                absolute z-[1000] bg-white shadow-2xl transition-transform duration-300 ease-in-out
                 bottom-0 left-0 w-full rounded-t-2xl
                 ${selectedPlace ? 'translate-y-0' : 'translate-y-full'} 
                 ${!selectedPlace ? '' : 'h-auto max-h-[45%]'}
 
-                /* [PC md:] 왼쪽 사이드바: 왼쪽에 붙음 */
-                md:top-0 md:left-0 md:h-full md:w-80 md:rounded-none md:rounded-r-xl 
+                md:top-0 md:left-0 md:h-full md:w-80 md:rounded-none md:rounded-r-xl
                 md:max-h-full
-                
-                /* [PC Animation Override] 
-                   모바일의 Y축 이동을 0으로 고정(md:translate-y-0)하고 X축으로 제어 
-                */
-                ${
-                  selectedPlace
-                    ? 'md:translate-x-0 md:translate-y-0'
-                    : 'md:-translate-x-full md:translate-y-0'
-                }
+                ${selectedPlace ? 'md:translate-x-0 md:translate-y-0' : 'md:-translate-x-full md:translate-y-0'}
             `}
         >
           {selectedPlace && (
             <div className="flex flex-col h-full">
-              {/* 헤더 */}
               <div className="h-24 bg-blue-500 flex items-center justify-center relative shrink-0">
                 <span className="text-4xl filter drop-shadow-md">
                   {selectedPlace.category.includes('낚시')
@@ -213,10 +330,9 @@ export default function MapItem() {
                     : selectedPlace.category.includes('화장실')
                       ? '🚽'
                       : selectedPlace.category.includes('매점')
-                        ? '🍜'
+                        ? '🏪'
                         : '📍'}
                 </span>
-
                 <button
                   onClick={() => setSelectedPlace(null)}
                   className="absolute top-3 right-3 bg-black/20 hover:bg-black/30 text-white rounded-full p-1 transition"
@@ -236,7 +352,6 @@ export default function MapItem() {
                 </button>
               </div>
 
-              {/* 정보 내용 */}
               <div className="p-5 overflow-y-auto flex-1">
                 <span className="inline-block px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded mb-2">
                   {selectedPlace.category}
@@ -253,14 +368,9 @@ export default function MapItem() {
                     <span className="w-6 text-center mr-2">📞</span>
                     <span>문의: 1688-3005</span>
                   </div>
-                  <div className="flex items-center text-sm text-gray-600">
-                    <span className="w-6 text-center mr-2">⭐</span>
-                    <span>리뷰: 4.8 (120)</span>
-                  </div>
                 </div>
               </div>
 
-              {/* 하단 버튼 */}
               <div className="p-4 border-t border-gray-100 bg-white shrink-0">
                 <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2">
                   <span>🚀</span> 길찾기 시작
