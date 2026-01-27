@@ -10,7 +10,5 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface ProgramRepository extends JpaRepository<Program, Long> {
-
-    List<Program> findByFestivalId(Long festivalId, Sort sort);
     List<Program> findByFestivalIdAndDate(Long festivalId, LocalDate date, Sort sort);
 }
