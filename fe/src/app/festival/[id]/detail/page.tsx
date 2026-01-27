@@ -32,7 +32,7 @@ export default function FestivalPage() {
   }
 
   const handleFestivalChange = (festivalId: string) => {
-    router.push(`/festival/${festivalId}`);
+    router.push(`/festival/${festivalId}/detail`);
     setIsDropdownOpen(false);
   };
 
