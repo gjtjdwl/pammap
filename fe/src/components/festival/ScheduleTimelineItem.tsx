@@ -39,29 +39,32 @@ export default function ScheduleTimelineItem({
   return (
     <div className="flex w-full relative z-10">
       {/* 시간 축 */}
-      <div className="w-[60px] flex-shrink-0 relative flex flex-col">
-        {/* 시간 텍스트 */}
-        <div className="h-6 flex items-start pt-[5px]">
-          {isFirstInGroup && (
-            <span
-              className="font-bold text-[14px] bg-white pr-[5px] relative z-20 leading-none"
-              style={{ color: GRAY[600] }}
-            >
-              {timeLabel}
-            </span>
-          )}
-        </div>
+      <div className="w-[60px] flex-shrink-0 flex flex-col">
+        {/* 시간 텍스트 + 간격 (그룹의 첫 항목에서만) */}
+        {isFirstInGroup && (
+          <>
+            <div className="flex items-start h-6">
+              <span
+                className="font-bold text-[14px] bg-white pr-[5px] leading-none"
+                style={{ color: GRAY[600] }}
+              >
+                {timeLabel}
+              </span>
+            </div>
+
+            {/* 숫자와 실선 사이 간격 */}
+            <div className="h-[5px]" />
+          </>
+        )}
 
         {/* 실선 */}
         {!isLastTimeGroup && (
-          <div
-            className="absolute left-[18px] w-[1px] z-0"
-            style={{
-              backgroundColor: GRAY[300],
-              top: isFirstInGroup ? '29px' : '0px',
-              bottom: 'calc(-1 * var(--timeline-gap))',
-            }}
-          />
+          <div className="flex-1 relative">
+            <div
+              className="absolute left-[18px] top-0 bottom-0 w-[1px]"
+              style={{ backgroundColor: GRAY[300] }}
+            />
+          </div>
         )}
       </div>
 

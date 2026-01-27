@@ -2,6 +2,7 @@
 export const GRAY = {
   100: '#F5F5F5',
   300: '#E0E0E0',
+  400: '#BDBDBD',
   500: '#9E9E9E',
   600: '#757575',
   700: '#616161',
@@ -34,10 +35,10 @@ export const STATUS_COLORS = {
   // 종료
   COMPLETED: {
     background: GRAY[100],
-    title: GRAY[300],
-    startTime: GRAY[300],
-    endTime: GRAY[300],
-    location: GRAY[300],
+    title: GRAY[400],
+    startTime: GRAY[400],
+    endTime: GRAY[400],
+    location: GRAY[400],
   },
 } as const;
 
