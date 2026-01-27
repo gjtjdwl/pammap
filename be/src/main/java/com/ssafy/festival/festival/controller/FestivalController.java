@@ -79,11 +79,11 @@ public class FestivalController {
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFacilityResponse.class))))
         @Parameter(name = "festivalId", description = "축제 ID")
         @Parameter(name = "category", description = "편의시설 분류")
-        public ResponseEntity<ApiResult<Object>> getFestivalFacillitiesById(
+        public ResponseEntity<ApiResult<Object>> getFestivalFacilitiesById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
                         @RequestParam(required = false, name = "category") FacilityCategory category) {
                 return ResponseEntity.ok(
-                                ApiResult.success(festivalService.getFestivalFacillitiesById(festivalId, category)));
+                                ApiResult.success(festivalService.getFestivalFacilitiesById(festivalId, category)));
         }
 
         @GetMapping("/{festivalId}/weather")

@@ -1,7 +1,8 @@
 package com.ssafy.festival.notice.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.festival.notice.dto.EmergencyNoticeRequest;
+import com.ssafy.festival.notice.dto.EmergencyNoticeCreateRequest;
+import com.ssafy.festival.notice.dto.EmergencyNoticeUpdateRequest;
 import com.ssafy.festival.notice.dto.EmergencyNoticeResponse;
 import com.ssafy.festival.notice.service.EmergencyNoticeService;
 import org.junit.jupiter.api.DisplayName;
@@ -13,7 +14,6 @@ import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -48,21 +48,21 @@ class EmergencyNoticeControllerTest {
                                 {
                                     "title": "Test Title",
                                     "content": "Test Content",
-                                    "isUrgent": true,
+                                    "isActive": true,
                                     "writerId": 1,
                                     "expiredAt": "2026-12-31T23:59:59"
                                 }
                                 """;
 
-                given(emergencyNoticeService.createNotice(eq(festivalId), any(EmergencyNoticeRequest.class)))
+                given(emergencyNoticeService.createNotice(eq(festivalId), any(EmergencyNoticeCreateRequest.class)))
                                 .willReturn(expectedId);
 
                 // when & then
-                mockMvc.perform(post("/api/festival/{festivalId}/emergency-notices", festivalId)
+                mockMvc.perform(post("/festivals/{festivalId}/emergency-notices", festivalId)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(requestBody))
                                 .andDo(print())
-                                .andExpect(status().isOk())
+                                .andExpect(status().isCreated())
                                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                                 .andExpect(jsonPath("$.data").value(expectedId));
         }
@@ -77,14 +77,14 @@ class EmergencyNoticeControllerTest {
                                                 .festivalId(festivalId)
                                                 .title("Test")
                                                 .content("Content")
-                                                .isUrgent(false)
+                                                .isActive(false)
                                                 .build());
 
                 given(emergencyNoticeService.getAllNotices(festivalId))
                                 .willReturn(List.of(response));
 
                 // when & then
-                mockMvc.perform(get("/api/festival/{festivalId}/emergency-notices", festivalId))
+                mockMvc.perform(get("/festivals/{festivalId}/emergency-notices", festivalId))
                                 .andDo(print())
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.status").value("SUCCESS"))
@@ -92,28 +92,28 @@ class EmergencyNoticeControllerTest {
         }
 
         @Test
-        @DisplayName("긴급 공지 메시지 조회 성공")
-        void getUrgentNotices() throws Exception {
+        @DisplayName("활성 공지 메시지 조회 성공")
+        void getActiveNotices() throws Exception {
                 // given
                 Long festivalId = 1L;
                 EmergencyNoticeResponse response = EmergencyNoticeResponse.from(
                                 com.ssafy.festival.notice.domain.EmergencyNotice.builder()
                                                 .festivalId(festivalId)
-                                                .title("Urgent Notice")
-                                                .content("Urgent Content")
-                                                .isUrgent(true)
+                                                .title("Active Notice")
+                                                .content("Active Content")
+                                                .isActive(true)
                                                 .build());
 
-                given(emergencyNoticeService.getUrgentNotices(festivalId))
+                given(emergencyNoticeService.getActiveNotices(festivalId))
                                 .willReturn(List.of(response));
 
                 // when & then
-                mockMvc.perform(get("/api/festival/{festivalId}/emergency-notices/urgent", festivalId))
+                mockMvc.perform(get("/festivals/{festivalId}/emergency-notices/active", festivalId))
                                 .andDo(print())
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.status").value("SUCCESS"))
-                                .andExpect(jsonPath("$.data[0].title").value("Urgent Notice"))
-                                .andExpect(jsonPath("$.data[0].isUrgent").value(true));
+                                .andExpect(jsonPath("$.data[0].title").value("Active Notice"))
+                                .andExpect(jsonPath("$.data[0].isActive").value(true));
         }
 
         @Test
@@ -126,14 +126,15 @@ class EmergencyNoticeControllerTest {
                                 {
                                     "title": "Updated Title",
                                     "content": "Updated Content",
-                                    "isUrgent": false
+                                    "isActive": false
                                 }
                                 """;
 
-                doNothing().when(emergencyNoticeService).updateNotice(eq(noticeId), any(EmergencyNoticeRequest.class));
+                doNothing().when(emergencyNoticeService).updateNotice(eq(noticeId),
+                                any(EmergencyNoticeUpdateRequest.class));
 
                 // when & then
-                mockMvc.perform(patch("/api/festival/{festivalId}/emergency-notices/{noticeId}", festivalId, noticeId)
+                mockMvc.perform(put("/festivals/{festivalId}/emergency-notices/{noticeId}", festivalId, noticeId)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(requestBody))
                                 .andDo(print())
@@ -151,7 +152,8 @@ class EmergencyNoticeControllerTest {
                 doNothing().when(emergencyNoticeService).deleteNotice(noticeId);
 
                 // when & then
-                mockMvc.perform(delete("/api/festival/{festivalId}/emergency-notices/{noticeId}", festivalId, noticeId))
+                mockMvc.perform(delete("/festivals/{festivalId}/emergency-notices/{noticeId}", festivalId,
+                                noticeId))
                                 .andDo(print())
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.status").value("SUCCESS"));

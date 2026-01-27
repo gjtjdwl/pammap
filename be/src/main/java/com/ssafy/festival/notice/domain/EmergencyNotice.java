@@ -34,8 +34,8 @@ public class EmergencyNotice {
     @Column(nullable = false, length = 2048)
     private String content;
 
-    @Column(name = "is_urgent", nullable = false)
-    private Boolean isUrgent;
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive;
 
     @Column(name = "expired_at")
     private LocalDateTime expiredAt;
@@ -49,23 +49,23 @@ public class EmergencyNotice {
     private LocalDateTime updatedAt;
 
     @Builder
-    public EmergencyNotice(Long festivalId, Long writerId, String title, String content, Boolean isUrgent,
+    public EmergencyNotice(Long festivalId, Long writerId, String title, String content, Boolean isActive,
             LocalDateTime expiredAt) {
         this.festivalId = festivalId;
         this.writerId = writerId;
         this.title = title;
         this.content = content;
-        this.isUrgent = isUrgent != null ? isUrgent : false;
+        this.isActive = isActive != null ? isActive : true;
         this.expiredAt = expiredAt;
     }
 
-    public void update(String title, String content, Boolean isUrgent, LocalDateTime expiredAt) {
+    public void update(String title, String content, Boolean isActive, LocalDateTime expiredAt) {
         if (title != null)
             this.title = title;
         if (content != null)
             this.content = content;
-        if (isUrgent != null)
-            this.isUrgent = isUrgent;
+        if (isActive != null)
+            this.isActive = isActive;
         if (expiredAt != null)
             this.expiredAt = expiredAt;
     }
