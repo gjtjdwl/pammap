@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
 /*
@@ -73,6 +73,8 @@ export default function ScheduleTab() {
   // mock 현재 시간: 13시 00분
   const [currentTime] = useState(timeToMinutes('13:00'));
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   const processedPrograms = useMemo(() => {
     return [...programsData]
       .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
@@ -101,17 +103,21 @@ export default function ScheduleTab() {
   const lastTimeGroup = timeGroups[timeGroups.length - 1];
 
   // 자동 스크롤: 진행 중이거나 예정 첫 프로그램으로
-  useEffect(() => {
+  useLayoutEffect(() => {
     const targetId = firstInProgressId ?? firstUpcomingId;
-    if (!targetId) return;
+    if (!targetId || !listRef.current) return;
 
     const el = document.getElementById(`program-card-${targetId}`);
-    if (el) {
-      el.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }
+    if (!el) return;
+
+    const container = listRef.current;
+
+    const offset = el.getBoundingClientRect().top - container.getBoundingClientRect().top;
+
+    container.scrollTo({
+      top: offset,
+      behavior: 'auto',
+    });
   }, [firstInProgressId, firstUpcomingId]);
 
   return (
@@ -121,8 +127,14 @@ export default function ScheduleTab() {
       </div>
 
       <div
-        className="mt-6 flex flex-col gap-[15px]"
-        style={{ '--timeline-gap': '15px' } as React.CSSProperties}
+        ref={listRef}
+        className="flex flex-col gap-[15px] overflow-y-auto"
+        style={
+          {
+            height: 'calc(100vh - 200px)',
+            '--timeline-gap': '15px',
+          } as React.CSSProperties
+        }
       >
         {processedPrograms.map((program, index) => {
           const prevProgram = processedPrograms[index - 1];
