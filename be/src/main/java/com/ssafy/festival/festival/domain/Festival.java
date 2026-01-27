@@ -1,7 +1,7 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
 
-import com.ssafy.festival.festival.model.enums.ProvinceType;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

@@ -1,8 +1,8 @@
 package com.ssafy.festival.festival.controller;
 
 import com.ssafy.festival.festival.dto.*;
-import com.ssafy.festival.festival.model.enums.FacilityCategory;
-import com.ssafy.festival.festival.model.enums.ProvinceType;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.service.FestivalService;
 import com.ssafy.festival.global.common.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;

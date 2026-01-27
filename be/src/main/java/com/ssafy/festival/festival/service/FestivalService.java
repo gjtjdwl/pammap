@@ -1,9 +1,9 @@
 package com.ssafy.festival.festival.service;
 
 import com.ssafy.festival.festival.dto.*;
-import com.ssafy.festival.festival.model.*;
-import com.ssafy.festival.festival.model.enums.FacilityCategory;
-import com.ssafy.festival.festival.model.enums.ProvinceType;
+import com.ssafy.festival.festival.domain.*;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.repository.FestivalRepository;
 import com.ssafy.festival.festival.repository.ImageRepository;
 import com.ssafy.festival.festival.repository.ProgramRepository;

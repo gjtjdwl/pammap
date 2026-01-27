@@ -1,7 +1,7 @@
 package com.ssafy.festival.festival.repository;
 
-import com.ssafy.festival.festival.model.Facility;
-import com.ssafy.festival.festival.model.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.Facility;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

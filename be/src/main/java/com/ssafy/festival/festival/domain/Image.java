@@ -1,19 +1,17 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
+import com.ssafy.festival.festival.domain.enums.ImageType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Zone {
+public class Image {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -22,9 +20,10 @@ public class Zone {
     @JoinColumn(name = "festival_id")
     private Festival festival;
 
-    private String name;
-    private String description;
+    @Column(name = "image_url")
+    private String imageUrl;
 
-    @OneToMany(mappedBy = "zone")
-    List<Spot> spots = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    private ImageType type;
+
 }

@@ -1,6 +1,6 @@
 package com.ssafy.festival.festival.repository;
 
-import com.ssafy.festival.festival.model.Program;
+import com.ssafy.festival.festival.domain.Program;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;

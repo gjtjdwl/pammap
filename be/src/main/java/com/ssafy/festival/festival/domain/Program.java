@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

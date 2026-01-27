@@ -1,6 +1,6 @@
 package com.ssafy.festival.festival.dto;
 
-import com.ssafy.festival.festival.model.Zone;
+import com.ssafy.festival.festival.domain.Zone;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
