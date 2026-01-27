@@ -1,5 +1,3 @@
-import { text } from 'stream/consumers';
-
 // 공통 색상 팔레트
 export const GRAY = {
   100: '#F5F5F5',
@@ -26,7 +24,7 @@ export const STATUS_COLORS = {
     location: GRAY[500],
   },
   // 진행 중
-  IN_PROGRESS: {
+  ONGOING: {
     background: YELLOW.soft,
     title: GRAY[900],
     startTime: GRAY[500],
@@ -34,7 +32,7 @@ export const STATUS_COLORS = {
     location: GRAY[500],
   },
   // 종료
-  ENDED: {
+  COMPLETED: {
     background: GRAY[100],
     title: GRAY[300],
     startTime: GRAY[300],
@@ -49,7 +47,7 @@ export const STATUS_BADGE_COLORS = {
     background: GRAY[600],
     text: '#FFFFFF',
   },
-  IN_PROGRESS: {
+  ONGOING: {
     background: YELLOW.primary,
     text: '#FFFFFF',
   },
