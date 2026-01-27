@@ -33,21 +33,16 @@ export default function HeaderNav({
           <nav className="flex items-center gap-4 sm:gap-8">
             <div className="hidden sm:flex items-center gap-6">
               <button
-                onClick={() => {
-                  onTabChange?.('realtime');
-                  router.push(`/festival/${festivalId}`);
-                }}
+                onClick={() => router.push(`/festival/${festivalId}`)}
                 className={`text-base sm:text-lg font-bold transition-colors ${
                   activeTab === 'realtime' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
+
                 }`}
               >
                 실시간 정보
               </button>
               <button
-                onClick={() => {
-                  onTabChange?.('detail');
-                  router.push(`/festival/${festivalId}`);
-                }}
+                onClick={() => router.push(`/festival/${festivalId}/detail`)}
                 className={`text-base sm:text-lg font-bold transition-colors ${
                   activeTab === 'detail' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
                 }`}
