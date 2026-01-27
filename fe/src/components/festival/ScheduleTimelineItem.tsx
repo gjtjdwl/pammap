@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface Program {
   id: number;
   title: string;
