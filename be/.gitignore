@@ -41,9 +41,3 @@ out/
 
 ### Local Development ###
 db_data/
-<<<<<<< HEAD
-docker-compose-local.yml
-src/main/resources/application-local.properties
-AIguideLine/
-=======
->>>>>>> develop

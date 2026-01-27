@@ -1,4 +1,4 @@
-package com.ssafy.festival.global.config;
+package com.ssafy.festival.config;
 
 import io.micrometer.core.aop.TimedAspect;
 import io.micrometer.core.instrument.MeterRegistry;
