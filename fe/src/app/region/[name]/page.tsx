@@ -1,5 +1,7 @@
+import { festivals } from '@/data/festivalData';
 import FestivalCard from '@/components/home/FestivalCard';
 import MapCard from '@/components/home/MapCard';
+import HeaderNav from '@/components/layout/HeaderNav';
 import { Metadata } from 'next';
 
 // SEO 메타데이터
@@ -8,48 +10,33 @@ export const metadata: Metadata = {
   description: '전국 지역별 대표 축제를 한눈에 확인하세요',
 };
 
-const FESTIVAL_DB: Record<string, any> = {
-  강원: {
-    title: '얼음나라화천 산천어축제',
-    description: '얼지않은 인정, 녹지않는 추억',
-    location: '화천',
-    period: '2026.01.10 ~ 2026.02.01',
-    temp: '-19° | -6°',
-    programs: ['산천어 얼음낚시', '눈썰매', '얼음축구', '겨울 레포츠'],
-    imgSrc: '/sanchuneo.png',
-  },
-  서울: {
-    title: '서울 빛초롱 축제',
-    description: '빛으로 물드는 서울의 밤',
-    location: '광화문',
-    period: '2025.12.15 ~ 2026.01.21',
-    temp: '-5° | 2°',
-    programs: ['빛 조형물 전시', '마켓', '체험존'],
-    imgSrc: '',
-  },
-};
-
-export default async function RegionPage({
-  params,
-}: {
-  params: Promise<{ name: string }>; // 타입 정의를 Promise로 변경 (Next.js 15 기준)
-}) {
-  // params를 await로 기다려서 꺼내야 합니다.
+export default async function RegionPage({ params }: { params: Promise<{ name: string }> }) {
+  // next 15부터 Promise로 params를 받음
   const { name } = await params;
   const regionKey = decodeURIComponent(name);
 
-  const data = FESTIVAL_DB[regionKey];
+  const data = festivals[regionKey];
 
   return (
-    <main className="min-h-screen bg-black flex items-center justify-center p-4">
-      <div className="flex flex-row gap-8 w-full max-w-7xl justify-center items-stretch">
-        <div className="flex-1 flex justify-center">
-          <MapCard selectedRegion={regionKey} />
+    <div className="min-h-screen bg-gray-50">
+      <HeaderNav />
+
+      <main className="max-w-7xl mx-auto p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          {/* 왼쪽: 지도 영역 */}
+          <div className="bg-white rounded-3xl shadow-sm p-10 border border-gray-100">
+            <div className="mb-8 text-center">
+              <h2 className="text-2xl font-bold text-gray-800">지도로 찾기</h2>
+              <p className="text-gray-400 mt-2">확인하고 싶은 지역을 클릭해 주세요</p>
+              <MapCard selectedRegion={regionKey} />
+            </div>
+          </div>
+          {/* 오른쪽: 선택된 축제 정보 카드 또는 안내 메시지 */}
+          <div className="h-full min-h-[550px]">
+            <FestivalCard data={data} />
+          </div>
         </div>
-        <div className="flex-1 flex justify-center">
-          <FestivalCard data={data} />
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -49,8 +49,8 @@ export default function FestivalPage() {
         <div className="max-w-7xl mx-auto flex items-center">
           <span className="text-2xl mr-3">ℹ️</span>
           <p className="text-gray-700">
-            1월 23일 14시에 진행되는 <strong>'금의 쇼쇼쇼'</strong>는 기상 악화로 인해 취소
-            되었습니다.
+            1월 23일 14시에 진행되는 <strong>&apos;금의 쇼쇼쇼&apos;</strong>는 기상 악화로 인해
+            취소 되었습니다.
           </p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function FestivalPage() {
             {/* 드롭다운 메뉴 */}
             {isDropdownOpen && (
               <div className="absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[200px]">
-                {festivals.map((f) => (
+                {Object.values(festivals).map((f) => (
                   <button
                     key={f.id}
                     onClick={() => handleFestivalChange(f.id)}
@@ -80,7 +80,7 @@ export default function FestivalPage() {
                       f.id === festival.id ? 'bg-blue-50 text-blue-600 font-semibold' : ''
                     }`}
                   >
-                    {f.region} - {f.name}
+                    {f.region} - {f.title}
                   </button>
                 ))}
               </div>
@@ -89,7 +89,7 @@ export default function FestivalPage() {
           <h2 className="text-3xl font-bold">에서 개최하는</h2>
         </div>
 
-        <h3 className="text-3xl font-bold mb-8">{festival.name}는!</h3>
+        <h3 className="text-3xl font-bold mb-8">{festival.title}는!</h3>
 
         {/* 탭 컨텐츠 */}
         {activeTab === 'realtime' ? (
