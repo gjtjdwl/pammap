@@ -18,6 +18,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -57,10 +59,8 @@ public class FestivalService {
                 Sort.Order.asc("name")
         );
         List<Program> programList;
-        if (date != null)
-            programList = programRepository.findByFestivalIdAndDate(festivalId, date, programSort);
-        else
-            programList = programRepository.findByFestivalId(festivalId, programSort);
+        if (date == null) date = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        programList = programRepository.findByFestivalIdAndDate(festivalId, date, programSort);
 
         return programList.stream()
                 .map(FestivalProgramResponse::fromEntity)
