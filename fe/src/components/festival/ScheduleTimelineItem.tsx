@@ -11,7 +11,7 @@ interface Program {
   status: 'ENDED' | 'IN_PROGRESS' | 'UPCOMING';
 }
 
-interface TimelineItemProps {
+interface ScheduleTimelineItemProps {
   program: Program;
   timeLabel?: string;
   isFirstInGroup: boolean;
@@ -19,13 +19,13 @@ interface TimelineItemProps {
   isFirstUpcoming: boolean;
 }
 
-export default function TimelineItem({
+export default function ScheduleTimelineItem({
   program,
   timeLabel,
   isFirstInGroup,
   isLastTimeGroup,
   isFirstUpcoming,
-}: TimelineItemProps) {
+}: ScheduleTimelineItemProps) {
   const isEnded = program.status === 'ENDED';
   const isInProgress = program.status === 'IN_PROGRESS';
   const hasBadge = isInProgress || isFirstUpcoming;
