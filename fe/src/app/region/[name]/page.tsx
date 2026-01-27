@@ -14,25 +14,20 @@ export default async function RegionPage({ params }: { params: Promise<{ name: s
   // next 15부터 Promise로 params를 받음
   const { name } = await params;
   const regionKey = decodeURIComponent(name);
-
   const data = festivals[regionKey];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <HeaderNav />
+    <div className="flex flex-col min-h-screen bg-gray-50">
+      <HeaderNav festivalId={data?.id} />
 
-      <main className="max-w-7xl mx-auto p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <main className="max-w-7xl mx-auto p-8 flex-1 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
           {/* 왼쪽: 지도 영역 */}
-          <div className="bg-white rounded-3xl shadow-sm p-10 border border-gray-100">
-            <div className="mb-8 text-center">
-              <h2 className="text-2xl font-bold text-gray-800">지도로 찾기</h2>
-              <p className="text-gray-400 mt-2">확인하고 싶은 지역을 클릭해 주세요</p>
-              <MapCard selectedRegion={regionKey} />
-            </div>
+          <div className="bg-white rounded-3xl shadow-sm p-2 border border-gray-100 overflow-hidden flex flex-col justify-center">
+            <MapCard selectedRegion={regionKey} />
           </div>
           {/* 오른쪽: 선택된 축제 정보 카드 또는 안내 메시지 */}
-          <div className="h-full min-h-[550px]">
+          <div className="bg-white rounded-3xl shadow-sm p-10 border border-gray-100 overflow-hidden">
             <FestivalCard data={data} />
           </div>
         </div>
