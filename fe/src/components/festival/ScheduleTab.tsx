@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
+// API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
 const today = new Date();
 
@@ -86,7 +87,7 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
 
     container.scrollTo({
       top: offset,
-      behavior: 'auto',
+      behavior: 'smooth',
     });
   }, [scrollTargetId]);
 
