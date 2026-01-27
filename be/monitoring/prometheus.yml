@@ -3,6 +3,6 @@ global:
 
 scrape_configs:
   - job_name: 'festival-server'
-    metrics_path: '/actuator/prometheus'
+    metrics_path: '/api/actuator/prometheus'
     static_configs:
       - targets: ['host.docker.internal:8080']
