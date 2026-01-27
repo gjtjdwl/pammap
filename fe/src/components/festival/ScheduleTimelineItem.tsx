@@ -4,7 +4,7 @@ interface Program {
   location: string;
   startTime: string;
   endTime: string;
-  status: 'ENDED' | 'IN_PROGRESS' | 'UPCOMING';
+  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
 }
 
 interface ScheduleTimelineItemProps {
@@ -15,6 +15,9 @@ interface ScheduleTimelineItemProps {
   isFirstUpcoming: boolean;
 }
 
+// API에서 받아 오는 HH:mm:ss의 시간 형식을 HH:mm로 치환
+const formatTime = (time: string) => time.slice(0, 5);
+
 export default function ScheduleTimelineItem({
   program,
   timeLabel,
@@ -22,9 +25,9 @@ export default function ScheduleTimelineItem({
   isLastTimeGroup,
   isFirstUpcoming,
 }: ScheduleTimelineItemProps) {
-  const isEnded = program.status === 'ENDED';
-  const isInProgress = program.status === 'IN_PROGRESS';
-  const hasBadge = isInProgress || isFirstUpcoming;
+  const isCompleted = program.status === 'COMPLETED';
+  const isOnGoing = program.status === 'ONGOING';
+  const hasBadge = isOnGoing || isFirstUpcoming;
 
   return (
     <div className="flex w-full relative z-10">
@@ -56,36 +59,36 @@ export default function ScheduleTimelineItem({
         <div
           id={`program-card-${program.id}`}
           className={`w-full rounded-[5px] p-5 flex flex-col ${
-            isInProgress ? 'bg-[#FFF9E7]' : 'bg-[#F5F5F5]'
+            isOnGoing ? 'bg-[#FFF9E7]' : 'bg-[#F5F5F5]'
           }`}
         >
           {hasBadge && (
             <div className="mb-2">
               <span
                 className={`${
-                  isInProgress ? 'bg-[#FFC83D]' : 'bg-[#747474]'
+                  isOnGoing ? 'bg-[#FFC83D]' : 'bg-[#747474]'
                 } text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]`}
               >
-                {isInProgress ? '진행 중' : '예정'}
+                {isOnGoing ? '진행 중' : '예정'}
               </span>
             </div>
           )}
 
           <div className="flex flex-col gap-[5px]">
             <span
-              className={`text-[14px] font-bold ${isEnded ? 'text-[#D9D9D9]' : 'text-[#000000]'}`}
+              className={`text-[14px] font-bold ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#000000]'}`}
             >
               {program.title}
             </span>
 
             <span
-              className={`text-[12px] font-normal ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+              className={`text-[12px] font-normal ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
             >
-              {program.startTime} - {program.endTime}
+              {formatTime(program.startTime)}~{formatTime(program.endTime)}
             </span>
 
             <span
-              className={`text-[12px] font-medium ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+              className={`text-[12px] font-medium ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
             >
               {program.location}
             </span>
