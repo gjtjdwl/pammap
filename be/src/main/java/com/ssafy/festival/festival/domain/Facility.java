@@ -29,7 +29,7 @@ public class Facility {
     @Enumerated(EnumType.STRING)
     private FacilityCategory category;
 
-    private String content;
+    private String description;
 
     @Column(name = "start_time")
     private LocalTime startTime;
