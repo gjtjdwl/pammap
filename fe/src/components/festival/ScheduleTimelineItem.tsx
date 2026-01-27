@@ -73,9 +73,9 @@ export default function ScheduleTimelineItem({
           style={{ backgroundColor: cardColors.background }}
         >
           {showBadge && (
-            <div className="mb-2">
+            <div className="mb-3.5">
               <span
-                className="text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]"
+                className="text-white text-[12px] font-semibold px-5 py-2 rounded-[3px]"
                 style={{
                   backgroundColor: badgeColors.background,
                   color: badgeColors.text,
