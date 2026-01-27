@@ -14,6 +14,7 @@ import com.ssafy.festival.global.exception.ErrorCode;
 import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -51,11 +52,15 @@ public class FestivalService {
 
     @Timed(value = "festival.program", description = "Time taken to fetch festival programs")
     public List<FestivalProgramResponse> getFestivalProgramById(Long festivalId, LocalDate date) {
+        Sort programSort = Sort.by(
+                Sort.Order.asc( "startTime"),
+                Sort.Order.asc("title")
+        );
         List<Program> programList;
         if (date != null)
-            programList = programRepository.findByFestivalIdAndDateOrderByStartTime(festivalId, date);
+            programList = programRepository.findByFestivalIdAndDate(festivalId, date, programSort);
         else
-            programList = programRepository.findByFestivalIdOrderByStartTime(festivalId);
+            programList = programRepository.findByFestivalId(festivalId, programSort);
 
         return programList.stream()
                 .map(FestivalProgramResponse::fromEntity)
