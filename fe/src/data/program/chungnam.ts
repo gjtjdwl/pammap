@@ -4,7 +4,7 @@
 export const chungnamPrograms = [
   {
     id: 1,
-    title: '아침 체조',
+    title: '충남 아침 체조',
     location: '광장',
     startTime: '08:00:00',
     endTime: '08:30:00',

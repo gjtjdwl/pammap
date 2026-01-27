@@ -4,7 +4,7 @@
 export const gyeongbukPrograms = [
   {
     id: 1,
-    title: '가요 공연',
+    title: '경북 가요 공연',
     location: '무대',
     startTime: '10:00:00',
     endTime: '12:00:00',

@@ -4,7 +4,7 @@
 export const chungbukPrograms = [
   {
     id: 1,
-    title: '개막 준비',
+    title: '충북 개막 준비',
     location: '입구',
     startTime: '10:00:00',
     endTime: '10:30:00',

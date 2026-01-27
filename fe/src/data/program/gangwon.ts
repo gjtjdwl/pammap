@@ -4,7 +4,7 @@
 export const gangwonPrograms = [
   {
     id: 1,
-    title: '아침 요가',
+    title: '강원 아침 요가',
     location: '잔디밭',
     startTime: '08:00:00',
     endTime: '09:00:00',

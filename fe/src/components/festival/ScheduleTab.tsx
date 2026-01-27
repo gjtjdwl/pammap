@@ -1,57 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
-/*
-  mock 데이터
- - API 응답으로 받아올 '프로그램 목록'
- - 각 프로그램은 프로그램 이름, 장소, 시작 시간과 종료 시간으로 구성
- */
-const programsData = [
-  {
-    id: 1,
-    title: '산천어 낚기',
-    location: '물고기 어항',
-    startTime: '11:00',
-    endTime: '12:40',
-  },
-  {
-    id: 2,
-    title: '곰의 꿀 먹기 시간',
-    location: '곰의 동굴 A',
-    startTime: '12:00',
-    endTime: '13:00',
-  },
-  {
-    id: 3,
-    title: '함께 하는 빵 만들기',
-    location: '탄수화물 베이커리',
-    startTime: '12:40',
-    endTime: '15:40',
-  },
-  {
-    id: 4,
-    title: '눈오리 만들기',
-    location: '광안리 해수욕장',
-    startTime: '16:30',
-    endTime: '18:00',
-  },
-  {
-    id: 5,
-    title: '카페모카 만들기',
-    location: '바땡프레소',
-    startTime: '17:00',
-    endTime: '18:00',
-  },
-  {
-    id: 6,
-    title: '카페모카 마시기',
-    location: '바땡프레소',
-    startTime: '19:00',
-    endTime: '19:10',
-  },
-  { id: 7, title: '공연', location: '중앙 광장', startTime: '19:00', endTime: '21:00' },
-];
-
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
 const today = new Date();
 
@@ -69,31 +18,31 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-export default function ScheduleTab() {
-  // mock 현재 시간: 13시 00분
-  const [currentTime] = useState(timeToMinutes('13:00'));
+interface Program {
+  id: number;
+  title: string;
+  location: string;
+  startTime: string; // HH:mm:ss
+  endTime: string; // HH:mm:ss
+  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
+  date: 'TODAY';
+}
 
+interface ScheduleTabProps {
+  programs: Program[];
+}
+
+export default function ScheduleTab({ programs }: ScheduleTabProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
   const processedPrograms = useMemo(() => {
-    return [...programsData]
-      .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
-      .map((prog) => {
-        const start = timeToMinutes(prog.startTime);
-        const end = timeToMinutes(prog.endTime);
-
-        // 프로그램 상태 계산
-        let status: 'ENDED' | 'IN_PROGRESS' | 'UPCOMING' = 'UPCOMING';
-        if (currentTime >= end) status = 'ENDED';
-        else if (currentTime >= start && currentTime < end) status = 'IN_PROGRESS';
-
-        return { ...prog, status };
-      });
-  }, [currentTime]);
+    return [...programs]
+      .filter((p) => p.date === 'TODAY')
+      .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+  }, [programs]);
 
   // 진행 중인 첫 프로그램
-  const firstInProgressId = processedPrograms.find((p) => p.status === 'IN_PROGRESS')?.id;
-
+  const firstInProgressId = processedPrograms.find((p) => p.status === 'ONGOING')?.id;
   // 진행 중인 프로그램이 없다면, 첫 예정 프로그램
   const firstUpcomingId = !firstInProgressId
     ? processedPrograms.find((p) => p.status === 'UPCOMING')?.id

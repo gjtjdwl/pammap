@@ -4,7 +4,7 @@
 export const jeonbukPrograms = [
   {
     id: 1,
-    title: '아침 요가',
+    title: '전북 아침 요가',
     location: '잔디 광장',
     startTime: '08:00:00',
     endTime: '08:40:00',

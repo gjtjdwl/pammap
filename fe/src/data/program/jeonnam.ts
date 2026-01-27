@@ -4,7 +4,7 @@
 export const jeonnamPrograms = [
   {
     id: 1,
-    title: '지난 축제 공연',
+    title: '전남 지난 축제 공연',
     location: '중앙 무대',
     date: 'YESTERDAY',
     startTime: '14:00',
