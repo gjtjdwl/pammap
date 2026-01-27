@@ -36,7 +36,7 @@ export default function MapCard({ selectedRegion }: MapCardProps) {
     router.replace(`/region/${region}`, { scroll: false });
   };
   return (
-    <div className="w-full h-auto p-4">
+    <div className="w-4/5 h-auto mx-auto p-4">
       <SouthKoreaMap onRegionClick={handleRegionClick} selectedRegion={selectedRegion} />
     </div>
   );
