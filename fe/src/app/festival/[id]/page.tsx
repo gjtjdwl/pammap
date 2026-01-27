@@ -14,7 +14,6 @@ export default function FestivalPage() {
   const id = params.id as string;
 
   const festival = getFestivalById(id);
-  const [activeTab, setActiveTab] = useState<'realtime' | 'detail'>('realtime');
   const [subTab, setSubTab] = useState<'schedule' | 'map' | 'booth'>('schedule');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -42,7 +41,7 @@ export default function FestivalPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 상단 헤더 */}
-      <HeaderNav festivalId={id} activeTab={activeTab} onTabChange={setActiveTab} />
+      <HeaderNav festivalId={id} activeTab="realtime" />
 
       {/* 알림 배너 */}
       <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
@@ -92,78 +91,49 @@ export default function FestivalPage() {
         <h3 className="text-3xl font-bold mb-8">{festival.title}는!</h3>
 
         {/* 탭 컨텐츠 */}
-        {activeTab === 'realtime' ? (
-          <div className="bg-white rounded-lg shadow">
-            {/* 서브 탭 네비게이션 */}
-            <div className="border-b">
-              <div className="flex w-full">
-                {' '}
-                {/* w-full로 전체 너비 확보 */}
-                <button
-                  onClick={() => setSubTab('schedule')}
-                  className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
-                    subTab === 'schedule'
-                      ? 'border-purple-500 text-purple-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  일정
-                </button>
-                <button
-                  onClick={() => setSubTab('map')}
-                  className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
-                    subTab === 'map'
-                      ? 'border-purple-500 text-purple-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  지도
-                </button>
-                <button
-                  onClick={() => setSubTab('booth')}
-                  className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
-                    subTab === 'booth'
-                      ? 'border-purple-500 text-purple-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  부스
-                </button>
-              </div>
+        <div className="bg-white rounded-lg shadow">
+          <div className="border-b">
+            <div className="flex w-full">
+              {' '}
+              {/* w-full로 전체 너비 확보 */}
+              <button
+                onClick={() => setSubTab('schedule')}
+                className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
+                  subTab === 'schedule'
+                    ? 'border-purple-500 text-purple-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                일정
+              </button>
+              <button
+                onClick={() => setSubTab('map')}
+                className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
+                  subTab === 'map'
+                    ? 'border-purple-500 text-purple-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                지도
+              </button>
+              <button
+                onClick={() => setSubTab('booth')}
+                className={`flex-1 px-6 py-4 border-b-2 font-semibold text-center transition-all ${
+                  subTab === 'booth'
+                    ? 'border-purple-500 text-purple-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                부스
+              </button>
             </div>
+          </div>
 
-            {/* 서브 탭 컨텐츠 */}
-            {subTab === 'schedule' && <ScheduleTab />}
-            {subTab === 'map' && <MapTab />}
-            {subTab === 'booth' && <BoothTab />}
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-2xl font-semibold mb-4">상세 정보</h2>
-            <p className="text-gray-600 mb-4">상세 정보 컴포넌트가 들어갈 자리입니다.</p>
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-2">축제 소개</h3>
-                <p className="text-gray-600">축제에 대한 상세한 설명이 들어갑니다.</p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg mb-2">오시는 길</h3>
-                <p className="text-gray-600">교통 정보 및 지도가 들어갑니다.</p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg mb-2">공식 홈페이지</h3>
-                <a
-                  href={festival.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
-                >
-                  {festival.url}
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
+          {/* 서브 탭 컨텐츠 */}
+          {subTab === 'schedule' && <ScheduleTab />}
+          {subTab === 'map' && <MapTab />}
+          {subTab === 'booth' && <BoothTab />}
+        </div>
       </div>
     </div>
   );
