@@ -1,4 +1,6 @@
+import { GRAY } from '../../utils/colors';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -51,14 +53,26 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
     return processedPrograms.find((p) => p.status === 'UPCOMING');
   }, [processedPrograms]);
 
-  // 스크롤 대상
-  const scrollTargetId = firstOngoing?.id ?? firstUpcoming?.id;
-
   // '예정' 배지를 띄워야 하는 프로그램
   const firstUpcomingId = !firstOngoing ? firstUpcoming?.id : null;
 
+  // 모든 프로그램의 종료 여부 판단
+  const isAllCompleted = processedPrograms.length > 0 && !firstOngoing && !firstUpcoming;
+
+  // 마지막 프로그램
+  const lastProgram = processedPrograms[processedPrograms.length - 1];
+
   const timeGroups = Array.from(new Set(processedPrograms.map((p) => p.startTime.split(':')[0])));
   const lastTimeGroup = timeGroups[timeGroups.length - 1];
+
+  // 스크롤 대상
+  const scrollTargetId = useMemo(() => {
+    if (firstOngoing) return firstOngoing.id;
+    if (firstUpcoming) return firstUpcoming.id;
+    if (isAllCompleted) return lastProgram?.id;
+
+    return undefined;
+  }, [firstOngoing, firstUpcoming, isAllCompleted, lastProgram]);
 
   // 자동 스크롤: 진행 중인 첫 프로그램 또는 예정된 첫 프로그램으로 이동
   useLayoutEffect(() => {
@@ -119,6 +133,23 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
             />
           );
         })}
+        {isAllCompleted && (
+          <>
+            {/* 종료 안내 문구 */}
+            <div
+              className="mt-12 text-center font-semibold"
+              style={{
+                fontSize: '14px',
+                color: GRAY[600],
+              }}
+            >
+              오늘의 프로그램이 모두 종료되었습니다.
+            </div>
+
+            {/* 스크롤 여유 공간 */}
+            <div className="h-[50vh] shrink-0" aria-hidden />
+          </>
+        )}
       </div>
     </div>
   );
