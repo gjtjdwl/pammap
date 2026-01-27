@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
 /*
@@ -9,26 +9,47 @@ import ScheduleTimelineItem from './ScheduleTimelineItem';
 const programsData = [
   {
     id: 1,
+    title: '산천어 낚기',
+    location: '물고기 어항',
+    startTime: '11:00',
+    endTime: '12:40',
+  },
+  {
+    id: 2,
     title: '곰의 꿀 먹기 시간',
     location: '곰의 동굴 A',
     startTime: '12:00',
     endTime: '13:00',
   },
   {
-    id: 2,
+    id: 3,
     title: '함께 하는 빵 만들기',
     location: '탄수화물 베이커리',
     startTime: '12:40',
     endTime: '15:40',
   },
   {
-    id: 3,
+    id: 4,
     title: '눈오리 만들기',
     location: '광안리 해수욕장',
     startTime: '16:30',
     endTime: '18:00',
   },
-  { id: 4, title: '폐막식', location: '중앙 광장', startTime: '19:00', endTime: '21:00' },
+  {
+    id: 5,
+    title: '카페모카 만들기',
+    location: '바땡프레소',
+    startTime: '17:00',
+    endTime: '18:00',
+  },
+  {
+    id: 6,
+    title: '카페모카 마시기',
+    location: '바땡프레소',
+    startTime: '19:00',
+    endTime: '19:10',
+  },
+  { id: 7, title: '공연', location: '중앙 광장', startTime: '19:00', endTime: '21:00' },
 ];
 
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -68,13 +89,30 @@ export default function ScheduleTab() {
       });
   }, [currentTime]);
 
-  const hasInProgress = processedPrograms.some((p) => p.status === 'IN_PROGRESS');
-  const firstUpcomingId = !hasInProgress
+  // 진행 중인 첫 프로그램
+  const firstInProgressId = processedPrograms.find((p) => p.status === 'IN_PROGRESS')?.id;
+
+  // 진행 중인 프로그램이 없다면, 첫 예정 프로그램
+  const firstUpcomingId = !firstInProgressId
     ? processedPrograms.find((p) => p.status === 'UPCOMING')?.id
     : null;
 
   const timeGroups = Array.from(new Set(processedPrograms.map((p) => p.startTime.split(':')[0])));
   const lastTimeGroup = timeGroups[timeGroups.length - 1];
+
+  // 자동 스크롤: 진행 중이거나 예정 첫 프로그램으로
+  useEffect(() => {
+    const targetId = firstInProgressId ?? firstUpcomingId;
+    if (!targetId) return;
+
+    const el = document.getElementById(`program-card-${targetId}`);
+    if (el) {
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [firstInProgressId, firstUpcomingId]);
 
   return (
     <div className="min-h-screen bg-white dark:bg-black py-10 px-0 max-w-none sm:px-6 lg:px-8">
