@@ -17,7 +17,7 @@ export default function FestivalCard({ data }: FestivalCardProps) {
       <div className="h-full flex flex-col items-center justify-center bg-white min-h-[550px]">
         <div className="text-7xl mb-6 grayscale opacity-30">📍</div>
         <h3 className="text-2xl font-bold text-gray-400">어디로 떠나볼까요?</h3>
-        <p className="text-gray-400 mt-4 leading-relaxed">
+        <p className="text-gray-400 mt-4 leading-relaxed text-center">
           왼쪽 지도에서 축제 지역을 선택하시면
           <br />
           실시간 날씨와 상세 일정을 확인할 수 있습니다.
@@ -34,7 +34,9 @@ export default function FestivalCard({ data }: FestivalCardProps) {
           <span className="bg-blue-100 text-blue-600 px-4 py-1.5 rounded-full text-sm font-bold">
             {data.region}
           </span>
-          <h1 className="text-4xl font-bold text-gray-900 mt-4 mb-2">{data.title}</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mt-4 mb-2 break-keep leading-snug">
+            {data.title}
+          </h1>
           <p className="text-sm text-gray-600 mb-6">{data.description}</p>
         </div>
 
