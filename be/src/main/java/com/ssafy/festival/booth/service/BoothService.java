@@ -2,8 +2,11 @@ package com.ssafy.festival.booth.service;
 
 import com.ssafy.festival.booth.domain.Booth;
 import com.ssafy.festival.booth.domain.BoothCategory;
+import com.ssafy.festival.booth.domain.BoothItem;
 import com.ssafy.festival.booth.dto.BoothDetailResponseDto;
+import com.ssafy.festival.booth.dto.BoothItemResponseDto;
 import com.ssafy.festival.booth.dto.BoothResponseDto;
+import com.ssafy.festival.booth.repository.BoothItemRepository;
 import com.ssafy.festival.booth.repository.BoothRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class BoothService {
     private final BoothRepository boothRepository;
+    private final BoothItemRepository boothItemRepository;
 
     public List<BoothResponseDto> getBooths(Long festivalId, String categoryName) {
         List<Booth> booths;
@@ -76,6 +80,31 @@ public class BoothService {
                         : booth.getBoothTimes().get(0).getStartDate().toLocalTime().toString())
                 .closeTime(booth.getBoothTimes().isEmpty() ? "미정"
                         : booth.getBoothTimes().get(0).getEndDate().toLocalTime().toString())
+                .build();
+    }
+
+
+    // 부스 아이템 목록 조회
+    public List<BoothItemResponseDto> getBoothItems(Long festivalId, Long boothId) {
+        // 부스 존재 여부 확인
+        boothRepository.findByIdAndFestivalIdWithTimes(boothId, festivalId)
+                .orElseThrow(() -> new IllegalArgumentException("부스를 찾을 수 없습니다. boothId: " + boothId));
+
+        List<BoothItem> items = boothItemRepository.findByBoothId(boothId);
+
+        return items.stream()
+                .map(this::convertToItemDto)
+                .toList();
+    }
+
+    private BoothItemResponseDto convertToItemDto(BoothItem item) {
+        return BoothItemResponseDto.builder()
+                .itemId(item.getId())
+                .itemName(item.getItemName())
+                .itemDescription(item.getItemDescription())
+                .price(item.getPrice())
+                .imageUrl(item.getImageUrl())
+                .status(item.getStatus().name())
                 .build();
     }
 }

@@ -1,6 +1,7 @@
 package com.ssafy.festival.booth.controller;
 
 import com.ssafy.festival.booth.dto.BoothDetailResponseDto;
+import com.ssafy.festival.booth.dto.BoothItemResponseDto;
 import com.ssafy.festival.booth.dto.BoothResponseDto;
 import com.ssafy.festival.booth.dto.CommonResponse;
 import com.ssafy.festival.booth.service.BoothService;
@@ -36,5 +37,15 @@ public class BoothController {
 
         BoothDetailResponseDto data = boothService.getBoothDetail(festivalId, boothId);
         return ResponseEntity.ok(CommonResponse.success("부스 상세 정보 조회 성공", data));
+    }
+
+    @Operation(summary = "부스 아이템 목록 조회", description = "특정 부스의 판매 아이템 목록을 조회합니다.")
+    @GetMapping("/{festivalId}/booths/{boothId}/items")
+    public ResponseEntity<CommonResponse<List<BoothItemResponseDto>>> getBoothItems(
+            @PathVariable Long festivalId,
+            @PathVariable Long boothId) {
+
+        List<BoothItemResponseDto> data = boothService.getBoothItems(festivalId, boothId);
+        return ResponseEntity.ok(CommonResponse.success("부스 아이템 목록 조회 성공", data));
     }
 }
