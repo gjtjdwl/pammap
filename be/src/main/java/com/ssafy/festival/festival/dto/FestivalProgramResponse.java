@@ -19,7 +19,7 @@ public record FestivalProgramResponse(
     public static FestivalProgramResponse fromEntity(Program program) {
         return new FestivalProgramResponse(
                 program.getId(),
-                program.getTitle(),
+                program.getName(),
                 program.getDescription(),
                 program.isAllDay(),
                 program.getDate(),
