@@ -1,9 +1,11 @@
+import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '../../utils/colors';
+
 interface Program {
   id: number;
   title: string;
   location: string;
-  startTime: string;
-  endTime: string;
+  startTime: string; // HH:mm:ss
+  endTime: string; // HH:mm:ss
   status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
 }
 
@@ -15,7 +17,7 @@ interface ScheduleTimelineItemProps {
   isFirstUpcoming: boolean;
 }
 
-// API에서 받아 오는 HH:mm:ss의 시간 형식을 HH:mm로 치환
+// "10:00:00" -> "10:00"
 const formatTime = (time: string) => time.slice(0, 5);
 
 export default function ScheduleTimelineItem({
@@ -26,8 +28,13 @@ export default function ScheduleTimelineItem({
   isFirstUpcoming,
 }: ScheduleTimelineItemProps) {
   const isCompleted = program.status === 'COMPLETED';
-  const isOnGoing = program.status === 'ONGOING';
-  const hasBadge = isOnGoing || isFirstUpcoming;
+  const isOngoing = program.status === 'ONGOING';
+
+  const showBadge = isOngoing || (program.status === 'UPCOMING' && isFirstUpcoming);
+
+  const cardColors = STATUS_COLORS[program.status];
+
+  const badgeColors = isOngoing ? STATUS_BADGE_COLORS.ONGOING : STATUS_BADGE_COLORS.UPCOMING;
 
   return (
     <div className="flex w-full relative z-10">
@@ -36,17 +43,21 @@ export default function ScheduleTimelineItem({
         {/* 시간 텍스트 */}
         <div className="h-6 flex items-start pt-[5px]">
           {isFirstInGroup && (
-            <span className="text-[#747474] font-bold text-[14px] bg-white pr-[5px] relative z-20 leading-none">
+            <span
+              className="font-bold text-[14px] bg-white pr-[5px] relative z-20 leading-none"
+              style={{ color: GRAY[600] }}
+            >
               {timeLabel}
             </span>
           )}
         </div>
 
-        {/* 실선: 레이아웃 기준으로 자동 계산 */}
+        {/* 실선 */}
         {!isLastTimeGroup && (
           <div
-            className="absolute left-[18px] w-[1px] bg-[#D9D9D9] z-0"
+            className="absolute left-[18px] w-[1px] z-0"
             style={{
+              backgroundColor: GRAY[300],
               top: isFirstInGroup ? '29px' : '0px',
               bottom: 'calc(-1 * var(--timeline-gap))',
             }}
@@ -58,38 +69,38 @@ export default function ScheduleTimelineItem({
       <div className="flex-1 flex flex-col">
         <div
           id={`program-card-${program.id}`}
-          className={`w-full rounded-[5px] p-5 flex flex-col ${
-            isOnGoing ? 'bg-[#FFF9E7]' : 'bg-[#F5F5F5]'
-          }`}
+          className="w-full rounded-[5px] p-5 flex flex-col"
+          style={{ backgroundColor: cardColors.background }}
         >
-          {hasBadge && (
+          {showBadge && (
             <div className="mb-2">
               <span
-                className={`${
-                  isOnGoing ? 'bg-[#FFC83D]' : 'bg-[#747474]'
-                } text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]`}
+                className="text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]"
+                style={{
+                  backgroundColor: badgeColors.background,
+                  color: badgeColors.text,
+                }}
               >
-                {isOnGoing ? '진행 중' : '예정'}
+                {isOngoing ? '진행 중' : '예정'}
               </span>
             </div>
           )}
 
           <div className="flex flex-col gap-[5px]">
-            <span
-              className={`text-[14px] font-bold ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#000000]'}`}
-            >
+            <span className="text-[14px] font-bold" style={{ color: cardColors.title }}>
               {program.title}
             </span>
 
             <span
-              className={`text-[12px] font-normal ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+              className="text-[12px] font-normal"
+              style={{
+                color: isCompleted ? cardColors.startTime : cardColors.startTime,
+              }}
             >
-              {formatTime(program.startTime)}~{formatTime(program.endTime)}
+              {formatTime(program.startTime)} ~ {formatTime(program.endTime)}
             </span>
 
-            <span
-              className={`text-[12px] font-medium ${isCompleted ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
-            >
+            <span className="text-[12px] font-medium" style={{ color: cardColors.location }}>
               {program.location}
             </span>
           </div>
