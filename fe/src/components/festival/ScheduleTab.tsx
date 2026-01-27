@@ -41,33 +41,40 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
       .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   }, [programs]);
 
-  // 진행 중인 첫 프로그램
-  const firstInProgressId = processedPrograms.find((p) => p.status === 'ONGOING')?.id;
-  // 진행 중인 프로그램이 없다면, 첫 예정 프로그램
-  const firstUpcomingId = !firstInProgressId
-    ? processedPrograms.find((p) => p.status === 'UPCOMING')?.id
-    : null;
+  // 가장 빠른 진행 중 프로그램
+  const firstOngoing = useMemo(() => {
+    return processedPrograms.find((p) => p.status === 'ONGOING');
+  }, [processedPrograms]);
+
+  // 가장 빠른 예정 프로그램
+  const firstUpcoming = useMemo(() => {
+    return processedPrograms.find((p) => p.status === 'UPCOMING');
+  }, [processedPrograms]);
+
+  // 스크롤 대상
+  const scrollTargetId = firstOngoing?.id ?? firstUpcoming?.id;
+
+  // '예정' 배지를 띄워야 하는 프로그램
+  const firstUpcomingId = !firstOngoing ? firstUpcoming?.id : null;
 
   const timeGroups = Array.from(new Set(processedPrograms.map((p) => p.startTime.split(':')[0])));
   const lastTimeGroup = timeGroups[timeGroups.length - 1];
 
-  // 자동 스크롤: 진행 중이거나 예정 첫 프로그램으로
+  // 자동 스크롤: 진행 중인 첫 프로그램 또는 예정된 첫 프로그램으로 이동
   useLayoutEffect(() => {
-    const targetId = firstInProgressId ?? firstUpcomingId;
-    if (!targetId || !listRef.current) return;
+    if (!scrollTargetId || !listRef.current) return;
 
-    const el = document.getElementById(`program-card-${targetId}`);
+    const el = document.getElementById(`program-card-${scrollTargetId}`);
     if (!el) return;
 
     const container = listRef.current;
-
     const offset = el.getBoundingClientRect().top - container.getBoundingClientRect().top;
 
     container.scrollTo({
       top: offset,
       behavior: 'auto',
     });
-  }, [firstInProgressId, firstUpcomingId]);
+  }, [scrollTargetId]);
 
   // 내부 스크롤바 숨기기 스타일
   const hideScrollbarStyle: React.CSSProperties = {
