@@ -71,7 +71,7 @@ public class FestivalService {
     }
 
     @Timed(value = "festival.facilities", description = "Time taken to fetch festival facilities")
-    public List<FestivalFacilityResponse> getFestivalFacillitiesById(Long festivalId, FacilityCategory category) {
+    public List<FestivalFacilityResponse> getFestivalFacilitiesById(Long festivalId, FacilityCategory category) {
         List<Facility> facilityList;
         if (category != null)
             facilityList = facilityRepository.findByFestivalIdAndCategory(festivalId, category);
