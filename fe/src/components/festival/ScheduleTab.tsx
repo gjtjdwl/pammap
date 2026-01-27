@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import TimelineItem from '@/components/TimelineItem';
+import ScheduleTimelineItem from './ScheduleTimelineItem';
 
 /*
   mock 데이터
@@ -96,7 +96,7 @@ export default function ScheduleTab() {
           const isLastTimeGroup = currentHour === lastTimeGroup;
 
           return (
-            <TimelineItem
+            <ScheduleTimelineItem
               key={program.id}
               program={program}
               timeLabel={`${currentHour}:00`}
