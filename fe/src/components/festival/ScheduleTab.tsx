@@ -77,7 +77,7 @@ export default function ScheduleTab() {
   const lastTimeGroup = timeGroups[timeGroups.length - 1];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black px-5 sm:px-8 py-10 max-w-[920px] mx-auto font-sans">
+    <div className="min-h-screen bg-white dark:bg-black py-10 px-0 max-w-none sm:px-6 lg:px-8">
       <div className="text-black dark:text-white text-[16px] sm:text-[18px] font-bold mb-8">
         {formattedDate}
       </div>
