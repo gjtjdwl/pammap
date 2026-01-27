@@ -1,0 +1,10 @@
+package com.ssafy.festival.festival.model.enums;
+
+public enum FacilityCategory {
+    TOILET,
+    PARKING,
+    REST_AREA,
+    INFORMATION_CENTER,
+    FIRST_AID,
+    OTHERS
+}
