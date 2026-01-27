@@ -23,7 +23,7 @@ public class Program {
     @JoinColumn(name = "festival_id")
     private Festival festival;
 
-    private String title;
+    private String name;
     private String description;
 
     @Column(name = "all_day")
