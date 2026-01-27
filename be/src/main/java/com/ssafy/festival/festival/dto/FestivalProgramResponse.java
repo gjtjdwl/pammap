@@ -1,6 +1,6 @@
 package com.ssafy.festival.festival.dto;
 
-import com.ssafy.festival.festival.model.Program;
+import com.ssafy.festival.festival.domain.Program;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;

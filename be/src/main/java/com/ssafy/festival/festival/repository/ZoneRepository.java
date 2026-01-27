@@ -1,6 +1,6 @@
 package com.ssafy.festival.festival.repository;
 
-import com.ssafy.festival.festival.model.Zone;
+import com.ssafy.festival.festival.domain.Zone;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
