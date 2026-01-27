@@ -120,6 +120,12 @@ export default function ScheduleTab() {
     });
   }, [firstInProgressId, firstUpcomingId]);
 
+  // 내부 스크롤바 숨기기 스타일
+  const hideScrollbarStyle: React.CSSProperties = {
+    scrollbarWidth: 'none', // Firefox
+    msOverflowStyle: 'none', // IE, Edge
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-black py-10 px-0 max-w-none sm:px-6 lg:px-8">
       <div className="text-black dark:text-white text-[16px] sm:text-[18px] font-bold mb-8">
@@ -133,6 +139,7 @@ export default function ScheduleTab() {
           {
             height: 'calc(100vh - 200px)',
             '--timeline-gap': '15px',
+            ...hideScrollbarStyle,
           } as React.CSSProperties
         }
       >
