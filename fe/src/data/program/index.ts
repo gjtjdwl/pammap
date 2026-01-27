@@ -8,7 +8,7 @@ import { jejuPrograms } from './jeju';
 import { jeonbukPrograms } from './jeonbuk';
 import { jeonnamPrograms } from './jeonnam';
 
-export const programsByFestivalId = {
+export const programsByFestivalId: Record<string, unknown[]> = {
   chungbuk: chungbukPrograms,
   chungnam: chungnamPrograms,
   gangwon: gangwonPrograms,

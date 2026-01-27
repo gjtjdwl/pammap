@@ -1,5 +1,6 @@
 'use client';
 
+import type { Program } from '@/components/festival/ScheduleTab';
 import { getFestivalById, festivals } from '@/data/festivalData';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -17,7 +18,7 @@ export default function FestivalPage() {
   const id = params.id as string;
 
   // mock 데이터로 프로그램 정보 불러오기
-  const programs = (programsByFestivalId[id] as any[]) ?? [];
+  const programs = (programsByFestivalId[id] as Program[]) ?? [];
 
   const festival = getFestivalById(id);
   const [subTab, setSubTab] = useState<'schedule' | 'map' | 'booth'>('schedule');

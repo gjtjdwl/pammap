@@ -20,7 +20,7 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-interface Program {
+export interface Program {
   id: number;
   title: string;
   location: string;
