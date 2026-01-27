@@ -5,6 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { festivals } from '@/data/festivalData';
 import { getFestivalById } from '@/data/festivalData';
 
+import HeaderNav from '@/components/layout/HeaderNav';
+
 export default function FestivalPage() {
   const params = useParams();
   const router = useRouter();
@@ -37,6 +39,7 @@ export default function FestivalPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 상단 헤더 */}
+      <HeaderNav festivalId={id} activeTab="detail" />
 
       {/* 알림 배너 */}
       <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
