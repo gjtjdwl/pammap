@@ -4,7 +4,7 @@
 export const jejuPrograms = [
   {
     id: 1,
-    title: '아침 체험',
+    title: '제주 아침 체험',
     location: '체험존',
     startTime: '08:00:00',
     endTime: '09:00:00',

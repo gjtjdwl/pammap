@@ -1,10 +1,10 @@
 // 경기 mock 데이터
 // 5. A와 B의 시간대가 중복될 때 B가 먼저 종료된 경우
 
-export const gyenggiPrograms = [
+export const gyeonggiPrograms = [
   {
     id: 1,
-    title: '아침 체험',
+    title: '경기 아침 체험',
     location: '체험존',
     startTime: '09:00:00',
     endTime: '10:00:00',

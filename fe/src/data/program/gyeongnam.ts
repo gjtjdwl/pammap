@@ -4,7 +4,7 @@
 export const gyeongnamPrograms = [
   {
     id: 1,
-    title: '아침 행사',
+    title: '경남 아침 행사',
     location: '광장',
     startTime: '08:00:00',
     endTime: '09:00:00',
