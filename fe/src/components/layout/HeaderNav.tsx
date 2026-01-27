@@ -18,10 +18,11 @@ export default function HeaderNav({
   const router = useRouter();
 
   return (
-    <header className="bg-white sticky top-0 z-20 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between h-[80]">
+    <header className="bg-white border-b border-gray-100 shrink-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between">
+        {/* 로고 영역 */}
         <h1
-          className="text-4xl font-bold cursor-pointer tracking-tight"
+          className="text-2xl sm:text-3xl font-black cursor-pointer tracking-tighter text-gray-900"
           onClick={() => router.push('/')}
         >
           A507
@@ -29,48 +30,49 @@ export default function HeaderNav({
 
         {/* festivalId가 있을 때만 우측 메뉴 표시 */}
         {festivalId && (
-          <nav className="flex items-center gap-8">
-            <div className="flex items-center gap-6">
+          <nav className="flex items-center gap-4 sm:gap-8">
+            <div className="hidden sm:flex items-center gap-6">
               <button
-                onClick={() =>
-                  onTabChange ? onTabChange('realtime') : router.push(`/festival/${festivalId}`)
-                }
-                className={`text-lg font-bold transition-all py-1 ${
-                  activeTab === 'realtime' ? 'text-black' : 'text-gray-400 hover:text-gray-600'
+                onClick={() => {
+                  onTabChange?.('realtime');
+                  router.push(`/festival/${festivalId}`);
+                }}
+                className={`text-base sm:text-lg font-bold transition-colors ${
+                  activeTab === 'realtime' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
                 실시간 정보
               </button>
               <button
-                onClick={() =>
-                  onTabChange
-                    ? onTabChange('detail')
-                    : router.push(`/festival/${festivalId}?tab=detail`)
-                }
-                className={`text-lg font-bold transition-all py-1 ${
-                  activeTab === 'detail' ? 'text-black' : 'text-gray-400 hover:text-gray-600'
+                onClick={() => {
+                  onTabChange?.('detail');
+                  router.push(`/festival/${festivalId}`);
+                }}
+                className={`text-base sm:text-lg font-bold transition-colors ${
+                  activeTab === 'detail' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
                 상세 정보
               </button>
             </div>
 
+            {/* 날씨 버튼 */}
             <button
               onClick={() => router.push(`/festival/${festivalId}/weather`)}
-              className={`flex items-center gap-3 px-5 py-2 rounded-full transition-all border shadow-sm ${
+              className={`flex items-center gap-2 px-3 py-1.5 sm:px-5 sm:py-2 rounded-full transition-all border shadow-sm shrink-0 ${
                 activeTab === 'weather'
                   ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-blue-50 hover:bg-blue-100 text-blue-900 border-blue-200'
+                  : 'bg-blue-50 hover:bg-blue-100 text-blue-900 border-blue-100'
               }`}
             >
-              <span className="text-2xl">☀️</span>
-              <div className="text-left">
-                <p
-                  className={`text-xl font-bold leading-none ${activeTab === 'weather' ? 'text-white' : 'text-blue-900'}`}
-                >
-                  {currentTemp}
-                </p>
-              </div>
+              <span className="text-xl sm:text-2xl">☀️</span>
+              <span
+                className={`text-base sm:text-xl font-black leading-none ${
+                  activeTab === 'weather' ? 'text-white' : 'text-blue-900'
+                }`}
+              >
+                {currentTemp}
+              </span>
             </button>
           </nav>
         )}
