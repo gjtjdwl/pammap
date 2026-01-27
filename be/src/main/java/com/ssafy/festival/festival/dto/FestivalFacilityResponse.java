@@ -23,7 +23,7 @@ public record FestivalFacilityResponse(
         return new FestivalFacilityResponse(
                 facility.getName(),
                 facility.getCategory(),
-                facility.getContent(),
+                facility.getDescription(),
                 facility.getStartTime(),
                 facility.getEndTime(),
                 facility.getStartDate(),

@@ -54,7 +54,7 @@ public class FestivalService {
     public List<FestivalProgramResponse> getFestivalProgramById(Long festivalId, LocalDate date) {
         Sort programSort = Sort.by(
                 Sort.Order.asc( "startTime"),
-                Sort.Order.asc("title")
+                Sort.Order.asc("name")
         );
         List<Program> programList;
         if (date != null)
