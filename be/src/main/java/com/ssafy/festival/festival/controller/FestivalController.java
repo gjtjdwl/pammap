@@ -20,7 +20,7 @@ import java.time.LocalDate;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
 @RestController
-@RequestMapping("/festival")
+@RequestMapping("/festivals")
 @RequiredArgsConstructor
 public class FestivalController {
         private final FestivalService festivalService;
@@ -54,7 +54,7 @@ public class FestivalController {
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalImagesById(festivalId)));
         }
 
-        @GetMapping("/{festivalId}/program")
+        @GetMapping("/{festivalId}/programs")
         @Operation(summary = "ID로 축제 프로그램 목록 조회", description = "축제 ID를 path variable로 전달 시 해당 축제 프로그램 목록 반환")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalProgramResponse.class))))
         @Parameter(name = "festivalId", description = "축제 ID")
