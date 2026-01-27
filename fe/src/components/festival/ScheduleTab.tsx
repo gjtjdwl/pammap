@@ -1,5 +1,5 @@
 import { GRAY } from '../../utils/colors';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import ScheduleTimelineItem from './ScheduleTimelineItem';
 
