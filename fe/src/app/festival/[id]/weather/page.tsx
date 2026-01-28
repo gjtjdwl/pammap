@@ -12,12 +12,8 @@ export default function WeatherDetailPage() {
   if (!festival) return null;
 
   return (
-    <div className="min-h-screen bg-white">
-      <HeaderNav
-        festivalId={id as string}
-        activeTab="weather"
-        currentTemp="-11.3°"
-      />
+    <div className="min-h-screen bg-white lg:bg-gray-50">
+      <HeaderNav festivalId={id as string} activeTab="weather" currentTemp="-11.3°" />
 
       <main className="max-w-6xl mx-auto p-4 sm:p-6 mt-4">
         {/* 지역 제목 */}
