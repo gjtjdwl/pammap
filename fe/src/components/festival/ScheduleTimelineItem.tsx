@@ -59,7 +59,7 @@ export default function ScheduleTimelineItem({
           <div className="flex-1 relative">
             <div
               className="absolute left-[1.2rem] top-[-15px] bottom-[-15px] w-[1px]"
-              style={{ backgroundColor: GRAY[300] }}
+              style={{ backgroundColor: GRAY[200] }}
             />
           </div>
         )}
