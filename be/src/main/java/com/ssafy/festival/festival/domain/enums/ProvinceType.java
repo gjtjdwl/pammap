@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.model.enums;
+package com.ssafy.festival.festival.domain.enums;
 
 public enum ProvinceType {
     GYEONGGI,

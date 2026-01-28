@@ -1,7 +1,7 @@
 package com.ssafy.festival.festival.dto;
 
-import com.ssafy.festival.festival.model.Image;
-import com.ssafy.festival.festival.model.enums.ImageType;
+import com.ssafy.festival.festival.domain.Image;
+import com.ssafy.festival.festival.domain.enums.ImageType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record ImageResponse(

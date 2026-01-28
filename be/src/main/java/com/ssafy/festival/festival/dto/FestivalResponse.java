@@ -1,7 +1,7 @@
 package com.ssafy.festival.festival.dto;
 
-import com.ssafy.festival.festival.model.Festival;
-import com.ssafy.festival.festival.model.enums.ProvinceType;
+import com.ssafy.festival.festival.domain.Festival;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;

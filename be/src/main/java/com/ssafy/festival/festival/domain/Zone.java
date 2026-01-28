@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -6,25 +6,25 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "spot")
-public class Spot {
+public class Zone {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "zone_id")
-    private Zone zone;
+    @JoinColumn(name = "festival_id")
+    private Festival festival;
 
-    @Column(precision = 17, scale = 14)
-    private BigDecimal longitude;
+    private String name;
+    private String description;
 
-    @Column(precision = 17, scale = 14)
-    private BigDecimal latitude;
+    @OneToMany(mappedBy = "zone")
+    List<Spot> spots = new ArrayList<>();
 }
