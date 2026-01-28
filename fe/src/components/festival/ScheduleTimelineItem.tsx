@@ -42,14 +42,15 @@ export default function ScheduleTimelineItem({
       <div className="w-[60px] flex-shrink-0 flex flex-col">
         {isFirstInGroup && (
           <>
-            <div className="h-[18px]" />
+            <div className="h-[25px]" />
+            {/* 시간 라벨 */}
             <span
               className="font-bold text-[1rem] bg-white pr-[5px] leading-none"
               style={{ color: GRAY[600] }}
             >
               {timeLabel}
             </span>
-            <div className="h-[30px]" />
+            <div className="h-[35px]" />
           </>
         )}
 
