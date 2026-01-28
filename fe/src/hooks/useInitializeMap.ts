@@ -1,12 +1,13 @@
 // hooks/useMapDraw.ts
 import { useEffect, RefObject } from 'react';
-import { festivalData } from '@/data/mapData';
+import { FestivalMapData } from '@/data/mapData';
 import { getMarkerContent, getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
 
 type Coordinate = [number, number];
 
 interface UseInitializeMapProps {
   map: naver.maps.Map | null;
+  data: FestivalMapData;
   markersRef: RefObject<naver.maps.Marker[]>;
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
   setSelectedPlace: (place: any) => void;
@@ -14,6 +15,7 @@ interface UseInitializeMapProps {
 
 export default function useInitializeMap({
   map,
+  data,
   markersRef,
   labelMarkersRef,
   setSelectedPlace,
@@ -38,9 +40,9 @@ export default function useInitializeMap({
 
     // 도로 데이터 그리기 실행
     drawPolyline([
-      ...(festivalData.roadData || []),
-      ...(festivalData.streetData || []),
-      ...(festivalData.bridgeData || []),
+      ...(data.roadData || []),
+      ...(data.streetData || []),
+      ...(data.bridgeData || []),
     ]);
 
     // (2) 구역 그리기 함수
@@ -66,12 +68,12 @@ export default function useInitializeMap({
     };
 
     // 구역 데이터 그리기 실행
-    drawPolygonWithLabel(festivalData.icePanel, '#A0D9F7', '#3B82F6');
-    drawPolygonWithLabel(festivalData.parkingData, '#E5E7EB', '#6B7280');
+    drawPolygonWithLabel(data.icePanel, '#A0D9F7', '#3B82F6');
+    drawPolygonWithLabel(data.parkingData, '#E5E7EB', '#6B7280');
 
     // (3) 마커 생성
     const newMarkers: naver.maps.Marker[] = [];
-    festivalData.locationData.forEach((place: any) => {
+    data.locationData.forEach((place: any) => {
       if (place.category.includes('주차장')) return;
 
       const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>

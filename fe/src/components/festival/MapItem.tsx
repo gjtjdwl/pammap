@@ -3,8 +3,26 @@ import Script from 'next/script';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
 import MapSidebar from './MapSideBar';
+import { festivalData } from '@/data/mapData';
 
-export default function MapItem() {
+interface MapItemProps {
+  festivalId: string;
+}
+
+export default function MapItem({ festivalId }: MapItemProps) {
+  // URL의 ID와 일치하는 데이터 찾기
+  const targetMapData = festivalData.find((data) => data.festivalId === festivalId);
+
+  // 데이터가 없을 때 (준비중 화면)
+  if (!targetMapData) {
+    return (
+      <div className="w-full h-[600px] bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400">
+        <span className="text-4xl mb-2">🚧</span>
+        <h3 className="text-xl font-bold">지도 데이터가 없습니다</h3>
+      </div>
+    );
+  }
+
   const mapElement = useRef<HTMLDivElement | null>(null);
   const [map, setMap] = useState<naver.maps.Map | null>(null);
   const markersRef = useRef<naver.maps.Marker[]>([]);
@@ -57,7 +75,7 @@ export default function MapItem() {
   }, [selectedPlace, map]);
 
   // 초기 데이터 렌더링 - 커스텀 훅 사용
-  useInitializeMap({ map, markersRef, labelMarkersRef, setSelectedPlace });
+  useInitializeMap({ map, data: targetMapData, markersRef, labelMarkersRef, setSelectedPlace });
 
   return (
     <>
