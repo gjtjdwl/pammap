@@ -1,6 +1,7 @@
 // 공통 색상 팔레트
 export const GRAY = {
   100: '#F5F5F5',
+  200: '#EEEEEE',
   300: '#E0E0E0',
   400: '#BDBDBD',
   500: '#9E9E9E',
