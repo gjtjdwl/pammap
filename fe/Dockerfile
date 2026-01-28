@@ -15,6 +15,7 @@ COPY package.json pnpm-lock.yaml ./
 # 의존성 설치 (npm ci 대신 pnpm install --frozen-lockfile 사용)
 RUN pnpm install --frozen-lockfile
 
+
 ################################################
 # 2단계: 빌드 (Builder)
 FROM node:24-alpine AS builder
@@ -26,6 +27,11 @@ RUN corepack enable pnpm
 # 1단계에서 설치한 node_modules 가져오기
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# 빌드 변수(ARG) 선언
+ARG NEXT_PUBLIC_NAVER_MAP_CLIENT_ID
+# 환경 변수(ENV)로 설정
+ENV NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=$NEXT_PUBLIC_NAVER_MAP_CLIENT_ID
 
 # 텔레메트리 비활성화 & 빌드 실행
 ENV NEXT_TELEMETRY_DISABLED=1
