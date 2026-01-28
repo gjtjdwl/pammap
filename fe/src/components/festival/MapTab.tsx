@@ -7,13 +7,6 @@ export default function MapTab() {
       <MapItem />
       <div className="mt-6 space-y-3">
         <div className="flex items-start gap-3">
-          <span className="text-2xl">📍</span>
-          <div>
-            <h4 className="font-semibold">주소</h4>
-            <p className="text-gray-600 text-sm">강원특별자치도 화천군 화천읍</p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
           <span className="text-2xl">🚗</span>
           <div>
             <h4 className="font-semibold">주차 안내</h4>
