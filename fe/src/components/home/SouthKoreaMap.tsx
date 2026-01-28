@@ -10,8 +10,8 @@ export default function SouthKoreaMap({ onRegionClick, selectedRegion }: MapProp
   const getGroupClass = (region: string) => {
     const isSelected = selectedRegion === region;
     const baseClass =
-      'cursor-pointer transition-colors duration-200 stroke-white stroke-[0.5] hover:fill-indigo-500';
-    const fillClass = isSelected ? 'fill-sky-400' : 'fill-gray-200';
+      'cursor-pointer transition-colors duration-200 stroke-white stroke-[0.5] hover:fill-blue-900';
+    const fillClass = isSelected ? 'fill-blue-500' : 'fill-gray-200';
     return `${baseClass} ${fillClass}`;
   };
 
