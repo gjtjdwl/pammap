@@ -134,7 +134,7 @@ export default function FestivalPage() {
 
             {/* 서브 탭 컨텐츠 */}
             {subTab === 'schedule' && <ScheduleTab />}
-            {subTab === 'map' && <MapTab />}
+            {subTab === 'map' && <MapTab festivalId={id} />}
             {subTab === 'booth' && <BoothTab />}
           </div>
         ) : (

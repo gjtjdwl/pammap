@@ -1,10 +1,14 @@
 import MapItem from './MapItem';
 
-export default function MapTab() {
+interface MapTabProps {
+  festivalId: string;
+}
+
+export default function MapTab({ festivalId }: MapTabProps) {
   return (
     <div className="p-6">
       <h3 className="text-xl font-bold mb-4">축제 지도</h3>
-      <MapItem />
+      <MapItem festivalId={festivalId} />
       <div className="mt-6 space-y-3">
         <div className="flex items-start gap-3">
           <span className="text-2xl">🚗</span>
