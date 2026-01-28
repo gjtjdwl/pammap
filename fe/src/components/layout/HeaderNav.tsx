@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { getFestivalById } from '@/data/festivalData';
 
 interface HeaderNavProps {
   festivalId?: string | null; // 축제가 선택되지 않을 수 있으므로 optional 설정
@@ -21,6 +22,9 @@ export default function HeaderNav({
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRealtimeSubMenuOpen, setIsRealtimeSubMenuOpen] = useState(false);
+
+  // festivalId로부터 축제 정보 조회
+  const festival = festivalId ? getFestivalById(festivalId) : null;
 
   const handleNavigation = (path: string) => {
     router.push(path);
@@ -147,7 +151,7 @@ export default function HeaderNav({
         >
           {/* 메뉴 헤더 - 닫기 버튼 */}
           <div className="flex items-center justify-between p-4 border-b border-gray-100">
-            <span className="font-bold text-lg px-4">메뉴</span>
+            <span className="font-bold text-lg px-4">{festival?.region || '메뉴'}</span>
             <button
               onClick={() => setIsMenuOpen(false)}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -194,7 +198,7 @@ export default function HeaderNav({
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
-                  📅 일정
+                  일정
                 </button>
                 <button
                   onClick={() => {
@@ -207,7 +211,7 @@ export default function HeaderNav({
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
-                  🗺️ 지도
+                  지도
                 </button>
                 <button
                   onClick={() => {
@@ -220,7 +224,7 @@ export default function HeaderNav({
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
-                  🎪 부스
+                  부스
                 </button>
               </div>
             )}
