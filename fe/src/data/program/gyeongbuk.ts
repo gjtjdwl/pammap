@@ -24,7 +24,7 @@ export const gyeongbukPrograms = [
     id: 3,
     title: '다도 체험',
     location: '한옥',
-    startTime: '11:00:00',
+    startTime: '10:40:00',
     endTime: '12:00:00',
     status: 'ONGOING',
     date: 'TODAY',
