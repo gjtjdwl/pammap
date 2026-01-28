@@ -45,7 +45,7 @@ export default function ScheduleTimelineItem({
             <div className="flex items-start h-6">
               {/* 시간 텍스트 */}
               <span
-                className="font-bold text-[1rem] bg-white pr-[5px] leading-none"
+                className="font-bold text-[1rem] bg-white pr-[5px] leading-none mt-6"
                 style={{ color: GRAY[600] }}
               >
                 {timeLabel}
