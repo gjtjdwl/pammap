@@ -1,11 +1,14 @@
 package com.ssafy.festival.booth.controller;
 
-import com.ssafy.festival.booth.dto.BoothDetailResponseDto;
-import com.ssafy.festival.booth.dto.BoothItemResponseDto;
-import com.ssafy.festival.booth.dto.BoothResponseDto;
-import com.ssafy.festival.booth.dto.CommonResponse;
+import com.ssafy.festival.booth.dto.BoothDetailResponse;
+import com.ssafy.festival.booth.dto.BoothItemResponse;
+import com.ssafy.festival.booth.dto.BoothResponse;
 import com.ssafy.festival.booth.service.BoothService;
+import com.ssafy.festival.global.common.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -13,39 +16,56 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Booth", description = "Booth API")
 @RestController
 @RequestMapping("/api/festivals")
 @RequiredArgsConstructor
-@Tag(name = "Booth", description = "부스 관련 API")
 public class BoothController {
+
     private final BoothService boothService;
 
-    @Operation(summary = "부스 목록 조회", description = "특정 축제의 부스 목록을 카테고리별로 조회합니다.")
+    @Operation(summary = "Get booth list", description = "Get booth list by festival ID and optional category")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "400", description = "Invalid category")
+    })
     @GetMapping("/{festivalId}/booths")
-    public ResponseEntity<CommonResponse<List<BoothResponseDto>>> getBooths(
-            @PathVariable Long festivalId,
-            @RequestParam(required = false) String category) {
+    public ResponseEntity<ApiResult<List<BoothResponse>>> getBooths(
+            @Parameter(description = "Festival ID", example = "1") @PathVariable Long festivalId,
+            @Parameter(description = "Booth category (FOOD, EXPERIENCE, MARKET, ETC)", example = "FOOD") @RequestParam(required = false) String category) {
 
-        List<BoothResponseDto> data = boothService.getBooths(festivalId, category);
-        return ResponseEntity.ok(CommonResponse.success("부스 목록 조회 성공", data));
+        List<BoothResponse> data = boothService.getBooths(festivalId, category);
+        return ResponseEntity.ok()
+                .body(ApiResult.success("Booth list retrieved successfully", data));
     }
-    @Operation(summary = "부스 상세 조회", description = "특정 부스의 상세 정보를 조회합니다.")
+
+    @Operation(summary = "Get booth detail", description = "Get booth detail by booth ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "404", description = "Booth not found")
+    })
     @GetMapping("/{festivalId}/booths/{boothId}")
-    public ResponseEntity<CommonResponse<BoothDetailResponseDto>> getBoothDetail(
-            @PathVariable Long festivalId,
-            @PathVariable Long boothId) {
+    public ResponseEntity<ApiResult<BoothDetailResponse>> getBoothDetail(
+            @Parameter(description = "Festival ID", example = "1") @PathVariable Long festivalId,
+            @Parameter(description = "Booth ID", example = "1") @PathVariable Long boothId) {
 
-        BoothDetailResponseDto data = boothService.getBoothDetail(festivalId, boothId);
-        return ResponseEntity.ok(CommonResponse.success("부스 상세 정보 조회 성공", data));
+        BoothDetailResponse data = boothService.getBoothDetail(festivalId, boothId);
+        return ResponseEntity.ok()
+                .body(ApiResult.success("Booth detail retrieved successfully", data));
     }
 
-    @Operation(summary = "부스 아이템 목록 조회", description = "특정 부스의 판매 아이템 목록을 조회합니다.")
+    @Operation(summary = "Get booth items", description = "Get item list of a booth")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "404", description = "Booth not found")
+    })
     @GetMapping("/{festivalId}/booths/{boothId}/items")
-    public ResponseEntity<CommonResponse<List<BoothItemResponseDto>>> getBoothItems(
-            @PathVariable Long festivalId,
-            @PathVariable Long boothId) {
+    public ResponseEntity<ApiResult<List<BoothItemResponse>>> getBoothItems(
+            @Parameter(description = "Festival ID", example = "1") @PathVariable Long festivalId,
+            @Parameter(description = "Booth ID", example = "1") @PathVariable Long boothId) {
 
-        List<BoothItemResponseDto> data = boothService.getBoothItems(festivalId, boothId);
-        return ResponseEntity.ok(CommonResponse.success("부스 아이템 목록 조회 성공", data));
+        List<BoothItemResponse> data = boothService.getBoothItems(festivalId, boothId);
+        return ResponseEntity.ok()
+                .body(ApiResult.success("Booth items retrieved successfully", data));
     }
 }

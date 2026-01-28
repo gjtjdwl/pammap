@@ -20,7 +20,7 @@ public class Booth {
     private Long id;
 
     @Column(name = "festival_id", nullable = false)
-    private Long festivalId; // 축제와 연관관계 매핑 전이라면 우선 ID로 관리
+    private Long festivalId;
 
     @Column(nullable = false, length = 100)
     private String boothName;
@@ -31,7 +31,7 @@ public class Booth {
     @Column(name = "location_code", length = 100)
     private String locationCode;
 
-    @Enumerated(EnumType.STRING) // Enum 사용 권장
+    @Enumerated(EnumType.STRING)
     private BoothCategory boothCategory;
 
     private Integer waitingTeams;

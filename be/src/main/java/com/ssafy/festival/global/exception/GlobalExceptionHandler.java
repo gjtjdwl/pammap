@@ -1,0 +1,31 @@
+package com.ssafy.festival.global.exception;
+
+import com.ssafy.festival.global.common.ApiResult;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(CustomException.class)
+    protected ResponseEntity<ApiResult<Void>> handleCustomException(CustomException e) {
+        log.warn("[Business Exception] : {}", e.getErrorCode().getMessage());
+
+        return ResponseEntity
+                .status(e.getErrorCode().getStatus())
+                .body(ApiResult.error(e.getErrorCode().getMessage()));
+    }
+
+    @ExceptionHandler(Exception.class)
+    protected ResponseEntity<ApiResult<Void>> handleException(Exception e) {
+        log.error("[System Error] : ", e);
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResult.error("Internal server error. Please contact administrator."));
+    }
+}
