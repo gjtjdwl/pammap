@@ -1,14 +1,12 @@
-'use client';
-
-import React from 'react';
+import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '../../utils/colors';
 
 interface Program {
   id: number;
   title: string;
   location: string;
-  startTime: string;
-  endTime: string;
-  status: 'ENDED' | 'IN_PROGRESS' | 'UPCOMING';
+  startTime: string; // HH:mm:ss
+  endTime: string; // HH:mm:ss
+  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
 }
 
 interface ScheduleTimelineItemProps {
@@ -19,6 +17,9 @@ interface ScheduleTimelineItemProps {
   isFirstUpcoming: boolean;
 }
 
+// "10:00:00" -> "10:00"
+const formatTime = (time: string) => time.slice(0, 5);
+
 export default function ScheduleTimelineItem({
   program,
   timeLabel,
@@ -26,32 +27,44 @@ export default function ScheduleTimelineItem({
   isLastTimeGroup,
   isFirstUpcoming,
 }: ScheduleTimelineItemProps) {
-  const isEnded = program.status === 'ENDED';
-  const isInProgress = program.status === 'IN_PROGRESS';
-  const hasBadge = isInProgress || isFirstUpcoming;
+  const isCompleted = program.status === 'COMPLETED';
+  const isOngoing = program.status === 'ONGOING';
+
+  const showBadge = isOngoing || (program.status === 'UPCOMING' && isFirstUpcoming);
+
+  const cardColors = STATUS_COLORS[program.status];
+
+  const badgeColors = isOngoing ? STATUS_BADGE_COLORS.ONGOING : STATUS_BADGE_COLORS.UPCOMING;
 
   return (
     <div className="flex w-full relative z-10">
       {/* 시간 축 */}
-      <div className="w-[60px] flex-shrink-0 relative flex flex-col">
-        {/* 시간 텍스트 */}
-        <div className="h-6 flex items-start pt-[5px]">
-          {isFirstInGroup && (
-            <span className="text-[#747474] font-bold text-[14px] bg-white pr-[5px] relative z-20 leading-none">
-              {timeLabel}
-            </span>
-          )}
-        </div>
+      <div className="w-[60px] flex-shrink-0 flex flex-col">
+        {/* 시간 텍스트 + 간격 (그룹의 첫 항목에서만) */}
+        {isFirstInGroup && (
+          <>
+            <div className="flex items-start h-6">
+              <span
+                className="font-bold text-[14px] bg-white pr-[5px] leading-none"
+                style={{ color: GRAY[600] }}
+              >
+                {timeLabel}
+              </span>
+            </div>
 
-        {/* 실선: 레이아웃 기준으로 자동 계산 */}
+            {/* 숫자와 실선 사이 간격 */}
+            <div className="h-[5px]" />
+          </>
+        )}
+
+        {/* 실선 */}
         {!isLastTimeGroup && (
-          <div
-            className="absolute left-[18px] w-[1px] bg-[#D9D9D9] z-0"
-            style={{
-              top: isFirstInGroup ? '29px' : '0px',
-              bottom: 'calc(-1 * var(--timeline-gap))',
-            }}
-          />
+          <div className="flex-1 relative">
+            <div
+              className="absolute left-[18px] top-0 bottom-0 w-[1px]"
+              style={{ backgroundColor: GRAY[300] }}
+            />
+          </div>
         )}
       </div>
 
@@ -59,38 +72,38 @@ export default function ScheduleTimelineItem({
       <div className="flex-1 flex flex-col">
         <div
           id={`program-card-${program.id}`}
-          className={`w-full rounded-[5px] p-5 flex flex-col ${
-            isInProgress ? 'bg-[#FFF9E7]' : 'bg-[#F5F5F5]'
-          }`}
+          className="w-full rounded-[5px] p-5 flex flex-col"
+          style={{ backgroundColor: cardColors.background }}
         >
-          {hasBadge && (
-            <div className="mb-2">
+          {showBadge && (
+            <div className="mb-3.5">
               <span
-                className={`${
-                  isInProgress ? 'bg-[#FFC83D]' : 'bg-[#747474]'
-                } text-white text-[12px] font-semibold px-4 py-2 rounded-[5px]`}
+                className="text-white text-[12px] font-semibold px-5 py-2 rounded-[3px]"
+                style={{
+                  backgroundColor: badgeColors.background,
+                  color: badgeColors.text,
+                }}
               >
-                {isInProgress ? '진행 중' : '예정'}
+                {isOngoing ? '진행 중' : '예정'}
               </span>
             </div>
           )}
 
           <div className="flex flex-col gap-[5px]">
-            <span
-              className={`text-[14px] font-bold ${isEnded ? 'text-[#D9D9D9]' : 'text-[#000000]'}`}
-            >
+            <span className="text-[14px] font-bold" style={{ color: cardColors.title }}>
               {program.title}
             </span>
 
             <span
-              className={`text-[12px] font-normal ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
+              className="text-[12px] font-normal"
+              style={{
+                color: isCompleted ? cardColors.startTime : cardColors.startTime,
+              }}
             >
-              {program.startTime} - {program.endTime}
+              {formatTime(program.startTime)} ~ {formatTime(program.endTime)}
             </span>
 
-            <span
-              className={`text-[12px] font-medium ${isEnded ? 'text-[#D9D9D9]' : 'text-[#AAAAAA]'}`}
-            >
+            <span className="text-[12px] font-medium" style={{ color: cardColors.location }}>
               {program.location}
             </span>
           </div>

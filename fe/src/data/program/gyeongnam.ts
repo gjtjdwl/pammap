@@ -1,0 +1,98 @@
+// 경남 mock 데이터
+// 6. A와 B의 시간대가 다르며 B가 먼저 종료된 경우
+
+export const gyeongnamPrograms = [
+  {
+    id: 1,
+    title: '경남 아침 행사',
+    location: '광장',
+    startTime: '08:00:00',
+    endTime: '09:00:00',
+    status: 'COMPLETED',
+    date: 'TODAY',
+  },
+  {
+    id: 2,
+    title: '체험 프로그램',
+    location: '부스',
+    startTime: '09:00:00',
+    endTime: '10:00:00',
+    status: 'COMPLETED',
+    date: 'TODAY',
+  },
+
+  {
+    id: 3,
+    title: '공연 B',
+    location: '무대',
+    startTime: '10:00:00',
+    endTime: '11:00:00',
+    status: 'COMPLETED',
+    date: 'TODAY',
+  },
+
+  {
+    id: 4,
+    title: '메인 공연 A',
+    location: '중앙 무대',
+    startTime: '11:30:00',
+    endTime: '13:30:00',
+    status: 'ONGOING',
+    date: 'TODAY',
+  },
+
+  {
+    id: 5,
+    title: '전시 관람',
+    location: '전시장',
+    startTime: '14:00:00',
+    endTime: '15:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+  {
+    id: 6,
+    title: '체험 부스 B',
+    location: '부스 2',
+    startTime: '15:00:00',
+    endTime: '16:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+  {
+    id: 7,
+    title: '공연 C',
+    location: '무대',
+    startTime: '16:00:00',
+    endTime: '17:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+  {
+    id: 8,
+    title: '퍼레이드',
+    location: '거리',
+    startTime: '17:00:00',
+    endTime: '18:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+  {
+    id: 9,
+    title: '토크쇼',
+    location: '광장',
+    startTime: '18:00:00',
+    endTime: '19:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+  {
+    id: 10,
+    title: '마무리 공연',
+    location: '무대',
+    startTime: '19:00:00',
+    endTime: '20:00:00',
+    status: 'UPCOMING',
+    date: 'TODAY',
+  },
+];

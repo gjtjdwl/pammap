@@ -14,8 +14,8 @@
 <aside>
 💡
 
-- 모든 API의 응답 바디(Body)는 `ApiResponse<T>`로 통일한다.
-- 단, Controller와 ExceptionHandler의 최종 리턴 타입은 상태코드를 위해 `ResponseEntity<ApiResponse<T>>`를 사용한다.
+- 모든 API의 응답 바디(Body)는 `ApiResult<T>`로 통일한다.
+- 단, Controller와 ExceptionHandler의 최종 리턴 타입은 상태코드를 위해 `ResponseEntity<ApiResult<T>>`를 사용한다.
 - 이를 통해 성공 시에는 200 OK, 데이터 없음은 404, 서버 오류는 500 등 **HTTP 표준 상태 코드를 함께 반환**한다.
 </aside>
 
@@ -23,27 +23,27 @@
 
 ```java
 // 1. (Record)
-public record ApiResponse<T>(
+public record ApiResult<T>(
     String status,      // "SUCCESS" or "ERROR"
     String message,
     T data
 ) {
-    public static <T> ApiResponse<T> success(T data) {
-        return new ApiResponse<>("SUCCESS", "요청이 성공", data);
+    public static <T> ApiResult<T> success(T data) {
+        return new ApiResult<>("SUCCESS", "요청이 성공", data);
     }
-    public static <T> ApiResponse<T> error(String message) {
-        return new ApiResponse<>("ERROR", message, null);
+    public static <T> ApiResult<T> error(String message) {
+        return new ApiResult<>("ERROR", message, null);
     }
 }
 
 // 2. [수정됨] Controller 사용 예시
 @GetMapping("/{id}")
-public ResponseEntity<ApiResponse<FestivalResponse>> getFestival(@PathVariable Long id) {
+public ResponseEntity<ApiResult<FestivalResponse>> getFestival(@PathVariable Long id) {
     FestivalResponse data = festivalService.get(id);
     
     // ResponseEntity로 감싸서 리턴
     return ResponseEntity.ok()
-                         .body(ApiResponse.success(data));
+                         .body(ApiResult.success(data));
 }
 ```
 
