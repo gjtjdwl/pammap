@@ -11,6 +11,32 @@ export default function WeatherDetailPage() {
 
   if (!festival) return null;
 
+  // 지역 출력 시 도 단위를 제거하기 위한 province → 한글 매핑
+  const PROVINCE_MAP: Record<string, string> = {
+    GYEONGGI: '경기',
+    GANGWON: '강원',
+    CHUNGBUK: '충북',
+    CHUNGNAM: '충남',
+    JEONBUK: '전북',
+    JEONNAM: '전남',
+    GYEONGBUK: '경북',
+    GYEONGNAM: '경남',
+    JEJU: '제주',
+  } as const;
+
+  // 주소 가공
+  const shortAddress = (() => {
+    const provinceLabel = PROVINCE_MAP[festival.province];
+
+    if (!provinceLabel) return festival.address;
+
+    if (festival.address.startsWith(provinceLabel)) {
+      return festival.address.replace(`${provinceLabel} `, '');
+    }
+
+    return festival.address;
+  })();
+
   return (
     <div className="min-h-screen bg-white">
       <HeaderNav festivalId={id as string} activeTab="weather" currentTemp="-11.3°" />
@@ -27,6 +53,7 @@ export default function WeatherDetailPage() {
 
         {/* 지역 제목 */}
         <div className="mb-6">
+          {/* {shortAddress} */}
           <h2 className="text-2xl font-bold text-gray-800">{festival.region} 실시간 기상 상황</h2>
           <p className="text-sm text-gray-400 mt-1">※ 2026-01-21 13:40 현재</p>
         </div>
