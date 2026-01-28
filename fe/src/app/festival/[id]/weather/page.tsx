@@ -62,7 +62,7 @@ export default function WeatherDetailPage() {
           <h2 className="text-2xl font-bold" style={{ color: GRAY[900] }}>
             {festival.region} 실시간 날씨
           </h2>
-          <p className="text-sm mt-1 text-right" style={{ color: GRAY[500] }}>
+          <p className="text-sm mt-1" style={{ color: GRAY[500] }}>
             ※ 2026-01-21 13:40 기준
           </p>
         </div>
