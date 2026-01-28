@@ -130,11 +130,42 @@ export default function HeaderNav({
         )}
       </div>
 
-      {/* 모바일 드롭다운 메뉴 */}
+      {/* 모바일 사이드 메뉴 - 배경 오버레이 */}
       {isMenuOpen && festivalId && (
-        <div className="lg:hidden border-t border-gray-100 bg-gray-50">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-2">
-            {/* 메인 메뉴 */}
+        <div
+          className="fixed inset-0 bg-black bg-opacity-70 z-40 lg:hidden"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
+
+      {/* 모바일 사이드 메뉴 - 오른쪽 슬라이드 */}
+      {festivalId && (
+        <div
+          className={`fixed top-0 right-0 h-full w-2/3 bg-white shadow-lg z-50 lg:hidden transform transition-transform duration-300 ease-in-out ${
+            isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          {/* 메뉴 헤더 - 닫기 버튼 */}
+          <div className="flex items-center justify-between p-4 border-b border-gray-100">
+            <span className="font-bold text-lg px-4">메뉴</span>
+            <button
+              onClick={() => setIsMenuOpen(false)}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {/* 메뉴 컨텐츠 */}
+          <div className="overflow-y-auto h-[calc(100vh-60px)] px-4 py-4 space-y-2">
+            {/* 메인 메뉴 - 실시간 정보 */}
             <button
               onClick={() => setIsRealtimeSubMenuOpen(!isRealtimeSubMenuOpen)}
               className={`block w-full text-left px-4 py-3 rounded-lg font-semibold transition-colors flex items-center justify-between ${
@@ -160,7 +191,7 @@ export default function HeaderNav({
                   className={`block w-full text-left px-4 py-2 rounded text-sm transition-colors ${
                     activeSubTab === 'schedule'
                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                      : 'text-gray-600 hover:bg-white'
+                      : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   📅 일정
@@ -173,7 +204,7 @@ export default function HeaderNav({
                   className={`block w-full text-left px-4 py-2 rounded text-sm transition-colors ${
                     activeSubTab === 'map'
                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                      : 'text-gray-600 hover:bg-white'
+                      : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   🗺️ 지도
@@ -186,7 +217,7 @@ export default function HeaderNav({
                   className={`block w-full text-left px-4 py-2 rounded text-sm transition-colors ${
                     activeSubTab === 'booth'
                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                      : 'text-gray-600 hover:bg-white'
+                      : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   🎪 부스
@@ -194,6 +225,7 @@ export default function HeaderNav({
               </div>
             )}
 
+            {/* 메인 메뉴 - 정적 정보 */}
             <button
               onClick={() => handleNavigation(`/festival/${festivalId}/detail`)}
               className={`block w-full text-left px-4 py-3 rounded-lg font-semibold transition-colors ${
@@ -202,7 +234,7 @@ export default function HeaderNav({
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              상세 정보
+              정적 정보
             </button>
           </div>
         </div>
