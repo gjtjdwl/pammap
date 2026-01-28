@@ -46,7 +46,7 @@ export default function FestivalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white lg:bg-gray-50">
       {/* 상단 헤더 */}
       <HeaderNav
         festivalId={id}
@@ -105,7 +105,7 @@ export default function FestivalPage() {
         </h3>
 
         {/* 탭 컨텐츠 */}
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white rounded-lg lg:shadow">
           <div className="border-b">
             <div className="flex w-full overflow-x-auto sm:overflow-visible">
               <button

@@ -37,7 +37,7 @@ export default function FestivalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white lg:bg-gray-50">
       {/* 상단 헤더 */}
       <HeaderNav festivalId={id} activeTab="detail" />
 
