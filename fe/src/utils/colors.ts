@@ -1,9 +1,8 @@
-import { text } from 'stream/consumers';
-
 // 공통 색상 팔레트
 export const GRAY = {
   100: '#F5F5F5',
   300: '#E0E0E0',
+  400: '#BDBDBD',
   500: '#9E9E9E',
   600: '#757575',
   700: '#616161',
@@ -26,7 +25,7 @@ export const STATUS_COLORS = {
     location: GRAY[500],
   },
   // 진행 중
-  IN_PROGRESS: {
+  ONGOING: {
     background: YELLOW.soft,
     title: GRAY[900],
     startTime: GRAY[500],
@@ -34,12 +33,12 @@ export const STATUS_COLORS = {
     location: GRAY[500],
   },
   // 종료
-  ENDED: {
+  COMPLETED: {
     background: GRAY[100],
-    title: GRAY[300],
-    startTime: GRAY[300],
-    endTime: GRAY[300],
-    location: GRAY[300],
+    title: GRAY[400],
+    startTime: GRAY[400],
+    endTime: GRAY[400],
+    location: GRAY[400],
   },
 } as const;
 
@@ -49,7 +48,7 @@ export const STATUS_BADGE_COLORS = {
     background: GRAY[600],
     text: '#FFFFFF',
   },
-  IN_PROGRESS: {
+  ONGOING: {
     background: YELLOW.primary,
     text: '#FFFFFF',
   },
