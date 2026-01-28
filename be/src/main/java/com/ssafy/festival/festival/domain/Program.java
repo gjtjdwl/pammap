@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -23,7 +23,7 @@ public class Program {
     @JoinColumn(name = "festival_id")
     private Festival festival;
 
-    private String title;
+    private String name;
     private String description;
 
     @Column(name = "all_day")

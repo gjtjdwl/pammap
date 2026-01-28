@@ -1,9 +1,9 @@
 package com.ssafy.festival.festival.service;
 
 import com.ssafy.festival.festival.dto.*;
-import com.ssafy.festival.festival.model.*;
-import com.ssafy.festival.festival.model.enums.FacilityCategory;
-import com.ssafy.festival.festival.model.enums.ProvinceType;
+import com.ssafy.festival.festival.domain.*;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.repository.FestivalRepository;
 import com.ssafy.festival.festival.repository.ImageRepository;
 import com.ssafy.festival.festival.repository.ProgramRepository;
@@ -14,9 +14,12 @@ import com.ssafy.festival.global.exception.ErrorCode;
 import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -51,11 +54,13 @@ public class FestivalService {
 
     @Timed(value = "festival.program", description = "Time taken to fetch festival programs")
     public List<FestivalProgramResponse> getFestivalProgramById(Long festivalId, LocalDate date) {
+        Sort programSort = Sort.by(
+                Sort.Order.asc( "startTime"),
+                Sort.Order.asc("name")
+        );
         List<Program> programList;
-        if (date != null)
-            programList = programRepository.findByFestivalIdAndDateOrderByStartTime(festivalId, date);
-        else
-            programList = programRepository.findByFestivalIdOrderByStartTime(festivalId);
+        if (date == null) date = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        programList = programRepository.findByFestivalIdAndDate(festivalId, date, programSort);
 
         return programList.stream()
                 .map(FestivalProgramResponse::fromEntity)

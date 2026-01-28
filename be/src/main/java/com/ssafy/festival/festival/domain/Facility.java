@@ -1,6 +1,6 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
-import com.ssafy.festival.festival.model.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -9,7 +9,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
@@ -30,7 +29,7 @@ public class Facility {
     @Enumerated(EnumType.STRING)
     private FacilityCategory category;
 
-    private String content;
+    private String description;
 
     @Column(name = "start_time")
     private LocalTime startTime;

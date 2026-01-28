@@ -1,29 +1,30 @@
-package com.ssafy.festival.festival.model;
+package com.ssafy.festival.festival.domain;
 
-import com.ssafy.festival.festival.model.enums.ImageType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Image {
+@Table(name = "spot")
+public class Spot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "festival_id")
-    private Festival festival;
+    @JoinColumn(name = "zone_id")
+    private Zone zone;
 
-    @Column(name = "image_url")
-    private String imageUrl;
+    @Column(precision = 17, scale = 14)
+    private BigDecimal longitude;
 
-    @Enumerated(EnumType.STRING)
-    private ImageType type;
-
+    @Column(precision = 17, scale = 14)
+    private BigDecimal latitude;
 }

@@ -1,6 +1,6 @@
 package com.ssafy.festival.festival.repository;
 
-import com.ssafy.festival.festival.model.Image;
+import com.ssafy.festival.festival.domain.Image;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
