@@ -152,19 +152,40 @@ export default function HeaderNav({
           {/* 메뉴 헤더 - 닫기 버튼 */}
           <div className="flex items-center justify-between p-4 border-b border-gray-100">
             <span className="font-bold text-lg px-4">{festival?.region || '메뉴'}</span>
-            <button
-              onClick={() => setIsMenuOpen(false)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+            <div className="flex items-center gap-2">
+              {/* 사이드메뉴 내 날씨 버튼 */}
+              <button
+                onClick={() => handleNavigation(`/festival/${festivalId}/weather`)}
+                className={`flex items-center gap-1 px-2 py-1 rounded-full transition-all border shadow-sm ${
+                  activeTab === 'weather'
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-blue-50 hover:bg-blue-100 text-blue-900 border-blue-100'
+                }`}
+              >
+                <span className="text-lg">☀️</span>
+                <span
+                  className={`text-xs font-bold leading-none ${
+                    activeTab === 'weather' ? 'text-white' : 'text-blue-900'
+                  }`}
+                >
+                  {currentTemp}
+                </span>
+              </button>
+              {/* 닫기 버튼 */}
+              <button
+                onClick={() => setIsMenuOpen(false)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* 메뉴 컨텐츠 */}
