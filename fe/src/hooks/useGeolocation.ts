@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useMapStore } from '@/store/useMapStore';
 
 // 1. 내 위치 좌표 타입 정의
 interface LocationType {
