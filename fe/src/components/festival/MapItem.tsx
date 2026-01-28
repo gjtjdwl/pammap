@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import Script from 'next/script';
+import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
 import MapSidebar from './MapSideBar';
@@ -90,31 +91,16 @@ export default function MapItem({ festivalId }: MapItemProps) {
 
       <div className="relative w-full h-[600px] bg-gray-100 rounded-xl overflow-hidden shadow-md">
         <div ref={mapElement} className="w-full h-full outline-none" />
-        {/* 3. 내 위치로 이동 버튼 추가 (우측 하단) */}
+        {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
         <button
           onClick={moveToMyLocation}
-          className="absolute bottom-6 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
+          className="group absolute bottom-6 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
           aria-label="내 위치로 이동"
         >
-          {/* 타겟 아이콘 SVG */}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#333333"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-gray-700"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="22" y1="12" x2="18" y2="12"></line>
-            <line x1="6" y1="12" x2="2" y2="12"></line>
-            <line x1="12" y1="6" x2="12" y2="2"></line>
-            <line x1="12" y1="22" x2="12" y2="18"></line>
-          </svg>
+          <GpsFixedIcon className="text-gray-700" />
+          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-md pointer-events-none">
+            내 위치로 이동
+          </span>
         </button>
         <MapSidebar selectedPlace={selectedPlace} onClose={() => setSelectedPlace(null)} />
       </div>
