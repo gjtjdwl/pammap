@@ -98,10 +98,9 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
   };
 
   return (
+    // 오늘의 날짜
     <div className="min-h-screen bg-white dark:bg-black py-10 px-0 max-w-none sm:px-6 lg:px-8">
-      <div className="text-black dark:text-white text-[16px] sm:text-[18px] font-bold mb-8">
-        {formattedDate}
-      </div>
+      <div className="text-black dark:text-white text-[1.2rem] font-bold mb-8">{formattedDate}</div>
 
       <div
         ref={listRef}
