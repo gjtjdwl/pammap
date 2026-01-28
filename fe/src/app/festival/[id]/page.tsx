@@ -1,5 +1,6 @@
 'use client';
 
+import type { Program } from '@/components/festival/ScheduleTab';
 import { getFestivalById, festivals } from '@/data/festivalData';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -8,10 +9,16 @@ import MapTab from '@/components/festival/MapTab';
 import BoothTab from '@/components/festival/BoothTab';
 import HeaderNav from '@/components/layout/HeaderNav';
 
+// mock 데이터로 프로그램 정보 불러오기
+import { programsByFestivalId } from '@/data/program';
+
 export default function FestivalPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+
+  // mock 데이터로 프로그램 정보 불러오기
+  const programs = (programsByFestivalId[id] as Program[]) ?? [];
 
   const festival = getFestivalById(id);
   const [subTab, setSubTab] = useState<'schedule' | 'map' | 'booth'>('schedule');
@@ -130,7 +137,7 @@ export default function FestivalPage() {
           </div>
 
           {/* 서브 탭 컨텐츠 */}
-          {subTab === 'schedule' && <ScheduleTab />}
+          {subTab === 'schedule' && <ScheduleTab key={`${id}-schedule`} programs={programs} />}
           {subTab === 'map' && <MapTab />}
           {subTab === 'booth' && <BoothTab />}
         </div>
