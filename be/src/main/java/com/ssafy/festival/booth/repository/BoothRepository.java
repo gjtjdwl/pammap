@@ -24,4 +24,3 @@ public interface BoothRepository extends JpaRepository<Booth, Long> {
     Optional<Booth> findByIdAndFestivalIdWithTimes(@Param("boothId") Long boothId,
                                                    @Param("festivalId") Long festivalId);
 }
-
