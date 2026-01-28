@@ -42,18 +42,14 @@ export default function ScheduleTimelineItem({
       <div className="w-[60px] flex-shrink-0 flex flex-col">
         {isFirstInGroup && (
           <>
-            <div className="flex items-start h-6">
-              {/* 시간 텍스트 */}
-              <span
-                className="font-bold text-[1rem] bg-white pr-[5px] leading-none mt-6"
-                style={{ color: GRAY[600] }}
-              >
-                {timeLabel}
-              </span>
-            </div>
-
-            {/* 숫자와 실선 사이 간격 */}
-            <div className="h-[5px]" />
+            <div className="h-[30px]" />
+            <span
+              className="font-bold text-[1rem] bg-white pr-[5px] leading-none"
+              style={{ color: GRAY[600] }}
+            >
+              {timeLabel}
+            </span>
+            <div className="h-[30px]" />
           </>
         )}
 
@@ -61,7 +57,7 @@ export default function ScheduleTimelineItem({
         {!isLastTimeGroup && (
           <div className="flex-1 relative">
             <div
-              className="absolute left-[1.2rem] top-0 bottom-0 w-[1px]"
+              className="absolute left-[1.2rem] top-[-15px] bottom-[-15px] w-[1px]"
               style={{ backgroundColor: GRAY[300] }}
             />
           </div>
@@ -69,7 +65,7 @@ export default function ScheduleTimelineItem({
       </div>
 
       {/* 카드 */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1">
         <div
           id={`program-card-${program.id}`}
           className="w-full rounded-[5px] p-5 flex flex-col"
