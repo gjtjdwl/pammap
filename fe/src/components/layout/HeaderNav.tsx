@@ -57,7 +57,7 @@ export default function HeaderNav({
                   activeTab === 'detail' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
-                정적 정보
+                상세 정보
               </button>
 
               {/* 날씨 버튼 */}
@@ -202,7 +202,7 @@ export default function HeaderNav({
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              정적 정보
+              상세 정보
             </button>
           </div>
         </div>
