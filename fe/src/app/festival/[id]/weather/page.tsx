@@ -16,10 +16,19 @@ export default function WeatherDetailPage() {
       <HeaderNav festivalId={id as string} activeTab="weather" currentTemp="-11.3°" />
 
       <main className="max-w-4xl mx-auto p-6 mt-4">
+        {/* 축제 가이드 배너 */}
+        <div className="mt-8 p-6 mb-10 bg-yellow-50 rounded-2xl border border-yellow-200">
+          <h3 className="font-bold text-yellow-800 mb-2">💡 축제 방문 가이드</h3>
+          <p className="text-yellow-700 leading-relaxed">
+            현재 날씨가 매우 춥습니다. <strong>방한 장갑과 핫팩</strong>을 필수로 지참하세요. 야외
+            부스 이용 시 장시간 노출을 피하시기 바랍니다.
+          </p>
+        </div>
+
         {/* 지역 제목 */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-800">{festival.region} 실시간 기상 상황</h2>
-          <p className="text-sm text-gray-400 mt-1">※ 2026-01-21 13:40 기준</p>
+          <p className="text-sm text-gray-400 mt-1">※ 2026-01-21 13:40 현재</p>
         </div>
 
         {/* 메인 온도 */}
@@ -39,15 +48,6 @@ export default function WeatherDetailPage() {
           <WeatherCard title="습도" value="22%" icon="💧" color="bg-gray-50" />
           <WeatherCard title="강수확률" value="0%" icon="☔" color="bg-gray-50" />
           <WeatherCard title="미세먼지" value="좋음" icon="✨" color="bg-gray-50" />
-        </div>
-
-        {/* 축제 가이드 배너 */}
-        <div className="mt-8 p-6 bg-yellow-50 rounded-2xl border border-yellow-200">
-          <h3 className="font-bold text-yellow-800 mb-2">💡 축제 방문 가이드</h3>
-          <p className="text-yellow-700 leading-relaxed">
-            현재 매우 추운 날씨입니다. <strong>방한 장갑과 핫팩</strong>을 필수로 지참하세요. 야외
-            부스 이용 시 장시간 노출을 피하시기 바랍니다.
-          </p>
         </div>
       </main>
     </div>
