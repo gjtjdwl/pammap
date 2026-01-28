@@ -2,6 +2,8 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { getFestivalById } from '@/data/festivalData';
+import { GRAY, YELLOW } from '@/utils/colors';
+
 import HeaderNav from '@/components/layout/HeaderNav';
 
 export default function WeatherDetailPage() {
@@ -11,15 +13,58 @@ export default function WeatherDetailPage() {
 
   if (!festival) return null;
 
+  // 지역 출력 시 도 단위를 제거하기 위한 province → 한글 매핑
+  const PROVINCE_MAP: Record<string, string> = {
+    GYEONGGI: '경기',
+    GANGWON: '강원',
+    CHUNGBUK: '충북',
+    CHUNGNAM: '충남',
+    JEONBUK: '전북',
+    JEONNAM: '전남',
+    GYEONGBUK: '경북',
+    GYEONGNAM: '경남',
+    JEJU: '제주',
+  } as const;
+
+  // 주소 가공
+  // const shortAddress = (() => {
+  //   const provinceLabel = PROVINCE_MAP[festival.province];
+
+  //   if (!provinceLabel) return festival.address;
+
+  //   if (festival.address.startsWith(provinceLabel)) {
+  //     return festival.address.replace(`${provinceLabel} `, '');
+  //   }
+
+  //   return festival.address;
+  // })();
+
   return (
     <div className="min-h-screen bg-white">
       <HeaderNav festivalId={id as string} activeTab="weather" currentTemp="-11.3°" />
 
       <main className="max-w-4xl mx-auto p-6 mt-4">
+        {/* 축제 가이드 배너 */}
+        <div
+          className="mt-8 p-6 mb-10 rounded-2xl border border-yellow-200"
+          style={{ backgroundColor: YELLOW.soft }}
+        >
+          <h3 className="font-bold text-yellow-800 mb-2">💡 축제 방문 가이드</h3>
+          <p className="text-yellow-700 leading-relaxed">
+            현재 날씨가 매우 춥습니다. <strong>방한 장갑과 핫팩</strong>을 필수로 지참하세요. 야외
+            부스 이용 시 장시간 노출을 피하시기 바랍니다.
+          </p>
+        </div>
+
         {/* 지역 제목 */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">{festival.region} 실시간 기상 상황</h2>
-          <p className="text-sm text-gray-400 mt-1">※ 2026-01-21 13:40 기준</p>
+          {/* {shortAddress} 실시간 날씨 */}
+          <h2 className="text-2xl font-bold" style={{ color: GRAY[900] }}>
+            {festival.region} 실시간 날씨
+          </h2>
+          <p className="text-sm mt-1" style={{ color: GRAY[500] }}>
+            ※ 2026-01-21 13:40 기준
+          </p>
         </div>
 
         {/* 메인 온도 */}
@@ -36,25 +81,15 @@ export default function WeatherDetailPage() {
         {/* 세부 기상 정보 그리드 */}
         <div className="grid grid-cols-2 gap-4">
           <WeatherCard title="체감 온도" value="-16.5°" icon="🌬️" color="bg-gray-50" />
-          <WeatherCard title="습도" value="22%" icon="💧" color="bg-gray-50" />
           <WeatherCard title="강수확률" value="0%" icon="☔" color="bg-gray-50" />
           <WeatherCard title="미세먼지" value="좋음" icon="✨" color="bg-gray-50" />
-        </div>
-
-        {/* 축제 가이드 배너 */}
-        <div className="mt-8 p-6 bg-yellow-50 rounded-2xl border border-yellow-200">
-          <h3 className="font-bold text-yellow-800 mb-2">💡 축제 방문 가이드</h3>
-          <p className="text-yellow-700 leading-relaxed">
-            현재 매우 추운 날씨입니다. <strong>방한 장갑과 핫팩</strong>을 필수로 지참하세요. 야외
-            부스 이용 시 장시간 노출을 피하시기 바랍니다.
-          </p>
+          <WeatherCard title="습도" value="22%" icon="💧" color="bg-gray-50" />
         </div>
       </main>
     </div>
   );
 }
 
-// WeatherCard 컴포넌트는 해당 페이지 내에서만 사용되므로 그대로 유지
 function WeatherCard({
   title,
   value,
