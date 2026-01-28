@@ -40,12 +40,12 @@ export default function ScheduleTimelineItem({
     <div className="flex w-full relative z-10">
       {/* 시간 축 */}
       <div className="w-[60px] flex-shrink-0 flex flex-col">
-        {/* 시간 텍스트 + 간격 (그룹의 첫 항목에서만) */}
         {isFirstInGroup && (
           <>
             <div className="flex items-start h-6">
+              {/* 시간 텍스트 */}
               <span
-                className="font-bold text-[14px] bg-white pr-[5px] leading-none"
+                className="font-bold text-[1rem] bg-white pr-[5px] leading-none"
                 style={{ color: GRAY[600] }}
               >
                 {timeLabel}
@@ -61,7 +61,7 @@ export default function ScheduleTimelineItem({
         {!isLastTimeGroup && (
           <div className="flex-1 relative">
             <div
-              className="absolute left-[18px] top-0 bottom-0 w-[1px]"
+              className="absolute left-[1.2rem] top-0 bottom-0 w-[1px]"
               style={{ backgroundColor: GRAY[300] }}
             />
           </div>
@@ -75,10 +75,11 @@ export default function ScheduleTimelineItem({
           className="w-full rounded-[5px] p-5 flex flex-col"
           style={{ backgroundColor: cardColors.background }}
         >
+          {/* 배지 */}
           {showBadge && (
             <div className="mb-3.5">
               <span
-                className="text-white text-[12px] font-semibold px-5 py-2 rounded-[3px]"
+                className="text-white text-[0.875rem] font-semibold px-3 py-1.5 rounded-[4px]"
                 style={{
                   backgroundColor: badgeColors.background,
                   color: badgeColors.text,
@@ -90,12 +91,14 @@ export default function ScheduleTimelineItem({
           )}
 
           <div className="flex flex-col gap-[5px]">
-            <span className="text-[14px] font-bold" style={{ color: cardColors.title }}>
+            {/* 프로그램 이름 */}
+            <span className="text-[1rem] font-bold" style={{ color: cardColors.title }}>
               {program.title}
             </span>
 
+            {/* 프로그램 진행 시간 */}
             <span
-              className="text-[12px] font-normal"
+              className="text-[0.875rem] font-normal"
               style={{
                 color: isCompleted ? cardColors.startTime : cardColors.startTime,
               }}
@@ -103,7 +106,8 @@ export default function ScheduleTimelineItem({
               {formatTime(program.startTime)} ~ {formatTime(program.endTime)}
             </span>
 
-            <span className="text-[12px] font-medium" style={{ color: cardColors.location }}>
+            {/* 프로그램 장소 */}
+            <span className="text-[0.875rem] font-medium" style={{ color: cardColors.location }}>
               {program.location}
             </span>
           </div>
