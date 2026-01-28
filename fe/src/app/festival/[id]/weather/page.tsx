@@ -2,6 +2,8 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { getFestivalById } from '@/data/festivalData';
+import { GRAY, YELLOW } from '@/utils/colors';
+
 import HeaderNav from '@/components/layout/HeaderNav';
 
 export default function WeatherDetailPage() {
@@ -10,6 +12,32 @@ export default function WeatherDetailPage() {
   const festival = getFestivalById(id as string);
 
   if (!festival) return null;
+
+  // 지역 출력 시 도 단위를 제거하기 위한 province → 한글 매핑
+  const PROVINCE_MAP: Record<string, string> = {
+    GYEONGGI: '경기',
+    GANGWON: '강원',
+    CHUNGBUK: '충북',
+    CHUNGNAM: '충남',
+    JEONBUK: '전북',
+    JEONNAM: '전남',
+    GYEONGBUK: '경북',
+    GYEONGNAM: '경남',
+    JEJU: '제주',
+  } as const;
+
+  // 주소 가공
+  // const shortAddress = (() => {
+  //   const provinceLabel = PROVINCE_MAP[festival.province];
+
+  //   if (!provinceLabel) return festival.address;
+
+  //   if (festival.address.startsWith(provinceLabel)) {
+  //     return festival.address.replace(`${provinceLabel} `, '');
+  //   }
+
+  //   return festival.address;
+  // })();
 
   return (
     <div className="min-h-screen bg-white lg:bg-gray-50">
@@ -38,7 +66,6 @@ export default function WeatherDetailPage() {
         {/* 세부 기상 정보 그리드 */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <WeatherCard title="체감 온도" value="-16.5°" icon="🌬️" color="bg-gray-50" />
-          <WeatherCard title="습도" value="22%" icon="💧" color="bg-gray-50" />
           <WeatherCard title="강수확률" value="0%" icon="☔" color="bg-gray-50" />
           <WeatherCard title="미세먼지" value="좋음" icon="✨" color="bg-gray-50" />
         </div>
@@ -56,7 +83,6 @@ export default function WeatherDetailPage() {
   );
 }
 
-// WeatherCard 컴포넌트는 해당 페이지 내에서만 사용되므로 그대로 유지
 function WeatherCard({
   title,
   value,
