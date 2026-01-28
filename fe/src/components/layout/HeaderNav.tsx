@@ -225,7 +225,7 @@ export default function HeaderNav({
               </div>
             )}
 
-            {/* 메인 메뉴 - 정적 정보 */}
+            {/* 메인 메뉴 - 상세 정보 */}
             <button
               onClick={() => handleNavigation(`/festival/${festivalId}/detail`)}
               className={`block w-full text-left px-4 py-3 rounded-lg font-semibold transition-colors ${
@@ -234,7 +234,7 @@ export default function HeaderNav({
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              정적 정보
+              상세 정보
             </button>
           </div>
         </div>
