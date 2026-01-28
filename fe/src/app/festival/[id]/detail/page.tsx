@@ -6,6 +6,7 @@ import { festivals } from '@/data/festivalData';
 import { getFestivalById } from '@/data/festivalData';
 
 import HeaderNav from '@/components/layout/HeaderNav';
+import ImageCarousel from '@/components/layout/ImageCarousel';
 
 export default function FestivalPage() {
   const params = useParams();
@@ -14,6 +15,13 @@ export default function FestivalPage() {
 
   const festival = getFestivalById(id);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  // mock 랜덤 데이터 (캐러셀 테스트용)
+  const testImages = [
+    'https://picsum.photos/800/400?random=1',
+    'https://picsum.photos/800/400?random=2',
+    'https://picsum.photos/800/400?random=3',
+  ];
 
   if (!festival) {
     return (
@@ -92,6 +100,8 @@ export default function FestivalPage() {
 
         <div className="bg-white rounded-lg shadow p-6 sm:p-8">
           <h2 className="text-xl sm:text-2xl font-semibold mb-4">상세 정보</h2>
+          {/* <ImageCarousel images={festival.images} /> */}
+          <ImageCarousel images={testImages} />
           <p className="text-sm sm:text-base text-gray-600 mb-4">
             상세 정보 컴포넌트가 들어갈 자리입니다.
           </p>
