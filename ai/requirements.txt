@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+openai
+python-multipart
+pydantic
+pillow
+groq
+paddlepaddle
+paddleocr
+opencv-python-headless
