@@ -2,8 +2,8 @@ import { create } from 'zustand';
 
 // 상태 타입 정의
 interface MapState {
-  mapInstance: naver.maps.Map | null;
-  setMapInstance: (map: naver.maps.Map) => void;
+  map: naver.maps.Map | null;
+  setMap: (map: naver.maps.Map) => void;
 
   selectedPlace: any | null;
   setSelectedPlace: (place: any | null) => void;
@@ -14,8 +14,8 @@ interface MapState {
 
 // 스토어 생성
 export const useMapStore = create<MapState>((set) => ({
-  mapInstance: null,
-  setMapInstance: (map) => set({ mapInstance: map }),
+  map: null,
+  setMap: (map) => set({ map: map }),
 
   selectedPlace: null,
   setSelectedPlace: (place) => set({ selectedPlace: place }),

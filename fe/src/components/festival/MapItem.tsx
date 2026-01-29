@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
@@ -6,6 +6,7 @@ import useInitializeMap from '@/hooks/useInitializeMap';
 import MapSidebar from './MapSideBar';
 import { festivalData } from '@/data/mapData';
 import useGeolocation from '@/hooks/useGeolocation';
+import { useMapStore } from '@/store/useMapStore';
 
 interface MapItemProps {
   festivalId: string;
@@ -26,12 +27,12 @@ export default function MapItem({ festivalId }: MapItemProps) {
   }
 
   const mapElement = useRef<HTMLDivElement | null>(null);
-  const [map, setMap] = useState<naver.maps.Map | null>(null);
+
+  // Zustand Store 사용
+  const { map, setMap, selectedPlace, setSelectedPlace } = useMapStore();
+
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
-
-  // 선택된 장소 데이터
-  const [selectedPlace, setSelectedPlace] = useState<any | null>(null);
 
   // 지도 초기화
   const initMap = () => {
@@ -102,7 +103,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
             내 위치로 이동
           </span>
         </button>
-        <MapSidebar selectedPlace={selectedPlace} onClose={() => setSelectedPlace(null)} />
+        <MapSidebar />
       </div>
     </>
   );
