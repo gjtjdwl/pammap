@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    // 1. Business Logic Exception
     @ExceptionHandler(CustomException.class)
     protected ResponseEntity<ApiResult<Void>> handleCustomException(CustomException e) {
         log.warn("[Business Exception] : {}", e.getErrorCode().getMessage());
@@ -20,6 +21,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResult.error(e.getErrorCode().getMessage()));
     }
 
+    // 2. Unexpected System Exception
     @ExceptionHandler(Exception.class)
     protected ResponseEntity<ApiResult<Void>> handleException(Exception e) {
         log.error("[System Error] : ", e);
