@@ -98,34 +98,114 @@ export default function FestivalPage() {
           {festival.title}는!
         </h3>
 
-        <div className="bg-white rounded-lg shadow p-6 sm:p-8">
-          <h2 className="text-xl sm:text-2xl font-semibold mb-4">상세 정보</h2>
-          {/* <ImageCarousel images={festival.images} /> */}
-          <ImageCarousel images={testImages} />
-          <p className="text-sm sm:text-base text-gray-600 mb-4">
-            상세 정보 컴포넌트가 들어갈 자리입니다.
-          </p>
-          <div className="space-y-4">
+        {/* 축제 상세 정보 */}
+        <div className="space-y-4 sm:space-y-6">
+          {/* 메인 정보 카드 */}
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-6 sm:p-8">
+            <div className="flex flex-col md:flex-row gap-6 sm:gap-10">
+              {/* 왼쪽: 축제 포스터 */}
+              <div className="flex-shrink-0 w-full md:w-64 lg:w-80 hidden md:block">
+                <img
+                  src="https://picsum.photos/400/600?random=poster"
+                  alt={festival.title}
+                  className="w-full h-auto object-cover rounded-xl"
+                />
+              </div>
+
+              {/* 오른쪽: 정보 아이콘 그리드 */}
+              <div className="flex-1">
+                <div className="flex flex-col gap-4 sm:gap-6">
+                  {/* 축제 일정 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">📅</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">축제 일정</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
+                        {festival.startDate} ~ {festival.endDate}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 이용 요금 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">💰</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">이용 요금</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800">무료</p>
+                    </div>
+                  </div>
+
+                  {/* 주최 기관 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">🏛️</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">주최 기관</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
+                        {festival.region} 관광청
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 담당자 전화번호 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">☎️</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">담당자 전화</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800">
+                        02-1234-5678
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 웹사이트 & SNS */}
+                <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-gray-100 flex gap-4">
+                  <a
+                    href={festival.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition text-sm sm:text-base font-medium"
+                  >
+                    <span>🌐</span>
+                    홈페이지
+                  </a>
+                  <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-600 hover:bg-gray-200 rounded-lg transition text-sm sm:text-base font-medium">
+                    <span>📱</span>
+                    SNS
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 상세 정보 카드 */}
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-6 sm:p-8">
+            {/* 현장 사진 캐러셀 3장 */}
+            <div className="mb-6 sm:mb-8">
+              <ImageCarousel images={testImages} />
+            </div>
+
+            {/* 축제 설명 */}
             <div>
-              <h3 className="font-semibold text-base sm:text-lg mb-2">축제 소개</h3>
-              <p className="text-sm sm:text-base text-gray-600">
-                축제에 대한 상세한 설명이 들어갑니다.
+              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                축제에 대한 상세한 설명이 들어갑니다. 이곳에서는 축제의 주요 특징, 역사, 그리고
+                방문객들을 위한 필수 정보를 안내합니다.
               </p>
             </div>
-            <div>
-              <h3 className="font-semibold text-base sm:text-lg mb-2">오시는 길</h3>
-              <p className="text-sm sm:text-base text-gray-600">교통 정보 및 지도가 들어갑니다.</p>
+          </div>
+
+          {/* 지도 영역 카드 */}
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-6 sm:p-8">
+            <div className="bg-gray-100 rounded-xl h-80 flex items-center justify-center">
+              <p className="text-gray-500 text-center">
+                <span className="block text-lg mb-2">🗺️</span>
+                지도가 들어갈 영역입니다
+              </p>
             </div>
-            <div>
-              <h3 className="font-semibold text-base sm:text-lg mb-2">공식 홈페이지</h3>
-              <a
-                href={festival.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 hover:underline text-sm sm:text-base"
-              >
-                {festival.url}
-              </a>
+            <div className="mt-4 space-y-2">
+              <p className="text-sm text-gray-600">
+                <span className="font-semibold">주소: {festival.address}</span>
+              </p>
             </div>
           </div>
         </div>
