@@ -136,13 +136,13 @@ export const getPolygonCenter = (coordinates: Coordinate[]) => {
 
 // 구역 라벨(텍스트 마커) 생성
 export const createTextMarker = (
-  mapInstance: naver.maps.Map,
+  map: naver.maps.Map,
   position: naver.maps.LatLng,
   name: string,
 ) => {
   return new naver.maps.Marker({
     position: position,
-    map: mapInstance,
+    map: map,
     icon: {
       content: `
                 <div style="
