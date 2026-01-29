@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.ssafy.festival")
 @Slf4j
 public class GlobalExceptionHandler {
 
@@ -26,6 +26,6 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResult.error("Internal server error. Please contact administrator."));
+                .body(ApiResult.error("서버 내부 오류가 발생했습니다. 관리자에게 문의하세요."));
     }
 }
