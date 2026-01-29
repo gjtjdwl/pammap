@@ -102,73 +102,79 @@ export default function FestivalPage() {
         <div className="space-y-4 sm:space-y-6">
           {/* 메인 정보 카드 */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-6 sm:p-8">
-            {/* 축제 포스터 */}
-            <div className="mb-6 sm:mb-8">
-              <img
-                src="https://picsum.photos/800/400?random=poster"
-                alt={festival.title}
-                className="w-full h-48 sm:h-64 md:h-80 object-cover rounded-xl"
-              />
-            </div>
-
-            {/* 정보 아이콘 그리드 */}
-            <div className="grid grid-cols-2 gap-4 sm:gap-6">
-              {/* 축제 일정 */}
-              <div className="flex gap-3">
-                <span className="text-2xl sm:text-3xl shrink-0">📅</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-gray-500 mb-1">축제 일정</p>
-                  <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
-                    {festival.startDate} ~ {festival.endDate}
-                  </p>
-                </div>
+            <div className="flex flex-col md:flex-row gap-6 sm:gap-8">
+              {/* 왼쪽: 축제 포스터 */}
+              <div className="flex-shrink-0 w-full md:w-64 lg:w-80">
+                <img
+                  src="https://picsum.photos/400/600?random=poster"
+                  alt={festival.title}
+                  className="w-full h-auto object-cover rounded-xl"
+                />
               </div>
 
-              {/* 이용 요금 */}
-              <div className="flex gap-3">
-                <span className="text-2xl sm:text-3xl shrink-0">💰</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-gray-500 mb-1">이용 요금</p>
-                  <p className="text-sm sm:text-base font-semibold text-gray-800">무료</p>
+              {/* 오른쪽: 정보 아이콘 그리드 */}
+              <div className="flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  {/* 축제 일정 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">📅</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">축제 일정</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
+                        {festival.startDate} ~ {festival.endDate}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 이용 요금 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">💰</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">이용 요금</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800">무료</p>
+                    </div>
+                  </div>
+
+                  {/* 주최 기관 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">🏛️</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">주최 기관</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
+                        {festival.region} 관광청
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 담당자 전화번호 */}
+                  <div className="flex gap-3">
+                    <span className="text-2xl sm:text-3xl shrink-0">☎️</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500 mb-1">담당자 전화</p>
+                      <p className="text-sm sm:text-base font-semibold text-gray-800">
+                        02-1234-5678
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 웹사이트 & SNS */}
+                <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-gray-100 flex gap-4">
+                  <a
+                    href={festival.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition text-sm sm:text-base font-medium"
+                  >
+                    <span>🌐</span>
+                    홈페이지
+                  </a>
+                  <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-600 hover:bg-gray-200 rounded-lg transition text-sm sm:text-base font-medium">
+                    <span>📱</span>
+                    SNS
+                  </button>
                 </div>
               </div>
-
-              {/* 주최 기관 */}
-              <div className="flex gap-3">
-                <span className="text-2xl sm:text-3xl shrink-0">🏛️</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-gray-500 mb-1">주최 기관</p>
-                  <p className="text-sm sm:text-base font-semibold text-gray-800 break-words">
-                    {festival.region} 관광청
-                  </p>
-                </div>
-              </div>
-
-              {/* 담당자 전화번호 */}
-              <div className="flex gap-3">
-                <span className="text-2xl sm:text-3xl shrink-0">☎️</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-gray-500 mb-1">담당자 전화</p>
-                  <p className="text-sm sm:text-base font-semibold text-gray-800">02-1234-5678</p>
-                </div>
-              </div>
-            </div>
-
-            {/* 웹사이트 & SNS */}
-            <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-gray-100 flex gap-4">
-              <a
-                href={festival.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition text-sm sm:text-base font-medium"
-              >
-                <span>🌐</span>
-                홈페이지
-              </a>
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-600 hover:bg-gray-200 rounded-lg transition text-sm sm:text-base font-medium">
-                <span>📱</span>
-                SNS
-              </button>
             </div>
           </div>
 
