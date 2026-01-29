@@ -13,6 +13,8 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
   const [loaded, setLoaded] = useState(false);
 
   const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>({
+    // 무한 루프
+    loop: true,
     slideChanged(slider) {
       setCurrentSlide(slider.track.details.rel);
     },
