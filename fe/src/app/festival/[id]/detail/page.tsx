@@ -104,7 +104,7 @@ export default function FestivalPage() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-6 sm:p-8">
             <div className="flex flex-col md:flex-row gap-6 sm:gap-10">
               {/* 왼쪽: 축제 포스터 */}
-              <div className="flex-shrink-0 w-full md:w-64 lg:w-80">
+              <div className="flex-shrink-0 w-full md:w-64 lg:w-80 hidden md:block">
                 <img
                   src="https://picsum.photos/400/600?random=poster"
                   alt={festival.title}
