@@ -81,21 +81,27 @@ function Arrow({
   onClick: (e: React.MouseEvent<SVGSVGElement>) => void;
 }) {
   return (
-    <svg
+    <div
       onClick={onClick}
-      className={`absolute top-1/2 -translate-y-1/2 w-8 h-8
-        cursor-pointer fill-white z-10
+      className={`absolute top-1/2 -translate-y-1/2 z-10
         ${left ? 'left-2' : 'right-2'}
-        opacity-80 hover:opacity-100`}
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      aria-label={left ? '이전 이미지' : '다음 이미지'}
+        w-9 h-9 rounded-full
+        bg-black/30 hover:bg-black/50
+        flex items-center justify-center
+        cursor-pointer transition`}
     >
-      {left ? (
-        <path d="M16.67 0l2.83 2.829-9.339 9.175 9.339 9.167-2.83 2.829-12.17-11.996z" />
-      ) : (
-        <path d="M5 3l3.057-3 11.943 12-11.943 12-3.057-3 9-9z" />
-      )}
-    </svg>
+      <svg
+        className="w-4 h-4 fill-white/80"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        aria-label={left ? '이전 이미지' : '다음 이미지'}
+      >
+        {left ? (
+          <path d="M16.67 0l2.83 2.829-9.339 9.175 9.339 9.167-2.83 2.829-12.17-11.996z" />
+        ) : (
+          <path d="M5 3l3.057-3 11.943 12-11.943 12-3.057-3 9-9z" />
+        )}
+      </svg>
+    </div>
   );
 }
