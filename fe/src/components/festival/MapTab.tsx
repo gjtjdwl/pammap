@@ -1,0 +1,23 @@
+import MapItem from './MapItem';
+
+interface MapTabProps {
+  festivalId: string;
+}
+
+export default function MapTab({ festivalId }: MapTabProps) {
+  return (
+    <div className="p-6">
+      <h3 className="text-xl font-bold mb-4">축제 지도</h3>
+      <MapItem festivalId={festivalId} />
+      <div className="mt-6 space-y-3">
+        <div className="flex items-start gap-3">
+          <span className="text-2xl">🚗</span>
+          <div>
+            <h4 className="font-semibold">주차 안내</h4>
+            <p className="text-gray-600 text-sm">축제장 인근 무료 주차장 이용 가능</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
