@@ -88,8 +88,9 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
 
   return (
     // 오늘의 날짜
-    <div className="bg-white dark:bg-black py-10 px-2 max-w-none sm:px-6 lg:px-8">
-      <div className="text-black dark:text-white text-[1.2rem] font-bold mb-8">{formattedDate}</div>
+    // 만약 layout이 수정된다면 padding 값 조정 필요
+    <div className="px-6 py-6">
+      <div className="text-black text-[1.2rem] font-bold mb-8">{formattedDate}</div>
 
       <div
         ref={listRef}
