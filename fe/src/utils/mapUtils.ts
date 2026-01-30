@@ -162,3 +162,42 @@ export const createTextMarker = (
     clickable: false,
   });
 };
+
+// 마커 아이콘 HTML 생성 함수 (방향에 따라 회전)
+export const getMarkerHtml = (degree: number | null) => {
+  // 방향을 모를 땐 원형 점만, 알 땐 화살표 부채꼴 표시
+  const rotateStyle = degree !== null ? `transform: rotate(${degree}deg);` : '';
+  const arrowDisplay = degree !== null ? 'block' : 'none';
+
+  return `
+      <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+        <div style="
+          position: absolute; width: 40px; height: 40px;
+          background-color: rgba(59, 130, 246, 0.4);
+          border-radius: 50%;
+          animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        "></div>
+        
+        <div style="
+          position: relative; width: 16px; height: 16px;
+          background-color: #3B82F6; border: 2px solid white; 
+          border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          z-index: 2001;
+        "></div>
+
+        <div style="
+          position: absolute; top: -14px; left: 50%; margin-left: -10px;
+          width: 0; height: 0;
+          border-left: 10px solid transparent;
+          border-right: 10px solid transparent;
+          border-bottom: 16px solid #3B82F6;
+          opacity: 0.8;
+          transform-origin: center 22px; /* 회전 중심축 조정 */
+          ${rotateStyle}
+          display: ${arrowDisplay};
+          z-index: 2000;
+          transition: transform 0.1s linear; /* 부드러운 회전 */
+        "></div>
+      </div>
+    `;
+};
