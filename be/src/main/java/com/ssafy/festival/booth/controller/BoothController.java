@@ -18,7 +18,7 @@ import java.util.List;
 
 @Tag(name = "Booth", description = "부스 관리 API")
 @RestController
-@RequestMapping("/api/festivals")
+@RequestMapping("/festivals")
 @RequiredArgsConstructor
 public class BoothController {
 
