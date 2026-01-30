@@ -1,7 +1,8 @@
-// import { GRAY } from '../../utils/colors';
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { FestivalProgram } from '@/data/timelineData';
+import { GRAY } from '@/utils/colors';
 
-import ScheduleTimelineItem from './TimelineItem';
+import TimelineItem from '@/components/festival/timeline/TimelineItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -21,27 +22,15 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-export interface Program {
-  id: number;
-  title: string;
-  location: string;
-  startTime: string; // HH:mm:ss
-  endTime: string; // HH:mm:ss
-  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
-  date: 'TODAY';
-}
-
 interface ScheduleTabProps {
-  programs: Program[];
+  programs: FestivalProgram[];
 }
 
 export default function ScheduleTab({ programs }: ScheduleTabProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
   const processedPrograms = useMemo(() => {
-    return [...programs]
-      .filter((p) => p.date === 'TODAY')
-      .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   }, [programs]);
 
   // 가장 빠른 진행 중 프로그램
@@ -123,7 +112,7 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
           const isLastTimeGroup = currentHour === lastTimeGroup;
 
           return (
-            <ScheduleTimelineItem
+            <TimelineItem
               key={program.id}
               program={program}
               timeLabel={`${currentHour}:00`}
@@ -140,14 +129,11 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
               className="mt-12 text-center font-semibold"
               style={{
                 fontSize: '14px',
-                // color: GRAY[600],
+                color: GRAY[600],
               }}
             >
               오늘의 프로그램이 모두 종료되었습니다.
             </div>
-
-            {/* 스크롤 여유 공간 */}
-            <div className="h-[50vh] shrink-0" aria-hidden />
           </>
         )}
       </div>
