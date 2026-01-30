@@ -1,7 +1,7 @@
-import { GRAY } from '../../utils/colors';
+// import { GRAY } from '../../utils/colors';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 
-import ScheduleTimelineItem from './ScheduleTimelineItem';
+import ScheduleTimelineItem from './TimelineItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -140,7 +140,7 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
               className="mt-12 text-center font-semibold"
               style={{
                 fontSize: '14px',
-                color: GRAY[600],
+                // color: GRAY[600],
               }}
             >
               오늘의 프로그램이 모두 종료되었습니다.
