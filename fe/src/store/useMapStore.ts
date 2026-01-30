@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 
+interface LocationType {
+  lat: number;
+  lng: number;
+}
+
 // 상태 타입 정의
 interface MapState {
   map: naver.maps.Map | null;
@@ -8,8 +13,8 @@ interface MapState {
   selectedPlace: any | null;
   setSelectedPlace: (place: any | null) => void;
 
-  myLocation: { lat: number; lng: number } | null;
-  setMyLocation: (loc: { lat: number; lng: number }) => void;
+  myLocation: LocationType | null;
+  setMyLocation: (loc: LocationType) => void;
 }
 
 // 스토어 생성
