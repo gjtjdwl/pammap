@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
 @RestController
@@ -62,6 +64,7 @@ public class FestivalController {
         public ResponseEntity<ApiResult<Object>> getFestivalProgramById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
                         @RequestParam(required = false, name = "date") LocalDate date) {
+                if (date == null) date = LocalDate.now(ZoneId.of("Asia/Seoul"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalProgramById(festivalId, date)));
         }
 
@@ -92,10 +95,8 @@ public class FestivalController {
         @Parameter(name = "date", description = "날짜")
         public ResponseEntity<ApiResult<Object>> getFestivalWeatherById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
-                        @RequestParam(required = false, name = "date") LocalDate date) {
-                // TODO: 날씨 API 연동 필요
-                if (date == null)
-                        date = LocalDate.now();
-                return ResponseEntity.ok(ApiResult.success(null));
+                        @RequestParam(required = false, name = "date") LocalDateTime date) {
+                if (date == null) date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+                return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalWeatherByIdAndDate(festivalId, date)));
         }
 }
