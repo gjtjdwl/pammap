@@ -90,12 +90,12 @@ public class FestivalController {
         }
 
         @GetMapping("/{festivalId}/weather")
-        @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+        @Operation(summary = "ID로 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
         @Parameter(name = "festivalId", description = "축제 ID")
-        @Parameter(name = "date", description = "날짜")
+        @Parameter(name = "date", description = "날짜 + 시각 정보", example = "2024-06-01T15:00:00")
         public ResponseEntity<ApiResult<Object>> getFestivalWeatherById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
-                        @RequestParam(required = false, name = "date") LocalDateTime date) {
+                        @RequestParam(required = false, name = "date") LocalDateTime date) {    // 헷갈릴 수 있을 듯 하여 예시 추가
                 if (date == null) date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalWeatherByIdAndDate(festivalId, date)));
         }
