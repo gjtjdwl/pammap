@@ -1,9 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import Script from 'next/script';
+import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
 import MapSidebar from './MapSideBar';
 import { festivalData } from '@/data/mapData';
+import useGeolocation from '@/hooks/useGeolocation';
+import { useMapStore } from '@/store/useMapStore';
 
 interface MapItemProps {
   festivalId: string;
@@ -24,13 +27,14 @@ export default function MapItem({ festivalId }: MapItemProps) {
   }
 
   const mapElement = useRef<HTMLDivElement | null>(null);
-  const [map, setMap] = useState<naver.maps.Map | null>(null);
+
+  // Zustand Store 사용
+  const { map, setMap, selectedPlace, setSelectedPlace } = useMapStore();
+
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
-  // 선택된 장소 데이터
-  const [selectedPlace, setSelectedPlace] = useState<any | null>(null);
-
+  // 지도 초기화
   const initMap = () => {
     if (!mapElement.current || !window.naver) return;
 
@@ -43,6 +47,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
     });
     setMap(initialMap);
   };
+
+  // 초기 데이터 렌더링 - 커스텀 훅 사용
+  useInitializeMap({ map, data: targetMapData, markersRef, labelMarkersRef, setSelectedPlace });
 
   // 선택된 장소 변경 시 스타일 업데이트
   useLayoutEffect(() => {
@@ -74,9 +81,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     }
   }, [selectedPlace, map]);
 
-  // 초기 데이터 렌더링 - 커스텀 훅 사용
-  useInitializeMap({ map, data: targetMapData, markersRef, labelMarkersRef, setSelectedPlace });
-
+  const { moveToMyLocation } = useGeolocation(map);
   return (
     <>
       <Script
@@ -87,7 +92,18 @@ export default function MapItem({ festivalId }: MapItemProps) {
 
       <div className="relative w-full h-[600px] bg-gray-100 rounded-xl overflow-hidden shadow-md">
         <div ref={mapElement} className="w-full h-full outline-none" />
-        <MapSidebar selectedPlace={selectedPlace} onClose={() => setSelectedPlace(null)} />
+        {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
+        <button
+          onClick={moveToMyLocation}
+          className="group absolute bottom-6 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
+          aria-label="내 위치로 이동"
+        >
+          <GpsFixedIcon className="text-gray-700" />
+          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-md pointer-events-none">
+            내 위치로 이동
+          </span>
+        </button>
+        <MapSidebar />
       </div>
     </>
   );

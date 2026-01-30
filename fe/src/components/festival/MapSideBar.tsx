@@ -1,14 +1,8 @@
-interface MapSidebarProps {
-  selectedPlace: any | null;
-  onClose: () => void;
-}
+import { useMapStore } from '@/store/useMapStore';
 
-export default function MapSidebar({ selectedPlace, onClose }: MapSidebarProps) {
-  // UI 렌더링 로직만 남김
+export default function MapSidebar() {
+  const { selectedPlace, setSelectedPlace } = useMapStore();
 
-  {
-    /* 사이드바 UI */
-  }
   return (
     <div
       className={`
@@ -35,7 +29,7 @@ export default function MapSidebar({ selectedPlace, onClose }: MapSidebarProps) 
                     : '📍'}
             </span>
             <button
-              onClick={() => onClose()}
+              onClick={() => setSelectedPlace(null)}
               className="absolute top-3 right-3 bg-black/20 hover:bg-black/30 text-white rounded-full p-1 transition"
             >
               <svg
