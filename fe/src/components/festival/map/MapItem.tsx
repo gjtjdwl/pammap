@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
@@ -19,7 +21,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
   // 데이터가 없을 때 (준비중 화면)
   if (!targetMapData) {
     return (
-      <div className="w-full h-[600px] bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400">
+      <div className="w-full h-full bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400">
         <span className="text-4xl mb-2">🚧</span>
         <h3 className="text-xl font-bold">지도 데이터가 없습니다</h3>
       </div>
@@ -90,7 +92,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
         onReady={initMap}
       />
 
-      <div className="relative w-full h-[600px] bg-gray-100 rounded-xl overflow-hidden shadow-md">
+      <div className="relative w-full h-screen">
         <div ref={mapElement} className="w-full h-full outline-none" />
         {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
         <button
