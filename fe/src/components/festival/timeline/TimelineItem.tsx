@@ -1,16 +1,8 @@
-import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '../../utils/colors';
+import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '@/utils/colors';
+import { FestivalProgram } from '@/data/timelineData';
 
-interface Program {
-  id: number;
-  title: string;
-  location: string;
-  startTime: string; // HH:mm:ss
-  endTime: string; // HH:mm:ss
-  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
-}
-
-interface ScheduleTimelineItemProps {
-  program: Program;
+interface TimelineItemProps {
+  program: FestivalProgram;
   timeLabel?: string;
   isFirstInGroup: boolean;
   isLastTimeGroup: boolean;
@@ -20,13 +12,13 @@ interface ScheduleTimelineItemProps {
 // "10:00:00" -> "10:00"
 const formatTime = (time: string) => time.slice(0, 5);
 
-export default function ScheduleTimelineItem({
+export default function TimelineItem({
   program,
   timeLabel,
   isFirstInGroup,
   isLastTimeGroup,
   isFirstUpcoming,
-}: ScheduleTimelineItemProps) {
+}: TimelineItemProps) {
   const isCompleted = program.status === 'COMPLETED';
   const isOngoing = program.status === 'ONGOING';
 
