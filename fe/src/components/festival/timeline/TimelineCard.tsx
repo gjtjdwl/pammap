@@ -1,68 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { FestivalProgram } from '@/data/timelineData';
-import { GRAY, STATUS_COLORS } from '@/utils/colors';
-
-const formatTime = (time: string) => time.slice(0, 5);
-
-function TimelineItem({ program }: { program: FestivalProgram }) {
-  const cardColors = STATUS_COLORS[program.status];
-  const isUpcoming = program.status === 'UPCOMING';
-  const isOngoing = program.status === 'ONGOING';
-
-  return (
-    <div
-      id={`program-card-${program.id}`}
-      className="w-full rounded-[20px] p-7 flex flex-col"
-      style={{
-        backgroundColor: isUpcoming || isOngoing ? '#FFFFFF' : cardColors.background,
-        boxShadow: '0 6px 16px rgba(17, 24, 39, 0.05)',
-        border: '1px solid transparent',
-        borderLeft: isOngoing ? '4px solid #2b6cee' : '0 solid transparent',
-        paddingLeft: isOngoing ? 'calc(1.75rem - 4px)' : undefined,
-      }}
-    >
-      <div className="flex items-baseline gap-[0.5rem]">
-        <div
-          className="flex flex-col items-start min-w-[72px]"
-          style={{ color: isOngoing ? '#2b6cee' : cardColors.startTime }}
-        >
-          <span className="text-[1rem] font-extrabold leading-[1.25]">
-            {formatTime(program.startTime)}
-          </span>
-          <span className="text-[0.75rem] font-medium mt-[4px] leading-[1.25]">
-            ~ {formatTime(program.endTime)}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-[5px]">
-          <span
-            className="text-[1rem] font-bold leading-[1.25]"
-            style={{ color: cardColors.title }}
-          >
-            {program.title}
-          </span>
-
-          <span
-            className="text-[0.875rem] font-semibold inline-flex items-center gap-[4px]"
-            style={{ color: cardColors.location }}
-          >
-            <svg
-              width="1rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              fill="currentColor"
-            >
-              <path d="M12 2C8.134 2 5 5.134 5 9c0 4.418 5.23 10.79 6.384 12.146a.8.8 0 0 0 1.232 0C13.77 19.79 19 13.418 19 9c0-3.866-3.134-7-7-7Zm0 10.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z" />
-            </svg>
-            {program.location}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { GRAY } from '@/utils/colors';
+import TimelineItem from '@/components/festival/timeline/TimelineItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -90,7 +29,7 @@ interface TimelineCardProps {
 const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
 
 // 섹션 제목 컴포넌트
-function SectionTitle({ children }: { children: ReactNode }) {
+function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
       {children}
@@ -141,7 +80,7 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
     // 오늘의 날짜
     // 만약 layout이 수정된다면 padding 값 조정 필요
     <div className="px-6 py-6 bg-white min-h-screen">
-      <div className="text-black text-[1.2rem] font-bold mb-8">{formattedDate}</div>
+      <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
 
       <div className="flex flex-col gap-[25px]">
         <div className="flex flex-col gap-[12px]">
