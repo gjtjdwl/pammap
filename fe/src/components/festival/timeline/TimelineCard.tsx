@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FestivalProgram } from '@/data/timelineData';
 import { GRAY, STATUS_COLORS } from '@/utils/colors';
 
@@ -75,6 +75,7 @@ interface TimelineCardProps {
 const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
 
 export default function TimelineCard({ programs }: TimelineCardProps) {
+  const [isCompletedOpen, setIsCompletedOpen] = useState(false);
   const processedPrograms = useMemo(() => {
     return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   }, [programs]);
@@ -134,16 +135,30 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
         </div>
 
         <div className="flex flex-col gap-[10px]">
-          <div className="text-[1rem] font-bold" style={{ color: GRAY[700] }}>
-            종료
-          </div>
-          {!hasPrograms(completedPrograms) ? (
-            <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-              종료된 프로그램이 없습니다.
-            </div>
-          ) : (
-            completedPrograms.map((program) => <TimelineItem key={program.id} program={program} />)
-          )}
+          <button
+            type="button"
+            className="flex items-center justify-between"
+            onClick={() => setIsCompletedOpen((prev) => !prev)}
+            aria-expanded={isCompletedOpen}
+          >
+            <span className="text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+              종료
+            </span>
+            {/* 종료 프로그램 토글 */}
+            <span className="text-[0.875rem]" style={{ color: GRAY[600] }}>
+              {isCompletedOpen ? '접기' : '펼치기'}
+            </span>
+          </button>
+          {isCompletedOpen &&
+            (!hasPrograms(completedPrograms) ? (
+              <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
+                종료된 프로그램이 없습니다.
+              </div>
+            ) : (
+              completedPrograms.map((program) => (
+                <TimelineItem key={program.id} program={program} />
+              ))
+            ))}
         </div>
         {isAllCompleted && (
           <>
