@@ -35,7 +35,7 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
       </div>
 
       {/* 화살표 */}
-      {loaded && instanceRef.current && (
+      {loaded && (
         <>
           <Arrow
             left
@@ -55,14 +55,14 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
       )}
 
       {/* 점 */}
-      {loaded && instanceRef.current && (
+      {loaded && (
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-          {[...Array(instanceRef.current.track.details.slides.length).keys()].map((idx) => (
+          {images.map((idx) => (
             <button
               key={idx}
-              onClick={() => instanceRef.current?.moveToIdx(idx)}
+              onClick={() => instanceRef.current?.moveToIdx(Number(idx))}
               className={`w-2 h-2 rounded-full ${
-                currentSlide === idx ? 'bg-white' : 'bg-white/50'
+                currentSlide === Number(idx) ? 'bg-white' : 'bg-white/50'
               }`}
             />
           ))}
@@ -78,7 +78,7 @@ function Arrow({
   onClick,
 }: {
   left?: boolean;
-  onClick: (e: React.MouseEvent<SVGSVGElement>) => void;
+  onClick: (e: React.MouseEvent<HTMLDivElement>) => void;
 }) {
   return (
     <div
