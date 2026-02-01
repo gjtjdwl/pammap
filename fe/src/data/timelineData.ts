@@ -90,15 +90,4 @@ export const festivalPrograms: FestivalProgram[] = [
     location: '물빛나루 쉼터',
     status: 'ONGOING',
   },
-  {
-    id: 8,
-    title: '여는 마당 (개막식)',
-    description: null,
-    allDay: false,
-    date: '2026-01-10',
-    startTime: '17:20:00',
-    endTime: '18:00:00',
-    location: '청소년수련관 특설무대',
-    status: 'COMPLETED',
-  },
 ];
