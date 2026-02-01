@@ -33,8 +33,8 @@ export default function FestivalBottomNav() {
   if (!id) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white">
-      <ul className="flex justify-around items-end py-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white shadow-t">
+      <ul className="flex justify-around items-center py-2">
         {NAV_ITEMS.map(({ key, label, icon: Icon, getHref, isMain }) => {
           const href = getHref(id);
           const isActive = pathname === href;
@@ -44,7 +44,7 @@ export default function FestivalBottomNav() {
               <button
                 onClick={() => router.push(href)}
                 className={`flex flex-col items-center gap-1 ${
-                  isMain ? '-translate-y-2' : ''
+                  isMain ? '-translate-y-1' : ''
                 } ${isActive ? 'text-black' : 'text-gray-400'}`}
               >
                 <div
