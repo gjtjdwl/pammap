@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { FestivalProgram } from '@/data/timelineData';
 import { GRAY, STATUS_COLORS } from '@/utils/colors';
 
@@ -89,6 +89,27 @@ interface TimelineCardProps {
 // 남은 프로그램이 있는지 확인하는 함수
 const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
 
+// 섹션 제목 컴포넌트
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+      {children}
+    </div>
+  );
+}
+
+// 프로그램 리스트 컴포넌트
+function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emptyText: string }) {
+  return !hasPrograms(programs) ? (
+    <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
+      {emptyText}
+    </div>
+  ) : (
+    programs.map((program) => <TimelineItem key={program.id} program={program} />)
+  );
+}
+
+// 타임라인 카드 컴포넌트
 export default function TimelineCard({ programs }: TimelineCardProps) {
   const [isCompletedOpen, setIsCompletedOpen] = useState(false);
   const processedPrograms = useMemo(() => {
@@ -124,29 +145,13 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
 
       <div className="flex flex-col gap-[25px]">
         <div className="flex flex-col gap-[12px]">
-          <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
-            진행 중
-          </div>
-          {!hasPrograms(ongoingPrograms) ? (
-            <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-              현재 진행 중인 프로그램이 없습니다.
-            </div>
-          ) : (
-            ongoingPrograms.map((program) => <TimelineItem key={program.id} program={program} />)
-          )}
+          <SectionTitle>진행 중</SectionTitle>
+          <ProgramList programs={ongoingPrograms} emptyText="현재 진행 중인 프로그램이 없습니다." />
         </div>
 
         <div className="flex flex-col gap-[12px]">
-          <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
-            예정
-          </div>
-          {!hasPrograms(upcomingPrograms) ? (
-            <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-              예정된 프로그램이 없습니다.
-            </div>
-          ) : (
-            upcomingPrograms.map((program) => <TimelineItem key={program.id} program={program} />)
-          )}
+          <SectionTitle>예정</SectionTitle>
+          <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
         </div>
 
         <div className="flex flex-col gap-[12px]">
@@ -184,16 +189,9 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
               </span>
             </span>
           </button>
-          {isCompletedOpen &&
-            (!hasPrograms(completedPrograms) ? (
-              <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-                종료된 프로그램이 없습니다.
-              </div>
-            ) : (
-              completedPrograms.map((program) => (
-                <TimelineItem key={program.id} program={program} />
-              ))
-            ))}
+          {isCompletedOpen && (
+            <ProgramList programs={completedPrograms} emptyText="종료된 프로그램이 없습니다." />
+          )}
         </div>
         {isAllCompleted && (
           <>
