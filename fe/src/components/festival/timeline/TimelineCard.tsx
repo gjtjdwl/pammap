@@ -7,22 +7,26 @@ const formatTime = (time: string) => time.slice(0, 5);
 function TimelineItem({ program }: { program: FestivalProgram }) {
   const cardColors = STATUS_COLORS[program.status];
   const isUpcoming = program.status === 'UPCOMING';
+  const isOngoing = program.status === 'ONGOING';
 
   return (
     <div
       id={`program-card-${program.id}`}
-      className="w-full rounded-[5px] p-6 flex flex-col"
+      className="w-full rounded-[20px] p-7 flex flex-col"
       style={{
-        backgroundColor: isUpcoming ? '#FFFFFF' : cardColors.background,
+        backgroundColor: isUpcoming || isOngoing ? '#FFFFFF' : cardColors.background,
         boxShadow: '0 6px 16px rgba(17, 24, 39, 0.05)',
+        border: '1px solid transparent',
+        borderLeft: isOngoing ? '4px solid #2b6cee' : '0 solid transparent',
+        paddingLeft: isOngoing ? 'calc(1.75rem - 4px)' : undefined,
       }}
     >
-      <div className="flex items-baseline gap-[16px]">
+      <div className="flex items-baseline gap-[0.5rem]">
         <div
           className="flex flex-col items-start min-w-[72px]"
-          style={{ color: cardColors.startTime }}
+          style={{ color: isOngoing ? '#2b6cee' : cardColors.startTime }}
         >
-          <span className="text-[1rem] font-bold leading-[1.25]">
+          <span className="text-[1rem] font-extrabold leading-[1.25]">
             {formatTime(program.startTime)}
           </span>
           <span className="text-[0.75rem] font-medium mt-[4px] leading-[1.25]">
@@ -39,7 +43,7 @@ function TimelineItem({ program }: { program: FestivalProgram }) {
           </span>
 
           <span
-            className="text-[0.875rem] font-medium inline-flex items-center gap-[4px]"
+            className="text-[0.875rem] font-semibold inline-flex items-center gap-[4px]"
             style={{ color: cardColors.location }}
           >
             <svg
@@ -115,13 +119,13 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
   return (
     // 오늘의 날짜
     // 만약 layout이 수정된다면 padding 값 조정 필요
-    <div className="px-6 py-6">
+    <div className="px-6 py-6 bg-white min-h-screen">
       <div className="text-black text-[1.2rem] font-bold mb-8">{formattedDate}</div>
 
-      <div className="flex flex-col gap-[20px]">
-        <div className="flex flex-col gap-[10px]">
-          <div className="text-[1rem] font-bold" style={{ color: GRAY[700] }}>
-            현재 진행 중
+      <div className="flex flex-col gap-[25px]">
+        <div className="flex flex-col gap-[12px]">
+          <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+            진행 중
           </div>
           {!hasPrograms(ongoingPrograms) ? (
             <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
@@ -132,8 +136,8 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
           )}
         </div>
 
-        <div className="flex flex-col gap-[10px]">
-          <div className="text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+        <div className="flex flex-col gap-[12px]">
+          <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
             예정
           </div>
           {!hasPrograms(upcomingPrograms) ? (
@@ -145,10 +149,10 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
           )}
         </div>
 
-        <div className="flex flex-col gap-[10px]">
+        <div className="flex flex-col gap-[12px]">
           <button
             type="button"
-            className="flex items-center justify-between"
+            className="flex items-center justify-between px-1"
             onClick={() => setIsCompletedOpen((prev) => !prev)}
             aria-expanded={isCompletedOpen}
           >
