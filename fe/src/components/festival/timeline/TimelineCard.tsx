@@ -141,12 +141,32 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
             onClick={() => setIsCompletedOpen((prev) => !prev)}
             aria-expanded={isCompletedOpen}
           >
-            <span className="text-[1rem] font-bold" style={{ color: GRAY[700] }}>
-              종료
-            </span>
             {/* 종료 프로그램 토글 */}
-            <span className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-              {isCompletedOpen ? '접기' : '펼치기'}
+            <span
+              className="text-[1rem] font-bold inline-flex items-center gap-[6px]"
+              style={{ color: GRAY[700] }}
+            >
+              종료된 프로그램 {completedPrograms.length}건
+              <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                  fill="currentColor"
+                  style={{ transform: isCompletedOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                >
+                  <path
+                    d="M6 9l6 6 6-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
             </span>
           </button>
           {isCompletedOpen &&
