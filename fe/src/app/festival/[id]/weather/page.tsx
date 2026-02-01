@@ -21,9 +21,9 @@ export default function weatherPage() {
   ];
 
   return (
-    <div className="p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white p-4">
       {/* 메인 영역 */}
-      <div className="mb-6 rounded-2xl bg-gradient-to-br from-blue-50 to-white p-6 shadow-lg ring-1 ring-blue-100">
+      <div className="mb-2 rounded-2xl p-6">
         <div className="mb-4 flex items-center justify-between text-sm text-gray-600">
           <div>
             <span>{weatherData.location}</span>
@@ -45,7 +45,7 @@ export default function weatherPage() {
       {/* 상세 정보 카드 */}
       <div className="mb-4 grid grid-cols-2 gap-4">
         {/* 체감온도 */}
-        <div className="rounded-xl bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 border border-gray-100">
           <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
             <span>🌡️</span>
             <span className="font-medium">체감 온도</span>
@@ -53,17 +53,8 @@ export default function weatherPage() {
           <div className="mb-1 text-3xl font-bold">-2°</div>
         </div>
 
-        {/* 풍속 */}
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
-            <span>💨</span>
-            <span className="font-medium">바람</span>
-          </div>
-          <div className="mb-1 text-3xl font-bold">4.5 m/s</div>
-        </div>
-
         {/* 미세먼지 */}
-        <div className="rounded-xl bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 border border-gray-100">
           <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
             <span>🌫️</span>
             <span className="font-medium">미세먼지</span>
@@ -71,8 +62,17 @@ export default function weatherPage() {
           <div className="mb-1 text-3xl font-bold">좋음</div>
         </div>
 
+        {/* 풍속 */}
+        <div className="rounded-xl bg-white p-4 border border-gray-100">
+          <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
+            <span>💨</span>
+            <span className="font-medium">바람</span>
+          </div>
+          <div className="mb-1 text-3xl font-bold">4.5 m/s</div>
+        </div>
+
         {/* 강수 확률 */}
-        <div className="rounded-xl bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 border border-gray-100">
           <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
             <span>💧</span>
             <span className="font-medium">강수 확률</span>
@@ -82,14 +82,14 @@ export default function weatherPage() {
       </div>
 
       {/* 시간대별 예보 */}
-      <div className="rounded-xl bg-white p-4 shadow-sm">
+      <div className="rounded-xl p-4">
         <div className="mb-4 text-sm font-semibold text-gray-600">시간별 날씨</div>
         <div className="flex gap-2 overflow-x-auto">
           {hourlyForecast.map((hour, index) => (
             <div
               key={index}
               className={`flex min-w-[60px] flex-col items-center rounded-lg p-3 ${
-                hour.isActive ? 'bg-blue-500 text-white' : 'bg-gray-50 text-gray-700'
+                hour.isActive ? 'bg-blue-500 text-white' : 'bg-white text-gray-700'
               }`}
             >
               <div className="mb-2 text-xs font-medium">{hour.time}</div>
