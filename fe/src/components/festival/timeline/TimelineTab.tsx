@@ -1,7 +1,8 @@
-// import { GRAY } from '../../utils/colors';
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { FestivalProgram } from '@/data/timelineData';
+import { GRAY } from '@/utils/colors';
 
-import ScheduleTimelineItem from './TimelineItem';
+import TimelineItem from '@/components/festival/timeline/TimelineItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -21,27 +22,15 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-export interface Program {
-  id: number;
-  title: string;
-  location: string;
-  startTime: string; // HH:mm:ss
-  endTime: string; // HH:mm:ss
-  status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
-  date: 'TODAY';
-}
-
 interface ScheduleTabProps {
-  programs: Program[];
+  programs: FestivalProgram[];
 }
 
 export default function ScheduleTab({ programs }: ScheduleTabProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
   const processedPrograms = useMemo(() => {
-    return [...programs]
-      .filter((p) => p.date === 'TODAY')
-      .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   }, [programs]);
 
   // 가장 빠른 진행 중 프로그램
@@ -99,8 +88,9 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
 
   return (
     // 오늘의 날짜
-    <div className="bg-white dark:bg-black py-10 px-2 max-w-none sm:px-6 lg:px-8">
-      <div className="text-black dark:text-white text-[1.2rem] font-bold mb-8">{formattedDate}</div>
+    // 만약 layout이 수정된다면 padding 값 조정 필요
+    <div className="px-6 py-6">
+      <div className="text-black text-[1.2rem] font-bold mb-8">{formattedDate}</div>
 
       <div
         ref={listRef}
@@ -123,7 +113,7 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
           const isLastTimeGroup = currentHour === lastTimeGroup;
 
           return (
-            <ScheduleTimelineItem
+            <TimelineItem
               key={program.id}
               program={program}
               timeLabel={`${currentHour}:00`}
@@ -140,14 +130,11 @@ export default function ScheduleTab({ programs }: ScheduleTabProps) {
               className="mt-12 text-center font-semibold"
               style={{
                 fontSize: '14px',
-                // color: GRAY[600],
+                color: GRAY[600],
               }}
             >
               오늘의 프로그램이 모두 종료되었습니다.
             </div>
-
-            {/* 스크롤 여유 공간 */}
-            <div className="h-[50vh] shrink-0" aria-hidden />
           </>
         )}
       </div>
