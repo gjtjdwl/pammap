@@ -60,7 +60,9 @@ pipeline {
                             
                             sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
                         '
-                    """
+                        """
+                        }
+                    }
                 }
             }
         }
