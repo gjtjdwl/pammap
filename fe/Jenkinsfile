@@ -41,21 +41,26 @@ pipeline {
         stage('Deploy to Server') {
             steps {
                 withCredentials([
-                    string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
-                ])
-                {
-                    sshagent(credentials: ['ssafy_server']) {                    
-                        script {
-                            sh """
-                                ssh -o StrictHostKeyChecking=no ubuntu@\$SSAFY_SERVER '
-                                    sudo docker pull ${DOCKER_IMAGE_NAME}:latest
-                                    sudo docker stop fe-container || true
-                                    sudo docker rm fe-container || true
-                                    sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
-                                '
-                            """
-                        }
-                    }
+            string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER'),
+            string(credentialsId: 'FE_DOCKER_ID', variable: 'DOCKER_ID'),
+            string(credentialsId: 'FE_DOCKER_PW', variable: 'DOCKER_PW')
+        ])
+        {
+            sshagent(credentials: ['ssafy_server']) {                    
+                script {
+                    sh """
+                        ssh -o StrictHostKeyChecking=no ubuntu@\$SSAFY_SERVER '
+                            # 보안을 위해 --password-stdin 사용
+                            echo "${DOCKER_PW}" | sudo docker login -u "${DOCKER_ID}" --password-stdin
+
+                            sudo docker pull ${DOCKER_IMAGE_NAME}:latest
+                            
+                            sudo docker stop fe-container || true
+                            sudo docker rm fe-container || true
+                            
+                            sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
+                        '
+                    """
                 }
             }
         }
