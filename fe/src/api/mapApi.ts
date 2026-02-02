@@ -1,18 +1,13 @@
 import { Program } from '@/data/festivalDataType';
 import { FacilityDataType, ZoneDataType } from '@/data/mapData';
-import axios, { AxiosInstance } from 'axios';
+import { AxiosInstance } from 'axios';
+import api from '@/api/axios';
 
 interface ApiResponse<T> {
   status: string;
   message: string;
   data: T;
 }
-
-const baseURL = '/api';
-
-export const CreateAPI = axios.create({
-  baseURL,
-});
 
 const mapApi = (api: AxiosInstance) => ({
   // 해당 축제 프로그램 목록 반환
@@ -43,4 +38,4 @@ const mapApi = (api: AxiosInstance) => ({
   },
 });
 
-export const mapapi = mapApi(CreateAPI);
+export const mapapi = mapApi(api);
