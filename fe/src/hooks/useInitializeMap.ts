@@ -88,38 +88,6 @@ export default function useInitializeMap({
       }
     });
 
-    // (2) 시설(Marker) 그리기
-    /*const newMarkers: CustomMarker[] = [];
-
-    facilities.forEach((place) => {
-      if (!place.latitude || !place.longitude) return;
-
-      const isBigCategory = ['화장실', '매점', 'TOILET', 'STORE'].some((k) =>
-        place.category.includes(k),
-      );
-
-      const marker: CustomMarker = new naver.maps.Marker({
-        position: new naver.maps.LatLng(place.latitude, place.longitude),
-        map: map,
-        icon: {
-          content: getMarkerContent(place.category, place.name, false),
-          anchor: isBigCategory ? new naver.maps.Point(18, 18) : new naver.maps.Point(11, 11),
-        },
-      });
-
-      marker.customData = place;
-
-      naver.maps.Event.addListener(marker, 'click', () => {
-        setSelectedPlace(place);
-      });
-
-      newMarkers.push(marker);
-    });
-
-    if (markersRef.current) {
-      markersRef.current = newMarkers;
-    }*/
-
     const mapClickListener = naver.maps.Event.addListener(map, 'click', () => {
       setSelectedPlace(null);
     });
@@ -138,5 +106,5 @@ export default function useInitializeMap({
         labelMarkersRef.current = []; // 배열 비우기
       }
     };
-  }, [map, zones, facilities, setSelectedPlace, markersRef, labelMarkersRef]);
+  }, [map, zones, setSelectedPlace, labelMarkersRef]);
 }
