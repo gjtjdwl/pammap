@@ -1,7 +1,7 @@
 'use client';
 
 import TimelineCard from '@/components/festival/timeline/TimelineCard';
-import { festivalPrograms } from '@/data/timelineData';
+import { festivalPrograms } from '@/data/programsData';
 
 export default function Page() {
   // 1. 오늘의 날짜
