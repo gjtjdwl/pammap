@@ -141,19 +141,9 @@ public class FestivalService {
         return new WeatherGrid(x, y);
     }
 
-    // 적설량, 강수량 파싱
-    private double parseAmount(String value) {
-        if (value == null || value.equals("강수없음") || value.equals("적설없음")) {
-            return 0.0;
-        }
-        return Double.parseDouble(
-                value.replace("mm", "")
-                        .replace("cm", "")
-        );
-    }
-
 
     // 초단기 실황
+    @Timed(value = "festival.weather.now", description = "Time taken to fetch current festival weather")
     public FestivalNowWeatherResponse getCurrentFestivalWeather(
             Long festivalId,
             LocalDateTime requestTime
@@ -235,12 +225,14 @@ public class FestivalService {
                 Double.parseDouble(valueMap.get("T1H")),
                 Integer.parseInt(valueMap.get("REH")),
                 PrecipitationType.fromKma(valueMap.get("PTY")),
+                valueMap.get("RN1"),
                 Double.parseDouble(valueMap.get("WSD"))
         );
     }
 
 
     // 단기 예보
+    @Timed(value = "festival.weather.forecast", description = "Time taken to fetch future festival weather")
     public List<FestivalFutureWeatherResponse> getFutureFestivalWeather(
             Long festivalId,
             LocalDateTime requestTime
@@ -363,8 +355,8 @@ public class FestivalService {
                     Integer.parseInt(valueMap.get("REH")),
                     SkyStatus.fromKma(valueMap.get("SKY")),
                     Double.parseDouble(valueMap.get("POP")),
-                    parseAmount(valueMap.get("PCP")),
-                    parseAmount(valueMap.get("SNO")),
+                    valueMap.get("PCP"),
+                    valueMap.get("SNO"),
                     PrecipitationType.fromKma(valueMap.get("PTY")),
                     Double.parseDouble(valueMap.get("WSD"))
             ));
