@@ -1,3 +1,33 @@
+// 공통 좌표 타입
+export interface Coordinate {
+  latitude: number;
+  longitude: number;
+}
+
+// 존 데이터
+export interface ZoneDataType {
+  id: number;
+  name: string;
+  category: string;
+  spotList: Coordinate[]; // 구역을 구성하는 좌표 리스트
+}
+
+// 편의시설/주차장 데이터
+export interface FacilityDataType {
+  name: string;
+  category: 'TOILET' | 'PARKING' | 'REST_AREA' | 'INFORMATION_CENTER' | 'FIRST_AID' | 'OTHERS';
+  content: string; // 안내 문구 (예: "무료 주차 가능")
+
+  // 날짜/시간 포맷
+  startTime: string; // "HH:mm:ss"
+  endTime: string; // "HH:mm:ss"
+  startDate: string; // "YYYY-MM-DD"
+  endDate: string; // "YYYY-MM-DD"
+
+  longitude: number;
+  latitude: number;
+}
+
 export interface FestivalLocation {
   id: number;
   name: string;
