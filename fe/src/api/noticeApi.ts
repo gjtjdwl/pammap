@@ -18,7 +18,7 @@ export const NoticeAPI = axios.create({
 
 export const fetchNotices = async (festivalId: string): Promise<Notice[]> => {
   try {
-    const res = await NoticeAPI.get<NoticeResponse>(`/${festivalId}/emergency-notices`);
+    const res = await NoticeAPI.get<NoticeResponse>(`festival/${festivalId}/emergency-notices`);
     return res.data.data || [];
   } catch (error) {
     console.error('공지 조회 실패:', error);
@@ -31,7 +31,10 @@ export const createNotice = async (
   data: CreateNoticeRequest,
 ): Promise<Notice | null> => {
   try {
-    const res = await NoticeAPI.post<{ data: Notice }>(`/${festivalId}/emergency-notices`, data);
+    const res = await NoticeAPI.post<{ data: Notice }>(
+      `festival/${festivalId}/emergency-notices`,
+      data,
+    );
     return res.data.data;
   } catch (error) {
     console.error('공지 등록 실패:', error);
@@ -46,7 +49,7 @@ export const updateNotice = async (
 ): Promise<Notice | null> => {
   try {
     const res = await NoticeAPI.put<{ data: Notice }>(
-      `/${festivalId}/emergency-notices/${noticeId}`,
+      `festival/${festivalId}/emergency-notices/${noticeId}`,
       data,
     );
     return res.data.data;
@@ -58,7 +61,7 @@ export const updateNotice = async (
 
 export const deleteNotice = async (festivalId: string, noticeId: number): Promise<void> => {
   try {
-    await NoticeAPI.delete(`/${festivalId}/emergency-notices/${noticeId}`);
+    await NoticeAPI.delete(`festival/${festivalId}/emergency-notices/${noticeId}`);
   } catch (error) {
     console.error('공지 삭제 실패:', error);
     throw error;
