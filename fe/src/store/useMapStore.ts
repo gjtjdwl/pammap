@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { ZoneDataType, FacilityDataType } from '@/data/mapData';
 
 interface LocationType {
   lat: number;
@@ -15,6 +16,12 @@ interface MapState {
 
   myLocation: LocationType | null;
   setMyLocation: (loc: LocationType) => void;
+
+  zones: ZoneDataType[];
+  setZones: (zones: ZoneDataType[]) => void;
+
+  facilities: FacilityDataType[];
+  setFacilities: (facilities: FacilityDataType[]) => void;
 }
 
 // 스토어 생성
@@ -27,4 +34,10 @@ export const useMapStore = create<MapState>((set) => ({
 
   myLocation: null,
   setMyLocation: (loc) => set({ myLocation: loc }),
+
+  zones: [],
+  setZones: (zones) => set({ zones }),
+
+  facilities: [],
+  setFacilities: (facilities) => set({ facilities }),
 }));
