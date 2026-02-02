@@ -1,4 +1,4 @@
-import { FestivalProgram } from '@/data/timelineData';
+import { FestivalProgram } from '@/data/programsData';
 import { STATUS_COLORS } from '@/utils/colors';
 
 const formatTime = (time: string) => time.slice(0, 5);
