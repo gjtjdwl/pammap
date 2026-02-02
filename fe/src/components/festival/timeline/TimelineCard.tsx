@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FestivalProgram } from '@/data/timelineData';
+import { FestivalProgram } from '@/data/programsData';
 import { GRAY } from '@/utils/colors';
 import TimelineItem from '@/components/festival/timeline/TimelineItem';
 
