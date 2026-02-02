@@ -11,7 +11,7 @@ import type {
 export const fetchNotices = async (festivalId: string): Promise<Notice[]> => {
   try {
     // baseURL이 이미 설정되어 있으므로 상대 경로만 작성합니다.
-    const res = await api.get<NoticeResponse>(`festival/${festivalId}/emergency-notices`);
+    const res = await api.get<NoticeResponse>(`festivals/${festivalId}/emergency-notices`);
     return res.data.data || [];
   } catch (error) {
     console.error('공지 조회 실패:', error);
@@ -24,7 +24,7 @@ export const createNotice = async (
   data: CreateNoticeRequest,
 ): Promise<Notice | null> => {
   try {
-    const res = await api.post<{ data: Notice }>(`festival/${festivalId}/emergency-notices`, data);
+    const res = await api.post<{ data: Notice }>(`festivals/${festivalId}/emergency-notices`, data);
     return res.data.data;
   } catch (error) {
     console.error('공지 등록 실패:', error);
@@ -39,7 +39,7 @@ export const updateNotice = async (
 ): Promise<Notice | null> => {
   try {
     const res = await api.put<{ data: Notice }>(
-      `festival/${festivalId}/emergency-notices/${noticeId}`,
+      `festivals/${festivalId}/emergency-notices/${noticeId}`,
       data,
     );
     return res.data.data;
@@ -51,7 +51,7 @@ export const updateNotice = async (
 
 export const deleteNotice = async (festivalId: string, noticeId: number): Promise<void> => {
   try {
-    await api.delete(`festival/${festivalId}/emergency-notices/${noticeId}`);
+    await api.delete(`festivals/${festivalId}/emergency-notices/${noticeId}`);
   } catch (error) {
     console.error('공지 삭제 실패:', error);
     throw error;
