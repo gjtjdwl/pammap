@@ -1,39 +1,51 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
-import { festivalData } from '@/data/mapData';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
+import { mapapi } from '@/api/mapApi';
 
 interface MapItemProps {
   festivalId: string;
 }
 
 export default function MapItem({ festivalId }: MapItemProps) {
-  // URL의 ID와 일치하는 데이터 찾기
-  const targetMapData = festivalData.find((data) => data.festivalId === festivalId);
-
-  // 데이터가 없을 때 (준비중 화면)
-  if (!targetMapData) {
-    return (
-      <div className="w-full h-full bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400">
-        <span className="text-4xl mb-2">🚧</span>
-        <h3 className="text-xl font-bold">지도 데이터가 없습니다</h3>
-      </div>
-    );
-  }
-
   const mapElement = useRef<HTMLDivElement | null>(null);
 
-  // Zustand Store 사용
-  const { map, setMap, selectedPlace, setSelectedPlace } = useMapStore();
+  // Zustand Store
+  const {
+    map,
+    setMap,
+    selectedPlace,
+    setSelectedPlace,
+    zones,
+    setZones,
+    facilities,
+    setFacilities,
+  } = useMapStore();
 
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
+
+  useEffect(() => {
+    const fetchMapData = async () => {
+      if (!festivalId) return;
+      try {
+        const zoneData = await mapapi.zone(Number(festivalId));
+        const facilityData = await mapapi.facility(Number(festivalId));
+        setZones(zoneData || []);
+        setFacilities(facilityData || []);
+      } catch (error) {
+        console.error('지도 데이터 로딩 실패:', error);
+      }
+    };
+
+    fetchMapData();
+  }, [festivalId, setZones, setFacilities]);
 
   // 지도 초기화
   const initMap = () => {
@@ -48,10 +60,36 @@ export default function MapItem({ festivalId }: MapItemProps) {
     });
     setMap(initialMap);
   };
+  // 데이터가 로드되면 "첫 번째 존"으로 지도 중심 이동 (Fallback)
+  useEffect(() => {
+    if (map && zones.length > 0) {
+      // zones[0]의 첫 번째 좌표 가져오기 (lat/latitude 방어코드 포함)
+      const firstSpot = zones[0].spotList?.[0] as any;
+      if (firstSpot) {
+        const lat = firstSpot.latitude ?? firstSpot.lat;
+        const lng = firstSpot.longitude ?? firstSpot.lng;
 
+        // 내 위치가 아직 없는 경우에만 축제장으로 이동 (깜빡임 방지)
+        // 혹은 그냥 이동시켜놓고 GPS 잡히면 다시 이동하게 해도 됨
+        map.setCenter(new naver.maps.LatLng(lat, lng));
+      }
+    }
+  }, [map, zones]); // zones가 로딩되면 실행됨
+
+  // 위치 권한 동의 시, 자동으로 내 위치로 morph 됨
+  const { moveToMyLocation } = useGeolocation({
+    map,
+    focusOnLoad: true,
+  });
   // 초기 데이터 렌더링 - 커스텀 훅 사용
-  useInitializeMap({ map, data: targetMapData, markersRef, labelMarkersRef, setSelectedPlace });
-
+  useInitializeMap({
+    map,
+    zones,
+    facilities,
+    markersRef,
+    labelMarkersRef,
+    setSelectedPlace,
+  });
   // 선택된 장소 변경 시 스타일 업데이트
   useLayoutEffect(() => {
     if (!map || markersRef.current.length === 0) return;
@@ -82,7 +120,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
     }
   }, [selectedPlace, map]);
 
-  const { moveToMyLocation } = useGeolocation(map);
   return (
     <>
       <Script
