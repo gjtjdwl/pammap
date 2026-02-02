@@ -6,7 +6,7 @@ pipeline {
         DOCKER_IMAGE_NAME = 'co4331/fe'
         // Jenkins Credentials에서 가져온 값
         NAVER_ID = credentials('NAVER_MAP_CLIENT_ID')
-        API_URL = credentials('NEXT_PUBLIC_API_URL') 
+        API_URL = credentials('NEXT_PUBLIC_API_BASE_URL') 
     }
 
     stages {
@@ -18,7 +18,7 @@ pipeline {
                     cd fe
                     docker build \
                         --build-arg NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_ID} \
-                        --build-arg NEXT_PUBLIC_API_URL=${API_URL} \
+                        --build-arg NEXT_PUBLIC_API_BASE_URL=${API_URL} \
                         -t ${DOCKER_IMAGE_NAME}:latest .
                     """
                 }
