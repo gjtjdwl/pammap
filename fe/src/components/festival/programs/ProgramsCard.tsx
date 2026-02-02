@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FestivalProgram } from '@/data/programsData';
 import { GRAY } from '@/utils/colors';
-import TimelineItem from '@/components/festival/timeline/TimelineItem';
+import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -21,7 +21,7 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-interface TimelineCardProps {
+interface ProgramsCardProps {
   programs: FestivalProgram[];
 }
 
@@ -44,12 +44,12 @@ function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emp
       {emptyText}
     </div>
   ) : (
-    programs.map((program) => <TimelineItem key={program.id} program={program} />)
+    programs.map((program) => <ProgramsItem key={program.id} program={program} />)
   );
 }
 
-// 타임라인 카드 컴포넌트
-export default function TimelineCard({ programs }: TimelineCardProps) {
+// 프로그램 카드 컴포넌트
+export default function ProgramsCard({ programs }: ProgramsCardProps) {
   const [isCompletedOpen, setIsCompletedOpen] = useState(false);
   const processedPrograms = useMemo(() => {
     return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));

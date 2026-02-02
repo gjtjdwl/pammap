@@ -3,11 +3,11 @@ import { STATUS_COLORS } from '@/utils/colors';
 
 const formatTime = (time: string) => time.slice(0, 5);
 
-interface TimelineItemProps {
+interface ProgramsItemProps {
   program: FestivalProgram;
 }
 
-export default function TimelineItem({ program }: TimelineItemProps) {
+export default function ProgramsItem({ program }: ProgramsItemProps) {
   const cardColors = STATUS_COLORS[program.status];
   const isUpcoming = program.status === 'UPCOMING';
   const isOngoing = program.status === 'ONGOING';
