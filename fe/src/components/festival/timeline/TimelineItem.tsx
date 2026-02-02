@@ -1,105 +1,67 @@
-import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '@/utils/colors';
 import { FestivalProgram } from '@/data/timelineData';
+import { STATUS_COLORS } from '@/utils/colors';
+
+const formatTime = (time: string) => time.slice(0, 5);
 
 interface TimelineItemProps {
   program: FestivalProgram;
-  timeLabel?: string;
-  isFirstInGroup: boolean;
-  isLastTimeGroup: boolean;
-  isFirstUpcoming: boolean;
 }
 
-// "10:00:00" -> "10:00"
-const formatTime = (time: string) => time.slice(0, 5);
-
-export default function TimelineItem({
-  program,
-  timeLabel,
-  isFirstInGroup,
-  isLastTimeGroup,
-  isFirstUpcoming,
-}: TimelineItemProps) {
-  const isCompleted = program.status === 'COMPLETED';
+export default function TimelineItem({ program }: TimelineItemProps) {
+  const cardColors = STATUS_COLORS[program.status];
+  const isUpcoming = program.status === 'UPCOMING';
   const isOngoing = program.status === 'ONGOING';
 
-  const showBadge = isOngoing || (program.status === 'UPCOMING' && isFirstUpcoming);
-
-  const cardColors = STATUS_COLORS[program.status];
-
-  const badgeColors = isOngoing ? STATUS_BADGE_COLORS.ONGOING : STATUS_BADGE_COLORS.UPCOMING;
-
   return (
-    <div className="flex w-full relative z-10">
-      {/* 시간 축 */}
-      <div className="w-[60px] flex-shrink-0 flex flex-col">
-        {isFirstInGroup && (
-          <>
-            <div className="h-[25px]" />
-            {/* 시간 라벨 */}
-            <span
-              className="font-bold text-[1rem] bg-white pr-[5px] leading-none"
-              style={{ color: GRAY[600] }}
-            >
-              {timeLabel}
-            </span>
-            <div className="h-[35px]" />
-          </>
-        )}
-
-        {/* 실선 */}
-        {!isLastTimeGroup && (
-          <div className="flex-1 relative">
-            <div
-              className="absolute left-[1.2rem] top-[-15px] bottom-[-15px] w-[1px]"
-              style={{ backgroundColor: GRAY[200] }}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* 카드 */}
-      <div className="flex-1">
+    // 프로그램 카드 디자인
+    <div
+      id={`program-card-${program.id}`}
+      className="w-full rounded-[20px] p-7 flex flex-col"
+      style={{
+        backgroundColor: isUpcoming || isOngoing ? '#FFFFFF' : cardColors.background,
+        boxShadow: '0 6px 16px rgba(17, 24, 39, 0.05)',
+        border: '1px solid transparent',
+        borderLeft: isOngoing ? '4px solid #2b6cee' : '0 solid transparent',
+        paddingLeft: isOngoing ? 'calc(1.75rem - 4px)' : undefined,
+      }}
+    >
+      <div className="flex items-baseline gap-[0.5rem]">
         <div
-          id={`program-card-${program.id}`}
-          className="w-full rounded-[5px] p-5 flex flex-col"
-          style={{ backgroundColor: cardColors.background }}
+          className="flex flex-col items-start min-w-[72px]"
+          style={{ color: isOngoing ? '#2b6cee' : cardColors.startTime }}
         >
-          {/* 배지 */}
-          {showBadge && (
-            <div className="mb-3.5">
-              <span
-                className="text-white text-[0.875rem] font-semibold px-3 py-1.5 rounded-[4px]"
-                style={{
-                  backgroundColor: badgeColors.background,
-                  color: badgeColors.text,
-                }}
-              >
-                {isOngoing ? '진행 중' : '예정'}
-              </span>
-            </div>
-          )}
+          <span className="text-[1rem] font-extrabold leading-[1.25]">
+            {formatTime(program.startTime)}
+          </span>
+          <span className="text-[0.75rem] font-medium mt-[4px] leading-[1.25]">
+            ~ {formatTime(program.endTime)}
+          </span>
+        </div>
 
-          <div className="flex flex-col gap-[5px]">
-            {/* 프로그램 이름 */}
-            <span className="text-[1rem] font-bold" style={{ color: cardColors.title }}>
-              {program.title}
-            </span>
+        <div className="flex flex-col gap-[5px]">
+          <span
+            className="text-[1rem] font-bold leading-[1.25]"
+            style={{ color: cardColors.title }}
+          >
+            {program.title}
+          </span>
 
-            {/* 프로그램 진행 시간 */}
-            <span
-              className="text-[0.875rem] font-normal"
-              style={{
-                color: isCompleted ? cardColors.startTime : cardColors.startTime,
-              }}
+          <span
+            className="text-[0.875rem] font-semibold inline-flex items-center gap-[4px]"
+            style={{ color: cardColors.location }}
+          >
+            <svg
+              width="1rem"
+              height="1rem"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              fill="currentColor"
             >
-              {formatTime(program.startTime)} ~ {formatTime(program.endTime)}
-            </span>
-
-            {/* 프로그램 장소 */}
-            <span className="text-[0.875rem] font-medium" style={{ color: cardColors.location }}>
-              {program.location}
-            </span>
-          </div>
+              <path d="M12 2C8.134 2 5 5.134 5 9c0 4.418 5.23 10.79 6.384 12.146a.8.8 0 0 0 1.232 0C13.77 19.79 19 13.418 19 9c0-3.866-3.134-7-7-7Zm0 10.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z" />
+            </svg>
+            {program.location}
+          </span>
         </div>
       </div>
     </div>

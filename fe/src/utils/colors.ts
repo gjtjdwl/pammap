@@ -21,9 +21,9 @@ export const STATUS_COLORS = {
   UPCOMING: {
     background: GRAY[100],
     title: GRAY[900],
-    startTime: GRAY[500],
-    endTime: GRAY[500],
-    location: GRAY[500],
+    startTime: GRAY[600],
+    endTime: GRAY[600],
+    location: GRAY[600],
   },
   // 진행 중
   ONGOING: {
@@ -31,7 +31,7 @@ export const STATUS_COLORS = {
     title: GRAY[900],
     startTime: GRAY[500],
     endTime: GRAY[500],
-    location: GRAY[500],
+    location: GRAY[600],
   },
   // 종료
   COMPLETED: {
@@ -40,17 +40,5 @@ export const STATUS_COLORS = {
     startTime: GRAY[400],
     endTime: GRAY[400],
     location: GRAY[400],
-  },
-} as const;
-
-// 프로그램 진행 상태 배지 색상 팔레트
-export const STATUS_BADGE_COLORS = {
-  UPCOMING: {
-    background: GRAY[600],
-    text: '#FFFFFF',
-  },
-  ONGOING: {
-    background: YELLOW.primary,
-    text: '#FFFFFF',
   },
 } as const;

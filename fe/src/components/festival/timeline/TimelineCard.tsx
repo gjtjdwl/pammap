@@ -1,0 +1,152 @@
+import { useMemo, useState } from 'react';
+import { FestivalProgram } from '@/data/timelineData';
+import { GRAY } from '@/utils/colors';
+import TimelineItem from '@/components/festival/timeline/TimelineItem';
+
+// API 연동 후 축제 종료 시 메시지 노출 구현할 것
+// 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
+const today = new Date();
+
+// 월은 0부터 시작하므로 +1 필요
+const formattedDate = `${today.getFullYear()}년 ${(today.getMonth() + 1)
+  .toString()
+  // 월을 두 자리로 맞춤
+  .padStart(2, '0')}월 ${today.getDate().toString().padStart(2, '0')}일 ${
+  ['일', '월', '화', '수', '목', '금', '토'][today.getDay()]
+}요일`;
+
+// 프로그램을 시작 시간 기준으로 나열하기 위한 분 단위 변환 함수
+const timeToMinutes = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+
+interface TimelineCardProps {
+  programs: FestivalProgram[];
+}
+
+// 남은 프로그램이 있는지 확인하는 함수
+const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
+
+// 섹션 제목 컴포넌트
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+      {children}
+    </div>
+  );
+}
+
+// 프로그램 리스트 컴포넌트
+function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emptyText: string }) {
+  return !hasPrograms(programs) ? (
+    <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
+      {emptyText}
+    </div>
+  ) : (
+    programs.map((program) => <TimelineItem key={program.id} program={program} />)
+  );
+}
+
+// 타임라인 카드 컴포넌트
+export default function TimelineCard({ programs }: TimelineCardProps) {
+  const [isCompletedOpen, setIsCompletedOpen] = useState(false);
+  const processedPrograms = useMemo(() => {
+    return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+  }, [programs]);
+
+  const ongoingPrograms = useMemo(
+    () => processedPrograms.filter((p) => p.status === 'ONGOING'),
+    [processedPrograms],
+  );
+
+  const upcomingPrograms = useMemo(
+    () => processedPrograms.filter((p) => p.status === 'UPCOMING'),
+    [processedPrograms],
+  );
+
+  const completedPrograms = useMemo(
+    () => processedPrograms.filter((p) => p.status === 'COMPLETED'),
+    [processedPrograms],
+  );
+
+  // 모든 프로그램의 종료 여부 판단
+  const isAllCompleted =
+    hasPrograms(processedPrograms) &&
+    !hasPrograms(ongoingPrograms) &&
+    !hasPrograms(upcomingPrograms);
+
+  return (
+    // 오늘의 날짜
+    // 만약 layout이 수정된다면 padding 값 조정 필요
+    <div className="px-6 py-6 bg-white min-h-screen">
+      <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
+
+      <div className="flex flex-col gap-[25px]">
+        <div className="flex flex-col gap-[12px]">
+          <SectionTitle>진행 중</SectionTitle>
+          <ProgramList programs={ongoingPrograms} emptyText="현재 진행 중인 프로그램이 없습니다." />
+        </div>
+
+        <div className="flex flex-col gap-[12px]">
+          <SectionTitle>예정</SectionTitle>
+          <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
+        </div>
+
+        <div className="flex flex-col gap-[12px]">
+          <button
+            type="button"
+            className="flex items-center justify-between px-1"
+            onClick={() => setIsCompletedOpen((prev) => !prev)}
+            aria-expanded={isCompletedOpen}
+          >
+            {/* 종료 프로그램 토글 */}
+            <span
+              className="text-[1rem] font-bold inline-flex items-center gap-[6px]"
+              style={{ color: GRAY[700] }}
+            >
+              종료된 프로그램 {completedPrograms.length}건
+              <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                  fill="currentColor"
+                  style={{ transform: isCompletedOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                >
+                  <path
+                    d="M6 9l6 6 6-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </span>
+          </button>
+          {isCompletedOpen && (
+            <ProgramList programs={completedPrograms} emptyText="종료된 프로그램이 없습니다." />
+          )}
+        </div>
+        {isAllCompleted && (
+          <>
+            {/* 종료 안내 문구 */}
+            <div
+              className="mt-12 text-center font-semibold"
+              style={{
+                fontSize: '14px',
+                color: GRAY[600],
+              }}
+            >
+              오늘의 프로그램이 모두 종료되었습니다.
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
