@@ -7,7 +7,7 @@ import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
-import { mapapi } from '@/api/mapApi';
+import { mapapi } from '@/api/tmp';
 
 interface MapItemProps {
   festivalId: string;
