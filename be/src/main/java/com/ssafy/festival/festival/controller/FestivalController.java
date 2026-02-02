@@ -36,6 +36,27 @@ public class FestivalController {
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalList(province)));
         }
 
+        @GetMapping("/top")
+        @Operation(summary = "인기 축제 Top N 조회", description = "현재 진행 중이면서 방문객 수(실시간/전년도)가 많은 축제 N개를 반환 (Default: 5)")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        public ResponseEntity<ApiResult<Object>> getTopFestivals(
+                        @RequestParam(required = false, defaultValue = "5") int limit) {
+                return ResponseEntity.ok(ApiResult.success(festivalService.getTopFestivals(limit)));
+        }
+
+        @GetMapping("/search")
+        @Operation(summary = "축제 상세 검색", description = "검색어, 지역, 월 조건을 조합하여 축제 검색")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        @Parameter(name = "keyword", description = "검색어 (축제명)")
+        @Parameter(name = "province", description = "지역 (ProvinceType)")
+        @Parameter(name = "month", description = "월 (1~12)")
+        public ResponseEntity<ApiResult<Object>> searchFestivals(
+                        @RequestParam(required = false, name = "keyword") String keyword,
+                        @RequestParam(required = false, name = "province") ProvinceType province,
+                        @RequestParam(required = false, name = "month") Integer month) {
+                return ResponseEntity.ok(ApiResult.success(festivalService.searchFestivals(keyword, province, month)));
+        }
+
         @GetMapping("/{festivalId}")
         @Operation(summary = "ID로 축제 정보 조회", description = "축제 ID를 path variable로 전달 시 해당 축제 세부 정보 반환 (이미지 함께 반환)")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(schema = @Schema(implementation = FestivalDetailResponse.class)))
@@ -84,6 +105,19 @@ public class FestivalController {
                         @RequestParam(required = false, name = "category") FacilityCategory category) {
                 return ResponseEntity.ok(
                                 ApiResult.success(festivalService.getFestivalFacilitiesById(festivalId, category)));
+        }
+
+        @GetMapping("/map/nearby")
+        @Operation(summary = "내 주변 축제 조회", description = "사용자의 위경도를 기준으로 가까운 순서대로 축제 목록 반환 (Default N: 5)")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        public ResponseEntity<ApiResult<Object>> getNearbyFestivals(
+                        @RequestParam(required = true, name = "latitude") Double latitude,
+                        @RequestParam(required = true, name = "longitude") Double longitude,
+                        @RequestParam(required = false, defaultValue = "5") int limit,
+                        @RequestParam(required = false, defaultValue = "false") boolean onlyOngoing) {
+                return ResponseEntity.ok(
+                                ApiResult.success(festivalService.getTopNearbyFestivals(latitude, longitude, limit,
+                                                onlyOngoing)));
         }
 
         @GetMapping("/{festivalId}/weather")

@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record FestivalFacilityResponse(
+        @Schema(description = "편의시설 ID", example = "1") Long id,
         @Schema(description = "편의시설 이름", example = "제1주차장") String name,
         @Schema(description = "카테고리", example = "PARKING") FacilityCategory category,
         @Schema(description = "내용/설명", example = "무료 주차 가능") String content,
@@ -19,8 +20,9 @@ public record FestivalFacilityResponse(
         @Schema(description = "경도", example = "127.6608") BigDecimal longitude,
         @Schema(description = "위도", example = "36.0093") BigDecimal latitude) {
 
-    public static FestivalFacilityResponse fromEntity(Facility facility) {
+    public static FestivalFacilityResponse from(Facility facility) {
         return new FestivalFacilityResponse(
+                facility.getId(),
                 facility.getName(),
                 facility.getCategory(),
                 facility.getDescription(),

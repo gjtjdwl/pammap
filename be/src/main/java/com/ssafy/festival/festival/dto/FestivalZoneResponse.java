@@ -11,13 +11,13 @@ public record FestivalZoneResponse(
         @Schema(description = "카테고리/설명", example = "FOOD") String category,
         @Schema(description = "해당 존의 스팟 목록") List<FestivalSpotResponse> spotList) {
 
-    public static FestivalZoneResponse fromEntity(Zone zone) {
+    public static FestivalZoneResponse from(Zone zone) {
         return new FestivalZoneResponse(
                 zone.getId(),
                 zone.getName(),
                 zone.getDescription(),
                 zone.getSpots().stream()
-                        .map(FestivalSpotResponse::fromEntity)
+                        .map(FestivalSpotResponse::from)
                         .toList());
     }
 }
