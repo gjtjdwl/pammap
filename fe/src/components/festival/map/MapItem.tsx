@@ -5,7 +5,6 @@ import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import useInitializeMap from '@/hooks/useInitializeMap';
-import MapSidebar from './MapSideBar';
 import { festivalData } from '@/data/mapData';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
@@ -105,7 +104,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
             내 위치로 이동
           </span>
         </button>
-        <MapSidebar />
       </div>
     </>
   );
