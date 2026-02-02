@@ -1,6 +1,6 @@
 import { useMapStore } from '@/store/useMapStore';
 
-export default function MapSidebar() {
+export default function MapSideBar() {
   const { selectedPlace, setSelectedPlace } = useMapStore();
 
   return (
@@ -18,16 +18,7 @@ export default function MapSidebar() {
     >
       {selectedPlace && (
         <div className="flex flex-col h-full">
-          <div className="h-24 bg-blue-500 flex items-center justify-center relative shrink-0">
-            <span className="text-4xl filter drop-shadow-md">
-              {selectedPlace.category.includes('낚시')
-                ? '🎣'
-                : selectedPlace.category.includes('화장실')
-                  ? '🚽'
-                  : selectedPlace.category.includes('매점')
-                    ? '🏪'
-                    : '📍'}
-            </span>
+          <div className="flex items-center justify-center relative shrink-0">
             <button
               onClick={() => setSelectedPlace(null)}
               className="absolute top-3 right-3 bg-black/20 hover:bg-black/30 text-white rounded-full p-1 transition"
