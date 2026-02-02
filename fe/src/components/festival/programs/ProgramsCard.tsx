@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FestivalProgram } from '@/data/programsData';
-import { ChevronDown } from 'lucide-react';
+import { Circle, CircleDashed, CircleCheck, ChevronDown } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
 
 import ProgramsItem from '@/components/festival/programs/ProgramsItem';

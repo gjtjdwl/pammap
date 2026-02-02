@@ -21,9 +21,6 @@ export default function ProgramsItem({ program }: ProgramsItemProps) {
       style={{
         backgroundColor: isUpcoming || isOngoing ? '#FFFFFF' : cardColors.background,
         boxShadow: '0 6px 16px rgba(17, 24, 39, 0.05)',
-        border: '1px solid transparent',
-        borderLeft: isOngoing ? '4px solid #2b6cee' : '0 solid transparent',
-        paddingLeft: isOngoing ? 'calc(1.75rem - 4px)' : undefined,
       }}
     >
       <div className="flex items-baseline gap-[0.5rem]">
