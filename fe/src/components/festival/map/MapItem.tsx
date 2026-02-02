@@ -31,6 +31,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
+  // 축제장 데이터 로딩
   useEffect(() => {
     const fetchMapData = async () => {
       if (!festivalId) return;
@@ -88,8 +89,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
   useInitializeMap({
     map,
     zones,
-    facilities,
-    markersRef,
     labelMarkersRef,
     setSelectedPlace,
   });

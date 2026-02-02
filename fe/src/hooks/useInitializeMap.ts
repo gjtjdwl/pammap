@@ -21,8 +21,6 @@ export interface CustomMarker extends naver.maps.Marker {
 interface UseInitializeMapProps {
   map: naver.maps.Map | null;
   zones: ZoneDataType[];
-  facilities: FacilityDataType[];
-  markersRef: RefObject<CustomMarker[]>;
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
   setSelectedPlace: (place: FacilityDataType | null) => void;
 }
@@ -30,8 +28,6 @@ interface UseInitializeMapProps {
 export default function useInitializeMap({
   map,
   zones,
-  facilities,
-  markersRef,
   labelMarkersRef,
   setSelectedPlace,
 }: UseInitializeMapProps) {
