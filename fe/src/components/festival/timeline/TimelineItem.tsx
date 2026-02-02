@@ -1,4 +1,4 @@
-import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '../../utils/colors';
+import { GRAY, STATUS_BADGE_COLORS, STATUS_COLORS } from '@/utils/colors';
 
 interface Program {
   id: number;
