@@ -33,7 +33,10 @@ const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
 // 섹션 제목 컴포넌트
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+    <div
+      className="px-1 text-[1rem] font-bold flex items-center gap-2"
+      style={{ color: GRAY[700] }}
+    >
       {children}
     </div>
   );
@@ -86,31 +89,35 @@ export default function ProgramsCard({ programs }: ProgramsCardProps) {
 
       <div className="flex flex-col gap-[25px]">
         <div className="flex flex-col gap-[12px]">
-          <SectionTitle>진행 중</SectionTitle>
+          <div className="px-1 text-[1rem] font-bold flex items-center gap-2" style={{ color: '#2b6cee' }}>
+            <Circle size={16} strokeWidth={2.5} fill="currentColor" />
+            진행 중
+          </div>
           <ProgramList programs={ongoingPrograms} emptyText="현재 진행 중인 프로그램이 없습니다." />
         </div>
 
         <div className="flex flex-col gap-[12px]">
-          <SectionTitle>예정</SectionTitle>
+          <SectionTitle>
+            <CircleDashed size={16} strokeWidth={2.5} />
+            예정
+          </SectionTitle>
           <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
         </div>
 
         <div className="flex flex-col gap-[12px]">
           <button
             type="button"
-            className="flex items-center justify-between px-1"
+            className="flex items-center justify-between w-full"
             onClick={() => setIsCompletedOpen((prev) => !prev)}
             aria-expanded={isCompletedOpen}
           >
             {/* 종료 프로그램 토글 */}
-            <span
-              className="text-[1rem] font-bold inline-flex items-center gap-[6px]"
-              style={{ color: GRAY[700] }}
-            >
+            <SectionTitle>
+              <CircleCheck size={16} strokeWidth={2.5} />
               종료된 프로그램 {completedPrograms.length}건
-              <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
-                <ChevronDown size={18} strokeWidth={3} />
-              </span>
+            </SectionTitle>
+            <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
+              <ChevronDown size={18} strokeWidth={3} />
             </span>
           </button>
           {isCompletedOpen && (
