@@ -4,11 +4,11 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
-import useInitializeMap from '@/hooks/useInitializeMap';
+import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
-
+import { SpotType } from '@/data/mapData';
 interface MapItemProps {
   festivalId: string;
 }
@@ -37,6 +37,8 @@ export default function MapItem({ festivalId }: MapItemProps) {
       try {
         const zoneData = await mapapi.zone(Number(festivalId));
         const facilityData = await mapapi.facility(Number(festivalId));
+        console.log('zoneData', zoneData);
+        console.log('facilityData', facilityData);
         setZones(zoneData || []);
         setFacilities(facilityData || []);
       } catch (error) {
@@ -60,14 +62,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     });
     setMap(initialMap);
   };
+
   // 데이터가 로드되면 "첫 번째 존"으로 지도 중심 이동 (Fallback)
   useEffect(() => {
     if (map && zones.length > 0) {
       // zones[0]의 첫 번째 좌표 가져오기 (lat/latitude 방어코드 포함)
-      const firstSpot = zones[0].spotList?.[0] as any;
+      const firstSpot = zones[0].spotList?.[0] as SpotType;
       if (firstSpot) {
-        const lat = firstSpot.latitude ?? firstSpot.lat;
-        const lng = firstSpot.longitude ?? firstSpot.lng;
+        const lat = firstSpot.latitude;
+        const lng = firstSpot.longitude;
 
         // 내 위치가 아직 없는 경우에만 축제장으로 이동 (깜빡임 방지)
         // 혹은 그냥 이동시켜놓고 GPS 잡히면 다시 이동하게 해도 됨
@@ -95,8 +98,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
     if (!map || markersRef.current.length === 0) return;
 
     markersRef.current.forEach((marker) => {
-      const placeData = (marker as any).customData;
-      const isSelected = selectedPlace && selectedPlace.id === placeData.id;
+      const placeData = (marker as CustomMarker).customData;
+      if (!placeData) return;
+      const isSelected = selectedPlace && selectedPlace.name === placeData.name;
       const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>
         placeData.category.includes(k),
       );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, RefObject } from 'react';
-import { ZoneDataType, FacilityDataType } from '@/data/mapData';
+import { ZoneDataType, FacilityDataType, SpotType } from '@/data/mapData';
 import { getMarkerContent, getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
 
 const POLYGON_COLORS = [
@@ -14,7 +14,7 @@ const POLYGON_COLORS = [
 ];
 
 // 마커 객체에 커스텀 데이터를 넣기 위한 타입 확장
-interface CustomMarker extends naver.maps.Marker {
+export interface CustomMarker extends naver.maps.Marker {
   customData?: FacilityDataType;
 }
 
@@ -24,7 +24,7 @@ interface UseInitializeMapProps {
   facilities: FacilityDataType[];
   markersRef: RefObject<CustomMarker[]>;
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
-  setSelectedPlace: (place: any | null) => void;
+  setSelectedPlace: (place: FacilityDataType | null) => void;
 }
 
 export default function useInitializeMap({
@@ -44,9 +44,9 @@ export default function useInitializeMap({
       if (!zone.spotList || zone.spotList.length === 0) return;
 
       // 좌표 정렬하는 로직
-      const rawPoints = zone.spotList.map((c: any) => ({
-        lat: c.latitude ?? c.lat,
-        lng: c.longitude ?? c.lng,
+      const rawPoints = zone.spotList.map((c: SpotType) => ({
+        lat: c.latitude,
+        lng: c.longitude,
       }));
 
       // 중심점을 구하고, 각도(atan2)를 기준으로 반시계 방향 정렬
