@@ -1,5 +1,6 @@
 import { FestivalProgram } from '@/data/programsData';
 import { STATUS_COLORS } from '@/utils/colors';
+import { MapPin } from 'lucide-react';
 
 const formatTime = (time: string) => time.slice(0, 5);
 
@@ -50,16 +51,7 @@ export default function ProgramsItem({ program }: ProgramsItemProps) {
             className="text-[0.875rem] font-semibold inline-flex items-center gap-[4px]"
             style={{ color: cardColors.location }}
           >
-            <svg
-              width="1rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              fill="currentColor"
-            >
-              <path d="M12 2C8.134 2 5 5.134 5 9c0 4.418 5.23 10.79 6.384 12.146a.8.8 0 0 0 1.232 0C13.77 19.79 19 13.418 19 9c0-3.866-3.134-7-7-7Zm0 10.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z" />
-            </svg>
+            <MapPin size={14} />
             {program.location}
           </span>
         </div>
