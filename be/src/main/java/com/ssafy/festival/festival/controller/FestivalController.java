@@ -89,9 +89,8 @@ public class FestivalController {
         }
 
         @GetMapping("/{festivalId}/weather/forecast")
-        @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+        @Operation(summary = "ID로 축제 시간별 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 기준 이후 1시간 단위 예보 제공")
         @Parameter(name = "festivalId", description = "축제 ID")
-        @Parameter(name = "date", description = "날짜")
         public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
                 @PathVariable(required = true, name = "festivalId") Long festivalId) {
                 LocalDateTime date = LocalDateTime.now();
@@ -99,9 +98,8 @@ public class FestivalController {
         }
 
         @GetMapping("/{festivalId}/weather/now")
-        @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+        @Operation(summary = "ID로 축제 현재 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 날씨 반환")
         @Parameter(name = "festivalId", description = "축제 ID")
-        @Parameter(name = "date", description = "날짜")
         public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId) {
                 LocalDateTime date = LocalDateTime.now();
