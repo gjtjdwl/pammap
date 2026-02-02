@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { getFestivalById } from '@/data/festivalData';
+// import { getFestivalById } from '@/data/festivalData';
 
 interface HeaderNavProps {
   festivalId?: string | null; // 축제가 선택되지 않을 수 있으므로 optional 설정
@@ -24,7 +24,7 @@ export default function HeaderNav({
   const [isRealtimeSubMenuOpen, setIsRealtimeSubMenuOpen] = useState(false);
 
   // festivalId로부터 축제 정보 조회
-  const festival = festivalId ? getFestivalById(festivalId) : null;
+  // const festival = festivalId ? getFestivalById(festivalId) : null;
 
   const handleNavigation = (path: string) => {
     router.push(path);
@@ -151,7 +151,7 @@ export default function HeaderNav({
         >
           {/* 메뉴 헤더 - 닫기 버튼 */}
           <div className="flex items-center justify-between p-4 border-b border-gray-100">
-            <span className="font-bold text-lg px-4">{festival?.region || '메뉴'}</span>
+            {/*<span className="font-bold text-lg px-4">{festival?.region || '메뉴'}</span>*/}
             <div className="flex items-center gap-2">
               {/* 사이드메뉴 내 날씨 버튼 */}
               <button
