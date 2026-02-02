@@ -4,7 +4,9 @@ pipeline {
     environment {
         // 1. 도커 허브 이미지 이름 
         DOCKER_IMAGE_NAME = 'co4331/fe'
+        // Jenkins Credentials에서 가져온 값
         NAVER_ID = credentials('NAVER_MAP_CLIENT_ID')
+        API_URL = credentials('NEXT_PUBLIC_API_URL') 
     }
 
     stages {
@@ -16,6 +18,7 @@ pipeline {
                     cd fe
                     docker build \
                         --build-arg NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_ID} \
+                        --build-arg NEXT_PUBLIC_API_URL=${API_URL} \
                         -t ${DOCKER_IMAGE_NAME}:latest .
                     """
                 }
@@ -30,7 +33,8 @@ pipeline {
                         string(credentialsId: 'FE_DOCKER_PW', variable: 'DOCKER_PW'),
                         string(credentialsId: 'FE_DOCKER_ID', variable: 'DOCKER_ID')
                     ]) {
-                        sh 'docker login -u $DOCKER_ID -p $DOCKER_PW'
+                        // [수정 1] 보안을 위해 --password-stdin 사용 권장
+                        sh 'echo $DOCKER_PW | docker login -u $DOCKER_ID --password-stdin'
                         sh "docker push ${DOCKER_IMAGE_NAME}:latest"
                     }
                 }
@@ -39,19 +43,35 @@ pipeline {
 
         // 3단계: 실제 서버에 배포하기
         stage('Deploy to Server') {
-            steps {
+            steps { 
                 withCredentials([
-                    string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
-                ])
-                {
+                    string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER'),
+                    string(credentialsId: 'FE_DOCKER_ID', variable: 'DOCKER_ID'),
+                    string(credentialsId: 'FE_DOCKER_PW', variable: 'DOCKER_PW')
+                ]) {
                     sshagent(credentials: ['ssafy_server']) {                    
                         script {
+                            // [수정 2] 변수 치환 방식 변경 (중요!)
+                            // """ 따옴표 안에서 ${env.변수명}을 써야 젠킨스가 값을 채워서 보냅니다.
                             sh """
-                                ssh -o StrictHostKeyChecking=no ubuntu@\$SSAFY_SERVER '
+                                ssh -o StrictHostKeyChecking=no ubuntu@${env.SSAFY_SERVER} '
+                                    echo "${env.DOCKER_PW}" | sudo docker login -u "${env.DOCKER_ID}" --password-stdin
+
                                     sudo docker pull ${DOCKER_IMAGE_NAME}:latest
-                                    sudo docker stop fe-container || true
+                                    
+                                    # 실행 중인 컨테이너가 있으면 중지하고 삭제 (없으면 에러 무시)
+                                    if [ "\$(sudo docker ps -q -f name=fe-container)" ]; then
+                                        sudo docker stop fe-container
+                                        sudo docker rm fe-container
+                                    fi
+
+                                    # 혹시 모를 잔여 컨테이너 강제 삭제
                                     sudo docker rm fe-container || true
+                                    
                                     sudo docker run -d --name fe-container -p 3000:3000 ${DOCKER_IMAGE_NAME}:latest
+                                    
+                                    # [수정 3] 공간 확보를 위해 사용하지 않는 이미지 삭제
+                                    sudo docker image prune -f
                                 '
                             """
                         }
