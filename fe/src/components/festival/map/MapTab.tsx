@@ -2,7 +2,8 @@
 
 import MapCategoryList from './MapCategoryList';
 import MapItem from './MapItem';
-import MapSideBar from './MapSideBar';
+//import MapSideBar from './MapSideBar';
+import MapSideListBar from './MapSideListBar';
 
 interface MapTabProps {
   festivalId: string;
@@ -13,7 +14,7 @@ export default function MapTab({ festivalId }: MapTabProps) {
     <div>
       <MapCategoryList />
       <MapItem festivalId={festivalId} />
-      <MapSideBar />
+      <MapSideListBar />
     </div>
   );
 }
