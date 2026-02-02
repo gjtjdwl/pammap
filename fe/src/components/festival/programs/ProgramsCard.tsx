@@ -81,7 +81,7 @@ export default function ProgramsCard({ programs }: ProgramsCardProps) {
   return (
     // 오늘의 날짜
     // 만약 layout이 수정된다면 padding 값 조정 필요
-    <div className="px-6 py-6 bg-white min-h-screen">
+    <div className="px-6 py-6">
       <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
 
       <div className="flex flex-col gap-[25px]">
