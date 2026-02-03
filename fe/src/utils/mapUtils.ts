@@ -6,121 +6,84 @@ type Coordinate = [number, number];
 export const getMarkerContent = (category: string, name: string, isSelected: boolean) => {
   let color = '#3B82F6';
   let iconChar = '';
-
   // 카테고리별 색상 및 아이콘 설정
-  if (category.includes('화장실')) {
-    color = '#EF4444';
-    iconChar = 'WC';
-  } else if (category.includes('주차장')) {
-    color = '#6B7280';
-    iconChar = 'P';
-  } else if (category.includes('낚시터') || category.includes('접수처')) {
-    color = '#10B981';
-    iconChar = '🎣';
-  } else if (category.includes('매점') || category.includes('식당')) {
-    color = '#F59E0B';
-    iconChar = '🏪';
-  } else if (category.includes('흡연실')) {
-    color = '#000000';
-    iconChar = '🚬';
+  if (category.includes('TOILET')) {
+    color = '#3B82F6';
+    iconChar = '🚻';
+  } else if (category.includes('PARKING')) {
+    color = '#3B82F6';
+    iconChar = '🅿️';
+  } else if (category.includes('FIRST_AID')) {
+    color = '#3B82F6';
+    iconChar = '🏥';
+  } else if (category.includes('INFORMATION_CENTER')) {
+    color = '#3B82F6';
+    iconChar = 'ℹ️';
+  } else if (category.includes('REST_AREA')) {
+    color = '#3B82F6';
+    iconChar = '🪑';
+  } else if (category.includes('OTHERS')) {
+    color = '#3B82F6';
+    iconChar = '📦';
   }
 
-  // 다르게 보여줄 주요 시설 정의
-  const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((keyword) =>
-    category.includes(keyword),
-  );
+  // 핀 크기 설정 (선택됨: 48px, 기본: 36px)
+  const size = isSelected ? 48 : 36;
+  const fontSize = isSelected ? 20 : 14;
+  // 선택 여부에 따른 라벨 스타일 정의
+  const labelStyle = isSelected
+    ? `
+        top: -30px;
+        background-color: white;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      `
+    : `
+        bottom: -20px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #374151;
+        text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; /* 글자 가독성을 위한 흰색 외곽선 */
+      `;
 
-  // 선택 되지 않은 마커
-  if (!isSelected) {
-    // 주요 시설 -> 큰 아이콘 (이름 숨김, 아이콘으로 식별)
-    if (isBigCategory) {
-      return `
-                    <div style="
-                        background-color: ${color}; 
-                        color: white; 
-                        border-radius: 50%; 
-                        width: 36px; height: 36px; 
-                        display: flex; align-items: center; justify-content: center; 
-                        font-size: 16px; font-weight: bold;
-                        box-shadow: 0 3px 6px rgba(0,0,0,0.3);
-                        border: 2px solid white;
-                        cursor: pointer;
-                    ">
-                        ${iconChar || name[0]}
-                    </div>
-                `;
-    }
-
-    // 나머지 -> 작은 점 + 밑에 이름
-    return `
-                <div style="display: flex; flex-direction: column; align-items: center;">
-                    <div style="
-                        width: 22px; height: 22px;
-                        background-color: ${color};
-                        color: white;
-                        border: 2px solid white;
-                        border-radius: 50%;
-                        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-                        display: flex; align-items: center; justify-content: center;
-                        cursor: pointer;
-                    ">
-                        
-                    </div>
-                    <div style="
-                        margin-top: 3px;
-                        text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
-                        font-size: 11px; font-weight: 700; color: #333;
-                        white-space: nowrap;
-                        background-color: rgba(255,255,255,0.6);
-                        border-radius: 4px;
-                        padding: 0 3px;
-                    ">
-                        ${name}
-                    </div>
-                </div>
-            `;
-  }
-
-  //선택된 마커 -> 큰 아이콘 + 이름
   return `
-          <div style="display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1000;">
-            <div style="
-              background-color: ${color}; 
-              color: white; 
-              border-radius: 50%; 
-              width: 52px; height: 52px; 
-              display: flex; align-items: center; justify-content: center; 
-              font-size: 24px; font-weight: bold;
-              box-shadow: 0 6px 10px rgba(0,0,0,0.3);
-              border: 4px solid white;
-              transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-            ">
-              ${iconChar || ''}
-            </div>
-            <div style="
-              margin-top: 6px;
-              background-color: white;
-              padding: 6px 10px;
-              border-radius: 8px;
-              border: 1px solid #ddd;
-              font-size: 14px; font-weight: 800; color: #1f2937;
-              white-space: nowrap;
-              box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            ">
-              ${name}
-            </div>
-          </div>
-        `;
+    <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; justify-content: center; align-items: center;">
+      <div style="
+        width: 100%; height: 100%;
+        background-color: ${color};
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        border: ${isSelected ? '3px' : '2px'} solid white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        display: flex; align-items: center; justify-content: center;
+      ">
+        <div style="transform: rotate(45deg); color: white; font-size: ${fontSize}px; font-weight: bold;">
+          ${iconChar || ''}
+        </div>
+      </div>
+      
+      <div style="
+        position: absolute;
+        white-space: nowrap;
+        z-index: ${isSelected ? 2000 : 1000};
+        ${labelStyle}
+      ">
+        ${name}
+      </div>
+    </div>
+  `;
 };
 
 // 앵커 포인트 계산 로직
-// 선택됨 -> 아이콘이 커서 위로 올라가야 함 (26, 50)
-// 안선택됨(Big) -> 원형 중심 (18, 18)
-// 안선택됨(Small) -> 작은 원 중심 (11, 11)
-export const getAnchorPoint = (isSelected: boolean, isBigCategory: boolean) => {
-  if (isSelected) return new naver.maps.Point(26, 50);
-  if (isBigCategory) return new naver.maps.Point(18, 18);
-  return new naver.maps.Point(11, 11);
+// 핀의 뾰족한 끝(하단)이 지도 좌표에 오도록 조정
+export const getAnchorPoint = (isSelected: boolean) => {
+  // 핀 크기에 따라 앵커 위치 조정 (가로 중심, 세로 끝)
+  if (isSelected) return new naver.maps.Point(24, 48); // size 48일 때
+  return new naver.maps.Point(18, 36); // size 36일 때
 };
 
 // 다각형 중심 계산 로직

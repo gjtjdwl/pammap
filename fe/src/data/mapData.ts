@@ -3,9 +3,12 @@ export interface ZoneDataType {
   id: number;
   name: string;
   category: string;
-  spotList: { latitude: number; longitude: number }[];
+  spotList: SpotType[];
 }
-
+export interface SpotType {
+  latitude: number;
+  longitude: number;
+}
 // 편의시설/주차장 데이터
 export interface FacilityDataType {
   name: string;
