@@ -83,7 +83,10 @@ export default function MapSideListBar() {
                 {selectedPlace.category}
               </span>
               <button
-                onClick={() => setSelectedPlace(null)} // 뒤로가기 (리스트로 복귀)
+                onClick={() => {
+                  setSelectedPlace(null);
+                  setRoutePath(null);
+                }} // 뒤로가기 (리스트로 복귀)
                 className="text-sm text-gray-500 hover:text-black flex items-center"
               >
                 ← 목록으로 돌아가기
