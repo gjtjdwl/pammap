@@ -41,8 +41,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
       try {
         const zoneData = await mapapi.zone(Number(festivalId));
         const facilityData = await mapapi.facility(Number(festivalId));
-        console.log('zoneData', zoneData);
-        console.log('facilityData', facilityData);
         setZones(zoneData || []);
         setFacilities(facilityData || []);
       } catch (error) {
