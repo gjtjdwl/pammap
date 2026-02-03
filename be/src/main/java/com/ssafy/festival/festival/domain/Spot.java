@@ -1,10 +1,7 @@
 package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 
@@ -27,4 +24,10 @@ public class Spot {
 
     @Column(precision = 17, scale = 14)
     private BigDecimal latitude;
+
+    @Builder
+    public Spot(BigDecimal longitude, BigDecimal latitude) {
+        this.longitude = longitude;
+        this.latitude = latitude;
+    }
 }

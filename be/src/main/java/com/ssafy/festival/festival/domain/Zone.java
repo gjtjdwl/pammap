@@ -1,17 +1,13 @@
 package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Zone {
     @Id
@@ -25,6 +21,18 @@ public class Zone {
     private String name;
     private String description;
 
-    @OneToMany(mappedBy = "zone")
+    @OneToMany(mappedBy = "zone", cascade = CascadeType.ALL, orphanRemoval = true)
     List<Spot> spots = new ArrayList<>();
+
+    @Builder
+    public Zone(Festival festival, String name, String description) {
+        this.festival = festival;
+        this.name = name;
+        this.description = description;
+    }
+
+    public void addSpot(Spot spot) {
+        this.spots.add(spot);
+        spot.setZone(this);
+    }
 }
