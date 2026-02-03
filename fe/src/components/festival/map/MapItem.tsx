@@ -128,12 +128,12 @@ export default function MapItem({ festivalId }: MapItemProps) {
         onReady={initMap}
       />
 
-      <div className="relative w-full h-screen">
+      <div className="relative w-full h-[100dvh]">
         <div ref={mapElement} className="w-full h-full outline-none" />
         {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
         <button
           onClick={moveToMyLocation}
-          className="group absolute bottom-6 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
+          className="group absolute bottom-24 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
           aria-label="내 위치로 이동"
         >
           <GpsFixedIcon className="text-gray-700" />
