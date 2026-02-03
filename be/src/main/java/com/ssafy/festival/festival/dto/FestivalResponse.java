@@ -23,10 +23,14 @@ public record FestivalResponse(
                 @Schema(description = "현재 진행중 여부", example = "true") boolean nowHolding,
                 @Schema(description = "경도", example = "127.6608") BigDecimal longitude,
                 @Schema(description = "위도", example = "36.0093") BigDecimal latitude,
-                @Schema(description = "이미지 URL", example = "https://example.com/image.jpg")
-                String imageUrl) {
+                @Schema(description = "거리(km)", example = "12.5") Double distance,
+                @Schema(description = "이미지 URL", example = "https://example.com/image.jpg") String imageUrl) {
 
-        public static FestivalResponse fromEntity(Festival festival) {
+        public static FestivalResponse from(Festival festival) {
+                return from(festival, null);
+        }
+
+        public static FestivalResponse from(Festival festival, Double distance) {
                 LocalDate now = LocalDate.now();
                 boolean holding = false;
                 if (now.equals(festival.getStartDate()) || now.equals(festival.getEndDate())
@@ -49,6 +53,7 @@ public record FestivalResponse(
                                 holding,
                                 festival.getLongitude(),
                                 festival.getLatitude(),
+                                distance,
                                 festival.getImageUrl());
         }
 }

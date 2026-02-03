@@ -9,5 +9,12 @@ public enum ProvinceType {
     JEONNAM,
     GYEONGBUK,
     GYEONGNAM,
-    JEJU
+    JEJU,
+    SEOUL,
+    BUSAN,
+    DAEJEON,
+    INCHEON,
+    ULSAN,
+    DAEGU,
+    GWANGJU
 }

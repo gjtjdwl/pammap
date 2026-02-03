@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
 @RestController
@@ -34,6 +36,27 @@ public class FestivalController {
                 if (province == null)
                         return ResponseEntity.badRequest().body(ApiResult.error("province 파라미터 누락"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalList(province)));
+        }
+
+        @GetMapping("/top")
+        @Operation(summary = "인기 축제 Top N 조회", description = "현재 진행 중이면서 방문객 수(실시간/전년도)가 많은 축제 N개를 반환 (Default: 5)")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        public ResponseEntity<ApiResult<Object>> getTopFestivals(
+                        @RequestParam(required = false, defaultValue = "5") int limit) {
+                return ResponseEntity.ok(ApiResult.success(festivalService.getTopFestivals(limit)));
+        }
+
+        @GetMapping("/search")
+        @Operation(summary = "축제 상세 검색", description = "검색어, 지역, 월 조건을 조합하여 축제 검색")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        @Parameter(name = "keyword", description = "검색어 (축제명)")
+        @Parameter(name = "province", description = "지역 (ProvinceType)")
+        @Parameter(name = "month", description = "월 (1~12)")
+        public ResponseEntity<ApiResult<Object>> searchFestivals(
+                        @RequestParam(required = false, name = "keyword") String keyword,
+                        @RequestParam(required = false, name = "province") ProvinceType province,
+                        @RequestParam(required = false, name = "month") Integer month) {
+                return ResponseEntity.ok(ApiResult.success(festivalService.searchFestivals(keyword, province, month)));
         }
 
         @GetMapping("/{festivalId}")
@@ -77,16 +100,36 @@ public class FestivalController {
                                 ApiResult.success(festivalService.getFestivalFacilitiesById(festivalId, category)));
         }
 
-        @GetMapping("/{festivalId}/weather")
-        @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+        @GetMapping("/map/nearby")
+        @Operation(summary = "내 주변 축제 조회", description = "사용자의 위경도를 기준으로 가까운 순서대로 축제 목록 반환 (Default N: 5)")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
+        public ResponseEntity<ApiResult<Object>> getNearbyFestivals(
+                        @RequestParam(required = true, name = "latitude") Double latitude,
+                        @RequestParam(required = true, name = "longitude") Double longitude,
+                        @RequestParam(required = false, defaultValue = "5") int limit,
+                        @RequestParam(required = false, defaultValue = "false") boolean onlyOngoing) {
+                return ResponseEntity.ok(
+                                ApiResult.success(festivalService.getTopNearbyFestivals(latitude, longitude, limit,
+                                                onlyOngoing)));
+        }
+
+        @GetMapping("/{festivalId}/weather/forecast")
+        @Operation(summary = "ID로 축제 시간별 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 기준 이후 1시간 단위 예보 제공")
         @Parameter(name = "festivalId", description = "축제 ID")
-        @Parameter(name = "date", description = "날짜")
-        public ResponseEntity<ApiResult<Object>> getFestivalWeatherById(
-                        @PathVariable(required = true, name = "festivalId") Long festivalId,
-                        @RequestParam(required = false, name = "date") LocalDate date) {
-                // TODO: 날씨 API 연동 필요
-                if (date == null)
-                        date = LocalDate.now();
-                return ResponseEntity.ok(ApiResult.success(null));
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFutureWeatherResponse.class))))
+        public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
+                @PathVariable(required = true, name = "festivalId") Long festivalId) {
+                LocalDateTime date = LocalDateTime.now();
+                return ResponseEntity.ok(ApiResult.success(festivalService.getFutureFestivalWeather(festivalId, date)));
+        }
+
+        @GetMapping("/{festivalId}/weather/now")
+        @Operation(summary = "ID로 축제 현재 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 날씨 반환")
+        @Parameter(name = "festivalId", description = "축제 ID")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(schema = @Schema(implementation = FestivalNowWeatherResponse.class)))
+        public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
+                        @PathVariable(required = true, name = "festivalId") Long festivalId) {
+                LocalDateTime date = LocalDateTime.now();
+                return ResponseEntity.ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
         }
 }
