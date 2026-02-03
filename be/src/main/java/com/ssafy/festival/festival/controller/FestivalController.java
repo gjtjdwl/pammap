@@ -99,7 +99,7 @@ public class FestivalController {
                 return ResponseEntity.ok(ApiResult.success(null));
         }
 
-        @PatchMapping("/{festivalId}/map/zones/{zoneId}")
+        @PutMapping("/{festivalId}/map/zones/{zoneId}")
         @Operation(summary = "ID로 축제 존 정보 수정", description = "축제 ID와 존 ID를 path variable로 전달 시 해당 축제 존(zone) 정보 수정")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content())
         @Parameter(name = "festivalId", description = "축제 ID")
