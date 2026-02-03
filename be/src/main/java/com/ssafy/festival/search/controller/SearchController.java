@@ -19,13 +19,13 @@ import java.util.List;
 
 @Tag(name = "Search", description = "검색 API")
 @RestController
-@RequestMapping("/search")
+@RequestMapping("/festivals")
 @RequiredArgsConstructor
 public class SearchController {
 
     private final SearchService searchService;
 
-    @GetMapping("/festivals/{festivalId}/search")
+    @GetMapping("/{festivalId}/search")
     @Operation(summary = "검색", description = "특정 축제 내에서 부스와 편의시설을 이름, 메뉴, 카테고리 등으로 검색")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "성공"),
