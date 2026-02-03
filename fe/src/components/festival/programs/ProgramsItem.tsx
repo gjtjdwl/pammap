@@ -1,6 +1,6 @@
 import { FestivalProgram } from '@/data/programsData';
-import { STATUS_COLORS } from '@/utils/colors';
 import { MapPin } from 'lucide-react';
+import { STATUS_COLORS } from '@/utils/colors';
 
 const formatTime = (time: string) => time.slice(0, 5);
 
