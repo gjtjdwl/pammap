@@ -10,4 +10,8 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
     List<Facility> findByFestivalId(Long festivalId);
 
     List<Facility> findByFestivalIdAndCategory(Long festivalId, FacilityCategory category);
+
+    List<Facility> findByCategory(FacilityCategory category);
+
+    List<Facility> findByNameContainingOrDescriptionContaining(String name, String description);
 }
