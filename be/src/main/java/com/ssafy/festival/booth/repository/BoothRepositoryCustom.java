@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface BoothRepositoryCustom {
     // 키워드와 카테고리로 검색
-    List<Booth> searchByKeyword(String keyword, BoothCategory category);
+    List<Booth> searchByKeyword(Long festivalId, String keyword, BoothCategory category);
 }

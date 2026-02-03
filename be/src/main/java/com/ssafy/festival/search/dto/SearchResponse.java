@@ -21,7 +21,7 @@ public record SearchResponse(
         @Schema(description = "경도", example = "127.1234") BigDecimal longitude,
 
         @Schema(description = "카테고리명", example = "음식") String category) {
-    // Booth -> SearchResponse 변환
+
     public static SearchResponse from(Booth booth) {
         return new SearchResponse(
                 "BOOTH",
@@ -33,7 +33,6 @@ public record SearchResponse(
                 booth.getBoothCategory().getDescription());
     }
 
-    // Facility -> SearchResponse 변환
     public static SearchResponse from(Facility facility) {
         return new SearchResponse(
                 "FACILITY",
