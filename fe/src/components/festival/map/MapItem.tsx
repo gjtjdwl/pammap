@@ -144,7 +144,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
         onReady={initMap}
       />
 
-      <div className="relative w-full h-[100dvh]">
+      <div className="relative w-full h-full">
         <MapCategoryList />
 
         <div ref={mapElement} className="w-full h-full outline-none" />
