@@ -25,6 +25,9 @@ interface MapState {
 
   facilities: FacilityDataType[];
   setFacilities: (facilities: FacilityDataType[]) => void;
+
+  routePath: naver.maps.LatLng[] | null;
+  setRoutePath: (path: naver.maps.LatLng[] | null) => void;
 }
 
 // 스토어 생성
@@ -46,4 +49,7 @@ export const useMapStore = create<MapState>((set) => ({
 
   facilities: [],
   setFacilities: (facilities) => set({ facilities }),
+
+  routePath: null,
+  setRoutePath: (path) => set({ routePath: path }),
 }));
