@@ -25,8 +25,9 @@ export default function MapCategoryList() {
   };
 
   return (
-    <div className="absolute top-4 left-0 w-full z-[100] px-4">
+    <div className="absolute top-4 left-0 w-full z-[100]">
       <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient">
+        <div className="pl-[1px]"></div>
         {CATEGORIES.map((cat) => (
           <button
             key={cat.code}
@@ -44,6 +45,7 @@ export default function MapCategoryList() {
             <span>{cat.label}</span>
           </button>
         ))}
+        <div className="pr-[1px]"></div>
       </div>
     </div>
   );
