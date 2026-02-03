@@ -1,6 +1,8 @@
 'use client';
 
 import { GRAY } from '@/utils/colors';
+import getFestivalById from '@/api/festivalApi';
+import { getWeatherNow, getWeatherForecast } from '@/api/weatherApi';
 
 interface WeatherDetailCardProps {
   icon: string;
@@ -44,40 +46,28 @@ export default function weatherPage() {
   ];
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-white p-4">
+    <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen">
       {/* 메인 영역 */}
-      <div className="mb-4 p-3">
-        <div
-          className="mb-4 flex items-center justify-between text-sm"
-          style={{ color: GRAY[600] }}
-        >
-          <div>
-            <span>{weatherData.location}</span>
-          </div>
-          <div>
-            <span>2026. 02. 01. 11:00 기준</span>
-          </div>
-        </div>
-
+      <div className="mb-2">
         <div className="flex flex-col items-center py-6">
-          <div className="mb-3 text-6xl">☀️</div>
-          <div className="mb-3 text-5xl font-bold">{weatherData.currentTemp}°</div>
-          <div className="text-sm" style={{ color: GRAY[600] }}>
-            최고 {weatherData.highTemp}° · 최저 {weatherData.lowTemp}°
+          <div className="mb-3 text-lg font-bold" style={{ color: GRAY[700] }}>
+            {weatherData.location}
+          </div>
+          <div className="mb-4 text-5xl font-bold">{weatherData.currentTemp}°</div>
+          <div className="text-xs" style={{ color: GRAY[500] }}>
+            2026. 02. 01. 11:00 기준
           </div>
         </div>
       </div>
 
       {/* 상세 정보 카드 */}
-      <div className="mb-4 grid grid-cols-2 gap-4">
-        <WeatherDetailCard icon="🌡️" label="체감 온도" value="-2°" />
-        <WeatherDetailCard icon="🌫️" label="미세먼지" value="좋음" />
+      <div className="mb-4 grid grid-cols-2 gap-2">
         <WeatherDetailCard icon="💨" label="바람" value="4.5 m/s" />
         <WeatherDetailCard icon="💧" label="강수 확률" value="30%" />
       </div>
 
       {/* 시간대별 예보 */}
-      <div className="rounded-xl p-4">
+      <div className="rounded-xl pl-1">
         <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[600] }}>
           시간별 날씨
         </div>
