@@ -5,7 +5,6 @@ import { GRAY } from '@/utils/colors';
 
 import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
-// API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
 const today = new Date();
 
