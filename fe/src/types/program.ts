@@ -28,6 +28,7 @@ export interface CreateProgramRequest {
 
 // 프로그램 수정 요청
 export interface UpdateProgramRequest {
+  id: number;
   title: string;
   description?: string | null;
   allDay: boolean;
