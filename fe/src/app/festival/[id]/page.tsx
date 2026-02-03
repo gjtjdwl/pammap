@@ -9,7 +9,7 @@ export default async function MapPage({ params }: Props) {
   const { id } = await params; // 동적 파라미터 id 추출
 
   return (
-    <div className="w-full h-1[00dvh]">
+    <div className="w-full h-full">
       {/* festivalId를 MapTab에 전달하여 지도띄우기 */}
       <MapTab festivalId={id} />
     </div>

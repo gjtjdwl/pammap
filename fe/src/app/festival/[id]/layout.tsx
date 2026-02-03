@@ -14,12 +14,12 @@ export default function FestivalLayout({ children }: { children: React.ReactNode
   const festivalId = pathname.split('/')[2];
 
   return (
-    <div className="relative min-h-screen bg-gray-50">
+    <div className="relative h-screen bg-gray-50 flex flex-col">
       {/* 공지사항 배너 */}
       {festivalId && <NoticeBanner festivalId={festivalId} />}
 
       {/* 메인 콘텐츠 */}
-      <main className={isMapPage ? 'overflow-hidden' : 'pb-16'}>{children}</main>
+      <main className={isMapPage ? 'flex-1 overflow-hidden' : 'pb-16'}>{children}</main>
 
       {/* 하단 네비게이션 */}
       <FestivalBottomNav />
