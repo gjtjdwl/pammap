@@ -48,7 +48,7 @@ export default function useMarkerManager({
         // 초기 렌더링 시 선택 안 된 상태로 그림
         icon: {
           content: getMarkerContent(place.category, place.name, false),
-          anchor: getAnchorPoint(false, isBigCategory),
+          anchor: getAnchorPoint(false),
         },
       });
 
