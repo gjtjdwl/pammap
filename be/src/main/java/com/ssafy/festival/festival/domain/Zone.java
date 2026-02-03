@@ -33,6 +33,6 @@ public class Zone {
 
     public void addSpot(Spot spot) {
         this.spots.add(spot);
-        spot.setZone(this);
+        spot.addZone(this);
     }
 }

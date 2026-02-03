@@ -10,7 +10,6 @@ import java.time.LocalTime;
 
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Facility {
     @Id
@@ -61,4 +60,27 @@ public class Facility {
         this.longitude = longitude;
         this.latitude = latitude;
     }
+
+    public void modify(
+            String name,
+            FacilityCategory category,
+            String description,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate startDate,
+            LocalDate endDate,
+            BigDecimal longitude,
+            BigDecimal latitude
+    ) {
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.longitude = longitude;
+        this.latitude = latitude;
+    }
+
 }

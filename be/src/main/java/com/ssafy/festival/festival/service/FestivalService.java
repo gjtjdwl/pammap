@@ -477,6 +477,28 @@ public class FestivalService {
     }
 
     @Transactional
+    @Timed(value = "festival.modifyFacility", description = "Time taken to modify festival facility")
+    public void modifyFestivalFacility(Long festivalId, Long facilityId, FestivalFacilityModifyRequest request) {
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FACILITY_NOT_FOUND));
+        if (!facility.getFestival().getId().equals(festivalId)) {
+            throw new CustomException(ErrorCode.FACILITY_NOT_BELONG_TO_FESTIVAL);
+        }
+
+        facility.modify(
+                request.name(),
+                request.category(),
+                request.description(),
+                request.startTime(),
+                request.endTime(),
+                request.startDate(),
+                request.endDate(),
+                request.longitude(),
+                request.latitude()
+        );
+    }
+
+    @Transactional
     @Timed(value = "festival.deleteFacilities", description = "Time taken to delete festival facilities")
     public void deleteFestivalFacilities(Long festivalId, List<FestivalFacilityDeleteRequest> request) {
         Festival festival = festivalRepository.findById(festivalId)

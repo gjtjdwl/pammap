@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "spot")
 public class Spot {
@@ -29,5 +28,9 @@ public class Spot {
     public Spot(BigDecimal longitude, BigDecimal latitude) {
         this.longitude = longitude;
         this.latitude = latitude;
+    }
+
+    public void addZone(Zone zone) {
+        this.zone = zone;
     }
 }
