@@ -9,8 +9,23 @@ interface RouteParams {
   startName: string;
   endName: string;
 }
+interface TmapResponse {
+  type: string;
+  features: Array<{
+    type: string;
+    geometry: {
+      type: 'Point' | 'LineString';
+      coordinates: number[] | number[][];
+    };
+    properties: {
+      index: number;
+      name: string;
+      description: string;
+    };
+  }>;
+}
 
-export const getPedestrianRoute = async (params: RouteParams) => {
+export const getRoute = async (params: RouteParams): Promise<TmapResponse> => {
   // .env.local에 저장한 키를 가져옵니다.
   const appKey = process.env.NEXT_PUBLIC_TMAP_APP_KEY;
 
@@ -26,8 +41,8 @@ export const getPedestrianRoute = async (params: RouteParams) => {
       startY: params.startY,
       endX: params.endX,
       endY: params.endY,
-      startName: encodeURIComponent(params.startName),
-      endName: encodeURIComponent(params.endName),
+      startName: params.startName,
+      endName: params.endName,
       reqCoordType: 'WGS84GEO',
       resCoordType: 'WGS84GEO',
     },
@@ -38,6 +53,5 @@ export const getPedestrianRoute = async (params: RouteParams) => {
       },
     },
   );
-
   return response.data;
 };
