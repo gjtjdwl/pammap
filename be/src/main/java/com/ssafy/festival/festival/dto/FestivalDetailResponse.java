@@ -23,8 +23,7 @@ public record FestivalDetailResponse(
                 @Schema(description = "종료일", example = "2026-09-09") LocalDate endDate,
                 @Schema(description = "현재 진행중 여부", example = "true") boolean nowHolding,
                 @Schema(description = "경도", example = "127.6608") BigDecimal longitude,
-                @Schema(description = "위도", example = "36.0093") BigDecimal latitude,
-                @Schema(description = "축제 이미지 목록") List<ImageResponse> imageList) {
+                @Schema(description = "위도", example = "36.0093") BigDecimal latitude) {
 
         public static FestivalDetailResponse fromEntity(Festival festival) {
                 LocalDate now = LocalDate.now();
@@ -48,7 +47,6 @@ public record FestivalDetailResponse(
                                 festival.getEndDate(),
                                 holding,
                                 festival.getLongitude(),
-                                festival.getLatitude(),
-                                festival.getImages().stream().map(ImageResponse::fromEntity).toList());
+                                festival.getLatitude());
         }
 }

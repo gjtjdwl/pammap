@@ -52,9 +52,6 @@ public class Festival {
     private BigDecimal latitude;
 
     @OneToMany(mappedBy = "festival")
-    List<Image> images = new ArrayList<>();
-
-    @OneToMany(mappedBy = "festival")
     List<Program> programs = new ArrayList<>();
 
     @OneToMany(mappedBy = "festival")

@@ -5,7 +5,6 @@ import com.ssafy.festival.festival.domain.*;
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.repository.FestivalRepository;
-import com.ssafy.festival.festival.repository.ImageRepository;
 import com.ssafy.festival.festival.repository.ProgramRepository;
 import com.ssafy.festival.festival.repository.ZoneRepository;
 import com.ssafy.festival.festival.repository.FacilityRepository;
@@ -18,7 +17,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -27,7 +25,6 @@ import java.util.List;
 @Slf4j
 public class FestivalService {
     private final FestivalRepository festivalRepository;
-    private final ImageRepository imageRepository;
     private final ProgramRepository programRepository;
     private final ZoneRepository zoneRepository;
     private final FacilityRepository facilityRepository;
@@ -38,11 +35,6 @@ public class FestivalService {
         return festivalList.stream()
                 .map(FestivalResponse::fromEntity)
                 .toList();
-    }
-
-    public List<ImageResponse> getFestivalImagesById(Long festivalId) {
-        List<Image> imageList = imageRepository.findByFestivalId(festivalId);
-        return imageList.stream().map(ImageResponse::fromEntity).toList();
     }
 
     @Timed(value = "festival.detail", description = "Time taken to fetch festival detail")
