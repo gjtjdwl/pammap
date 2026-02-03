@@ -10,6 +10,7 @@ import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
 import { SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
+import useDrawRoute from '@/hooks/useDrawLine';
 interface MapItemProps {
   festivalId: string;
 }
@@ -135,7 +136,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
     }
   }, [selectedPlace, map]);
-
+  useDrawRoute();
   return (
     <>
       <Script

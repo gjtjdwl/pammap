@@ -1,6 +1,7 @@
 import { useMapStore } from '@/store/useMapStore';
 import { useMemo } from 'react';
 import { X, ChevronLeft } from 'lucide-react';
+import { getRoute } from '@/api/tmapApi';
 
 export default function MapSideListBar() {
   const {
@@ -9,6 +10,8 @@ export default function MapSideListBar() {
     selectedCategory, // store에 추가 필요
     setSelectedCategory,
     facilities, // 전체 시설 데이터
+    myLocation,
+    setRoutePath,
   } = useMapStore();
 
   // (1) 현재 선택된 카테고리에 해당하는 시설만 필터링
@@ -19,7 +22,47 @@ export default function MapSideListBar() {
 
   // (2) 사이드바 표시 조건: 장소가 선택됐거나 OR 카테고리가 선택됐거나
   const isVisible = selectedPlace !== null || selectedCategory !== null;
+  const handleFindRoute = async () => {
+    // 1. 예외 처리: 내 위치나 목적지가 없는 경우
+    if (!myLocation) {
+      alert('현재 위치를 찾을 수 없습니다. GPS를 켜주세요.');
+      return;
+    }
+    if (!selectedPlace) return;
 
+    try {
+      // 2. TMAP API 호출 (클라이언트에서 직접 호출 방식)
+      const data = await getRoute({
+        startX: myLocation.lng, // TMAP은 경도(X) 먼저
+        startY: myLocation.lat, // 위도(Y) 나중
+        endX: selectedPlace.longitude,
+        endY: selectedPlace.latitude,
+        startName: '내위치',
+        endName: selectedPlace.name,
+      });
+
+      // 3. 받아온 데이터를 네이버 지도 좌표 포맷으로 변환
+      const path: naver.maps.LatLng[] = [];
+
+      // TMAP 응답 구조 파싱 (LineString 타입의 좌표만 추출)
+      data.features.forEach((feature: any) => {
+        if (feature.geometry.type === 'LineString') {
+          feature.geometry.coordinates.forEach((coord: [number, number]) => {
+            // coord[0]: 경도(lng), coord[1]: 위도(lat) -> 네이버는 (lat, lng) 순서
+            path.push(new naver.maps.LatLng(coord[1], coord[0]));
+          });
+        }
+      });
+
+      // 4. 스토어에 경로 저장 -> MapItem에서 감지해서 그림
+      setRoutePath(path);
+
+      console.log('경로 탐색 성공:', path.length, '개의 점');
+    } catch (error) {
+      console.error(error);
+      alert('길찾기 실패! API 키를 확인하거나 콘솔 로그를 봐주세요.');
+    }
+  };
   return (
     <div
       className={`
@@ -63,7 +106,10 @@ export default function MapSideListBar() {
           </div>
 
           <div className="p-4 border-t border-gray-100 bg-white shrink-0">
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2">
+            <button
+              onClick={handleFindRoute}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2"
+            >
               <span>🚀</span> 길찾기 시작
             </button>
           </div>
@@ -106,4 +152,18 @@ export default function MapSideListBar() {
       )}
     </div>
   );
+}
+function getPedestrianRoute(arg0: {
+  startX: any; // TMAP은 경도(X) 먼저
+  startY: any; // 위도(Y) 나중
+  endX: any;
+  endY: any;
+  startName: string;
+  endName: any;
+}) {
+  throw new Error('Function not implemented.');
+}
+
+function setRoutePath(path: naver.maps.LatLng[]) {
+  throw new Error('Function not implemented.');
 }
