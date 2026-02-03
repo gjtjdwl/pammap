@@ -7,7 +7,7 @@ import type { WeatherNowResponse, WeatherForecastResponse } from '@/types/weathe
 export const getWeatherNow = async (festivalId: string): Promise<WeatherNowResponse | null> => {
   try {
     const res = await api.get<WeatherNowResponse>(`/festivals/${festivalId}/weather/now`);
-    return res.data;
+    return res.data.data;
   } catch (error) {
     console.error('현재 날씨 조회 실패:', error);
     return null;
@@ -20,7 +20,7 @@ export const getWeatherForecast = async (
 ): Promise<WeatherForecastResponse | null> => {
   try {
     const res = await api.get<WeatherForecastResponse>(`/festivals/${festivalId}/weather/forecast`);
-    return res.data;
+    return res.data.data;
   } catch (error) {
     console.error('예보 날씨 조회 실패:', error);
     return null;

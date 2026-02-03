@@ -9,7 +9,7 @@ export const getFestivalById = async (
 ): Promise<FestivalDetailResponse | null> => {
   try {
     const res = await api.get<FestivalDetailResponse>(`/festivals/${festivalId}`);
-    return res.data;
+    return res.data.data;
   } catch (error) {
     console.error('축제 정보 조회 실패:', error);
     return null;
