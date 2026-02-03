@@ -26,7 +26,7 @@ export default function MapSideListBar() {
         absolute z-[1000] bg-white shadow-2xl transition-transform duration-300 ease-in-out
         bottom-0 left-0 w-full rounded-t-2xl
         ${isVisible ? 'translate-y-0' : 'translate-y-full'} 
-        ${isVisible ? 'h-[50%] md:h-full' : 'h-0'} 
+        ${isVisible ? 'h-auto max-h-[50%] md:h-full' : 'h-0'} 
         md:top-0 md:left-0 md:w-80 md:rounded-none md:rounded-r-xl
         ${isVisible ? 'md:translate-x-0' : 'md:-translate-x-full'}
       `}
