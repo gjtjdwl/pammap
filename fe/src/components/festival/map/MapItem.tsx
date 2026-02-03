@@ -10,6 +10,7 @@ import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
 import { SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
+import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
 interface MapItemProps {
   festivalId: string;
@@ -144,7 +145,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
         onReady={initMap}
       />
 
-      <div className="relative w-full h-[100dvh]">
+      <div className="relative w-full h-full">
+        <MapCategoryList />
+
         <div ref={mapElement} className="w-full h-full outline-none" />
         {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
         <button
