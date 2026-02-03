@@ -33,7 +33,10 @@ const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
 // 섹션 제목 컴포넌트
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-1 text-[1rem] font-bold" style={{ color: GRAY[700] }}>
+    <div
+      className="px-1 text-[1rem] font-bold flex items-center gap-2"
+      style={{ color: GRAY[700] }}
+    >
       {children}
     </div>
   );
@@ -84,39 +87,87 @@ export default function ProgramsCard({ programs }: ProgramsCardProps) {
     <div className="px-6 py-6">
       <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
 
-      <div className="flex flex-col gap-[25px]">
-        <div className="flex flex-col gap-[12px]">
-          <SectionTitle>진행 중</SectionTitle>
-          <ProgramList programs={ongoingPrograms} emptyText="현재 진행 중인 프로그램이 없습니다." />
+      <div className="flex flex-col gap-[35px]">
+        {/* 진행 중 섹션 */}
+        <div className="flex gap-3">
+          <div className="flex flex-col items-center flex-shrink-0 w-4">
+            <div className="flex items-center justify-center h-4">
+              <Circle
+                size={16}
+                strokeWidth={2.5}
+                fill="currentColor"
+                style={{ color: '#2b6cee' }}
+              />
+            </div>
+            {hasPrograms(ongoingPrograms) && (
+              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
+            )}
+          </div>
+          <div className="flex flex-col gap-[12px] flex-grow">
+            <div
+              className="text-[1rem] font-bold h-4 flex items-center"
+              style={{ color: '#2b6cee' }}
+            >
+              진행 중
+            </div>
+            <ProgramList
+              programs={ongoingPrograms}
+              emptyText="현재 진행 중인 프로그램이 없습니다."
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-[12px]">
-          <SectionTitle>예정</SectionTitle>
-          <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
-        </div>
-
-        <div className="flex flex-col gap-[12px]">
-          <button
-            type="button"
-            className="flex items-center justify-between px-1"
-            onClick={() => setIsCompletedOpen((prev) => !prev)}
-            aria-expanded={isCompletedOpen}
-          >
-            {/* 종료 프로그램 토글 */}
-            <span
-              className="text-[1rem] font-bold inline-flex items-center gap-[6px]"
+        {/* 예정 섹션 */}
+        <div className="flex gap-3">
+          <div className="flex flex-col items-center flex-shrink-0 w-4">
+            <div className="flex items-center justify-center h-4">
+              <CircleDashed size={16} strokeWidth={2.5} style={{ color: GRAY[600] }} />
+            </div>
+            {hasPrograms(upcomingPrograms) && (
+              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
+            )}
+          </div>
+          <div className="flex flex-col gap-[12px] flex-grow">
+            <div
+              className="text-[1rem] font-bold h-4 flex items-center"
               style={{ color: GRAY[700] }}
             >
-              종료된 프로그램 {completedPrograms.length}건
+              예정
+            </div>
+            <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
+          </div>
+        </div>
+
+        {/* 종료된 프로그램 섹션 */}
+        <div className="flex gap-3">
+          <div className="flex flex-col items-center flex-shrink-0 w-4">
+            <div className="flex items-center justify-center h-4">
+              <CircleCheck size={16} strokeWidth={2.8} style={{ color: GRAY[600] }} />
+            </div>
+            {isCompletedOpen && hasPrograms(completedPrograms) && (
+              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
+            )}
+          </div>
+          <div className="flex flex-col gap-[12px] flex-grow">
+            <button
+              type="button"
+              className="flex items-center justify-between w-full h-4"
+              onClick={() => setIsCompletedOpen((prev) => !prev)}
+              aria-expanded={isCompletedOpen}
+            >
+              <div className="text-[1rem] font-bold flex items-center" style={{ color: GRAY[700] }}>
+                종료된 프로그램 {completedPrograms.length}건
+              </div>
               <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
                 <ChevronDown size={18} strokeWidth={3} />
               </span>
-            </span>
-          </button>
-          {isCompletedOpen && (
-            <ProgramList programs={completedPrograms} emptyText="종료된 프로그램이 없습니다." />
-          )}
+            </button>
+            {isCompletedOpen && (
+              <ProgramList programs={completedPrograms} emptyText="종료된 프로그램이 없습니다." />
+            )}
+          </div>
         </div>
+
         {isAllCompleted && (
           <>
             {/* 종료 안내 문구 */}
