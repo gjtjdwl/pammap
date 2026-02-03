@@ -3,6 +3,7 @@ package com.ssafy.festival.booth.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,15 @@ public class Booth {
 
     @Column(name = "location_code", length = 100)
     private String locationCode;
+
+    @Column(precision = 17, scale = 14, nullable = false)
+    private BigDecimal latitude;
+
+    @Column(precision = 17, scale = 14, nullable = false)
+    private BigDecimal longitude;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
 
     @Enumerated(EnumType.STRING)
     private BoothCategory boothCategory;
