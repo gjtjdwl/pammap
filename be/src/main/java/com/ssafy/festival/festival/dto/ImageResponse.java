@@ -8,7 +8,7 @@ public record ImageResponse(
         @Schema(description = "이미지 URL", example = "https://example.com/image.jpg") String imageUrl,
         @Schema(description = "이미지 타입", example = "MAIN") ImageType type) {
 
-    public static ImageResponse fromEntity(Image image) {
+    public static ImageResponse from(Image image) {
         return new ImageResponse(image.getImageUrl(), image.getType());
     }
 }
