@@ -5,16 +5,10 @@ import { GRAY } from '@/utils/colors';
 
 import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
-// 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
-const today = new Date();
-
-// 월은 0부터 시작하므로 +1 필요
-const formattedDate = `${today.getFullYear()}년 ${(today.getMonth() + 1)
-  .toString()
-  // 월을 두 자리로 맞춤
-  .padStart(2, '0')}월 ${today.getDate().toString().padStart(2, '0')}일 ${
-  ['일', '월', '화', '수', '목', '금', '토'][today.getDay()]
-}요일`;
+interface ProgramsCardProps {
+  programs: FestivalProgram[];
+  dateLabel: string;
+}
 
 // 프로그램을 시작 시간 기준으로 나열하기 위한 분 단위 변환 함수
 const timeToMinutes = (time: string) => {
@@ -22,24 +16,8 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-interface ProgramsCardProps {
-  programs: FestivalProgram[];
-}
-
 // 남은 프로그램이 있는지 확인하는 함수
 const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
-
-// 섹션 제목 컴포넌트
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="px-1 text-[1rem] font-bold flex items-center gap-2"
-      style={{ color: GRAY[700] }}
-    >
-      {children}
-    </div>
-  );
-}
 
 // 프로그램 리스트 컴포넌트
 function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emptyText: string }) {
@@ -53,7 +31,7 @@ function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emp
 }
 
 // 프로그램 카드 컴포넌트
-export default function ProgramsCard({ programs }: ProgramsCardProps) {
+export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps) {
   const [isCompletedOpen, setIsCompletedOpen] = useState(false);
   const processedPrograms = useMemo(() => {
     return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
@@ -84,7 +62,7 @@ export default function ProgramsCard({ programs }: ProgramsCardProps) {
     // 오늘의 날짜
     // 만약 layout이 수정된다면 padding 값 조정 필요
     <div className="px-6 py-6">
-      <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
+      <div className="text-black text-[1.2rem] font-bold mb-6">{dateLabel}</div>
 
       <div className="flex flex-col gap-[35px]">
         {/* 진행 중 섹션 */}
