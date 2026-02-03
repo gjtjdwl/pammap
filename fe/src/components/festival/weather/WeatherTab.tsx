@@ -49,6 +49,28 @@ const getWeatherIconByPrecipitation = (precipitation: number) => {
   return '🌧';
 };
 
+// 하늘 상태에 따른 아이콘 반환 함수
+const getWeatherIconBySkyStatus = (skyStatus: string) => {
+  switch (skyStatus) {
+    case 'CLEAR':
+      return '☀️';
+    case 'CLOUDY':
+      return '⛅';
+    case 'OVERCAST':
+      return '☁️';
+    default:
+      return '☀️';
+  }
+};
+
+// 시간 포맷 함수 (HH:MM:SS -> HH시)
+const formatHourTime = (timeString: string, index: number) => {
+  if (index === 0) return '지금';
+  const date = new Date(timeString);
+  const hours = date.getHours();
+  return `${hours}시`;
+};
+
 export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
@@ -59,6 +81,8 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       const festival = await getFestivalById(festivalId);
       const weather = await getWeatherNow(festivalId);
       const forecast = await getWeatherForecast(festivalId);
+
+      console.log('예보 데이터:', forecast);
 
       setFestival(festival);
       setWeatherData(weather);
@@ -87,9 +111,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
           <div className="mt-3 mb-5 text-lg font-bold" style={{ color: GRAY[900] }}>
             {festival.address.split(' ').slice(0, 3).join(' ')}
           </div>
-          <div className="mb-5 text-6xl">
-            {getWeatherIconByPrecipitation(weatherData.precipitationAmount)}
-          </div>
+          <div className="mb-5 text-6xl">{getWeatherIconBySkyStatus(forecast[0]?.skyStatus)}</div>
           <div className="mb-4 text-5xl font-bold">{weatherData.temperature}°</div>
           <div className="text-xs" style={{ color: GRAY[500] }}>
             {formatTime(weatherData.time)} 기준
@@ -98,7 +120,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       </div>
 
       {/* 상세 정보 카드 */}
-      <div className="mb-4 grid grid-cols-2 gap-2">
+      <div className="mb-6 grid grid-cols-2 gap-2">
         <WeatherDetailCard icon="💨" label="풍속" value={weatherData.windSpeed} unit="m/s" />
         <WeatherDetailCard
           icon="💧"
@@ -108,27 +130,30 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
         />
       </div>
 
-      {/* 시간대별 예보
+      {/* 시간대별 예보 */}
       <div className="rounded-xl pl-1">
         <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[600] }}>
           시간별 날씨
         </div>
-        <div className="flex gap-3 overflow-x-auto">
-          {hourlyForecast.map((hour, index) => (
+        <div
+          className="flex gap-3 overflow-x-auto"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {forecast.map((item: any, index: number) => (
             <div
               key={index}
               className={`flex min-w-[60px] flex-col items-center rounded-lg p-3 ${
-                hour.isActive ? 'bg-blue-500 text-white' : 'bg-white'
+                index === 0 ? 'bg-blue-500 text-white' : 'bg-white'
               }`}
-              style={!hour.isActive ? { color: GRAY[700] } : undefined}
+              style={index !== 0 ? { color: GRAY[700] } : undefined}
             >
-              <div className="mb-2 text-xs font-medium">{hour.time}</div>
-              <div className="mb-2 text-2xl">{hour.icon}</div>
-              <div className="text-sm font-semibold">{hour.temp}°</div>
+              <div className="mb-2 text-xs font-medium">{formatHourTime(item.time, index)}</div>
+              <div className="mb-2 text-2xl">{getWeatherIconBySkyStatus(item.skyStatus)}</div>
+              <div className="text-sm font-semibold">{item.temperature}°</div>
             </div>
           ))}
         </div>
-      </div> */}
+      </div>
     </div>
   );
 }
