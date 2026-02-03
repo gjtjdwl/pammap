@@ -53,7 +53,6 @@ public class SearchService {
     }
 
     // 메인 검색
-    // 메인 검색
     @Timed(value = "festival.search", description = "Time taken to search festivals")
     public List<SearchResponse> search(Long festivalId, String keyword) {
         if (keyword == null || keyword.isBlank())
@@ -77,8 +76,7 @@ public class SearchService {
         if (facilityCategory != null) {
             facilities = facilityRepository.findByFestivalIdAndCategory(festivalId, facilityCategory);
         } else {
-            facilities = facilityRepository.findByFestivalIdAndNameContainingOrDescriptionContaining(
-                    festivalId, cleanKeyword, cleanKeyword);
+            facilities = facilityRepository.searchByKeyword(festivalId, cleanKeyword);
         }
         results.addAll(booths.stream().map(SearchResponse::from).toList());
         results.addAll(facilities.stream().map(SearchResponse::from).toList());
