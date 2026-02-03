@@ -147,6 +147,19 @@ public class FestivalController {
                 return ResponseEntity.ok(ApiResult.success(null));
         }
 
+        @PutMapping("/{festivalId}/map/facilities/{facilityId}")
+        @Operation(summary = "ID로 축제 편의시설 정보 수정", description = "축제 ID와 편의시설 ID를 path variable로 전달 시 해당 축제 편의시설 정보 수정")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @Parameter(name = "festivalId", description = "축제 ID")
+        @Parameter(name = "facilityId", description = "편의시설 ID")
+        public ResponseEntity<ApiResult<Object>> modifyFestivalFacilityByFacilityId(
+                        @PathVariable(required = true, name = "festivalId") Long festivalId,
+                        @PathVariable(required = true, name = "facilityId") Long facilityId,
+                        @RequestBody FestivalFacilityModifyRequest request) {
+                festivalService.modifyFestivalFacility(festivalId, facilityId, request);
+                return ResponseEntity.ok(ApiResult.success(null));
+        }
+
         @DeleteMapping("/{festivalId}/map/facilities")
         @Operation(summary = "ID로 축제 편의시설 삭제", description = "축제 ID를 path variable로 전달 시 해당 축제에 존재하는 편의시설 삭제")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content())
