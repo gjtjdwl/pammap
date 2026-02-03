@@ -26,7 +26,7 @@ public record FestivalDetailResponse(
                 @Schema(description = "위도", example = "36.0093") BigDecimal latitude,
                 @Schema(description = "축제 이미지 목록") List<ImageResponse> imageList) {
 
-        public static FestivalDetailResponse fromEntity(Festival festival) {
+        public static FestivalDetailResponse from(Festival festival) {
                 LocalDate now = LocalDate.now();
                 boolean holding = false;
                 if (now.equals(festival.getStartDate()) || now.equals(festival.getEndDate())
@@ -49,6 +49,6 @@ public record FestivalDetailResponse(
                                 holding,
                                 festival.getLongitude(),
                                 festival.getLatitude(),
-                                festival.getImages().stream().map(ImageResponse::fromEntity).toList());
+                                festival.getImages().stream().map(ImageResponse::from).toList());
         }
 }
