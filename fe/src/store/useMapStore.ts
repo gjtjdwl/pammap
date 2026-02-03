@@ -11,6 +11,9 @@ interface MapState {
   map: naver.maps.Map | null;
   setMap: (map: naver.maps.Map) => void;
 
+  selectedCategory: string | null; // 현재 선택된 카테고리 (예: 'TOILET')
+  setSelectedCategory: (category: string | null) => void;
+
   selectedPlace: any | null;
   setSelectedPlace: (place: any | null) => void;
 
@@ -28,6 +31,9 @@ interface MapState {
 export const useMapStore = create<MapState>((set) => ({
   map: null,
   setMap: (map) => set({ map: map }),
+
+  selectedCategory: null,
+  setSelectedCategory: (category) => set({ selectedCategory: category }),
 
   selectedPlace: null,
   setSelectedPlace: (place) => set({ selectedPlace: place }),
