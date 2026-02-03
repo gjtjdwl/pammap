@@ -23,6 +23,7 @@ interface UseInitializeMapProps {
   zones: ZoneDataType[];
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
   setSelectedPlace: (place: FacilityDataType | null) => void;
+  setRoutePath: (path: naver.maps.LatLng[] | null) => void;
 }
 
 export default function useInitializeMap({
@@ -30,6 +31,7 @@ export default function useInitializeMap({
   zones,
   labelMarkersRef,
   setSelectedPlace,
+  setRoutePath,
 }: UseInitializeMapProps) {
   useEffect(() => {
     if (!map) return;
@@ -86,6 +88,7 @@ export default function useInitializeMap({
 
     const mapClickListener = naver.maps.Event.addListener(map, 'click', () => {
       setSelectedPlace(null);
+      setRoutePath(null);
     });
 
     //정리(Clean-up) 함수
