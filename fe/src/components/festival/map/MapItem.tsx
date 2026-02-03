@@ -11,6 +11,7 @@ import { mapapi } from '@/api/mapApi';
 import { SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
+import useDrawRoute from '@/hooks/useDrawLine';
 interface MapItemProps {
   festivalId: string;
 }
@@ -25,11 +26,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
     selectedPlace,
     setSelectedPlace,
     selectedCategory,
-    setSelectedCategory,
     zones,
     setZones,
     facilities,
     setFacilities,
+    setRoutePath,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -41,8 +42,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
       try {
         const zoneData = await mapapi.zone(Number(festivalId));
         const facilityData = await mapapi.facility(Number(festivalId));
-        console.log('zoneData', zoneData);
-        console.log('facilityData', facilityData);
         setZones(zoneData || []);
         setFacilities(facilityData || []);
       } catch (error) {
@@ -60,7 +59,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     const initialMap = new naver.maps.Map(mapElement.current, {
       center: new naver.maps.LatLng(38.1085, 127.7085),
       zoom: 16,
-      minZoom: 14,
+      minZoom: 6,
       scaleControl: false,
       mapDataControl: false,
     });
@@ -88,12 +87,14 @@ export default function MapItem({ festivalId }: MapItemProps) {
     map,
     focusOnLoad: false,
   });
+
   // 초기 데이터 렌더링 - 커스텀 훅 사용
   useInitializeMap({
     map,
     zones,
     labelMarkersRef,
     setSelectedPlace,
+    setRoutePath,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
@@ -135,7 +136,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
     }
   }, [selectedPlace, map]);
-
+  useDrawRoute();
   return (
     <>
       <Script
