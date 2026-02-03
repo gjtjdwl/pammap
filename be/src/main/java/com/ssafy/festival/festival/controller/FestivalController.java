@@ -15,7 +15,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -91,18 +93,21 @@ public class FestivalController {
 
         @PostMapping("/{festivalId}/map/zones")
         @Operation(summary = "ID로 축제 존 목록 등록", description = "축제 ID를 path variable로 전달 시 해당 축제에 존재하는 존(zone) 목록 등록")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @ApiResponse(responseCode = "201", description = "성공", content = @Content())
         @Parameter(name = "festivalId", description = "축제 ID")
         public ResponseEntity<ApiResult<Object>> createFestivalZonesById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
                         @RequestBody List<FestivalZoneCreateRequest> request) {
                 festivalService.createFestivalZonesById(festivalId, request);
-                return ResponseEntity.ok(ApiResult.success(null));
+                return ResponseEntity.created(ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .build()
+                        .toUri()).body(ApiResult.success(null));
         }
 
         @PutMapping("/{festivalId}/map/zones/{zoneId}")
         @Operation(summary = "ID로 축제 존 정보 수정", description = "축제 ID와 존 ID를 path variable로 전달 시 해당 축제 존(zone) 정보 수정")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @ApiResponse(responseCode = "201", description = "성공", content = @Content())
         @Parameter(name = "festivalId", description = "축제 ID")
         @Parameter(name = "zoneId", description = "존 ID")
         public ResponseEntity<ApiResult<Object>> modifyFestivalZoneSpotByZoneId(
@@ -110,7 +115,10 @@ public class FestivalController {
                         @PathVariable(required = true, name = "zoneId") Long zoneId,
                         @RequestBody List<FestivalZoneModifyRequest> request) {
                 festivalService.modifyFestivalZoneSpotsByZoneId(festivalId, zoneId, request);
-                return ResponseEntity.ok(ApiResult.success(null));
+                return ResponseEntity.created(ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .build()
+                        .toUri()).body(ApiResult.success(null));
         }
 
         @DeleteMapping("/{festivalId}/map/zones")
@@ -138,18 +146,21 @@ public class FestivalController {
 
         @PostMapping("/{festivalId}/map/facilities")
         @Operation(summary = "ID로 축제 편의시설 등록", description = "축제 ID를 path variable로 전달 시 해당 축제에 존재하는 편의시설 등록")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @ApiResponse(responseCode = "201", description = "성공", content = @Content())
         @Parameter(name = "festivalId", description = "축제 ID")
         public ResponseEntity<ApiResult<Object>> createFestivalFacilitiesById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId,
                         @RequestBody List<FestivalFacilityCreateRequest> request) {
                 festivalService.createFestivalFacilities(festivalId, request);
-                return ResponseEntity.ok(ApiResult.success(null));
+                return ResponseEntity.created(ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .build()
+                        .toUri()).body(ApiResult.success(null));
         }
 
         @PutMapping("/{festivalId}/map/facilities/{facilityId}")
         @Operation(summary = "ID로 축제 편의시설 정보 수정", description = "축제 ID와 편의시설 ID를 path variable로 전달 시 해당 축제 편의시설 정보 수정")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @ApiResponse(responseCode = "201", description = "성공", content = @Content())
         @Parameter(name = "festivalId", description = "축제 ID")
         @Parameter(name = "facilityId", description = "편의시설 ID")
         public ResponseEntity<ApiResult<Object>> modifyFestivalFacilityByFacilityId(
@@ -157,7 +168,10 @@ public class FestivalController {
                         @PathVariable(required = true, name = "facilityId") Long facilityId,
                         @RequestBody FestivalFacilityModifyRequest request) {
                 festivalService.modifyFestivalFacility(festivalId, facilityId, request);
-                return ResponseEntity.ok(ApiResult.success(null));
+                return ResponseEntity.created(ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .build()
+                        .toUri()).body(ApiResult.success(null));
         }
 
         @DeleteMapping("/{festivalId}/map/facilities")
