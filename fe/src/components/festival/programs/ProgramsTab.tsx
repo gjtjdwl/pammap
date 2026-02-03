@@ -6,18 +6,20 @@ import { GRAY } from '@/utils/colors';
 
 import ProgramsCard from '@/components/festival/programs/ProgramsCard';
 
-// API 필터링을 위한 비교용 날짜
-const todayKey = new Date().toISOString().slice(0, 10);
+// 기준 날짜 (오늘)
+const baseDate = new Date();
+
+// API 필터링을 위한 비교용 날짜 (KST 기준)
+const todayKey = `${baseDate.getFullYear()}-${(baseDate.getMonth() + 1)
+  .toString()
+  .padStart(2, '0')}-${baseDate.getDate().toString().padStart(2, '0')}`;
 
 // 화면 상단에 표시되는 오늘의 날짜
-const today = new Date(); // 형식: YYYY년 MM월 DD일 D요일
-
 // 월은 0부터 시작하므로 +1 필요
-const formattedDate = `${today.getFullYear()}년 ${(today.getMonth() + 1)
+const formattedDate = `${baseDate.getFullYear()}년 ${(baseDate.getMonth() + 1)
   .toString()
-  // 월을 두 자리로 맞춤
-  .padStart(2, '0')}월 ${today.getDate().toString().padStart(2, '0')}일 ${
-  ['일', '월', '화', '수', '목', '금', '토'][today.getDay()]
+  .padStart(2, '0')}월 ${baseDate.getDate().toString().padStart(2, '0')}일 ${
+  ['일', '월', '화', '수', '목', '금', '토'][baseDate.getDay()]
 }요일`;
 
 export default function ProgramsTab({ festivalId }: { festivalId: string }) {
