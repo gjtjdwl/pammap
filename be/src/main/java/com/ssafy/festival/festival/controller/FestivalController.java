@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
 @RestController
@@ -86,16 +88,23 @@ public class FestivalController {
                                 ApiResult.success(festivalService.getFestivalFacilitiesById(festivalId, category)));
         }
 
-        @GetMapping("/{festivalId}/weather")
-        @Operation(summary = "ID로 축제 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 날씨 반환 (쿼리 파라미터 미설정 시 자동으로 금일로 설정)")
+        @GetMapping("/{festivalId}/weather/forecast")
+        @Operation(summary = "ID로 축제 시간별 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 기준 이후 1시간 단위 예보 제공")
         @Parameter(name = "festivalId", description = "축제 ID")
-        @Parameter(name = "date", description = "날짜")
-        public ResponseEntity<ApiResult<Object>> getFestivalWeatherById(
-                        @PathVariable(required = true, name = "festivalId") Long festivalId,
-                        @RequestParam(required = false, name = "date") LocalDate date) {
-                // TODO: 날씨 API 연동 필요
-                if (date == null)
-                        date = LocalDate.now();
-                return ResponseEntity.ok(ApiResult.success(null));
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFutureWeatherResponse.class))))
+        public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
+                @PathVariable(required = true, name = "festivalId") Long festivalId) {
+                LocalDateTime date = LocalDateTime.now();
+                return ResponseEntity.ok(ApiResult.success(festivalService.getFutureFestivalWeather(festivalId, date)));
+        }
+
+        @GetMapping("/{festivalId}/weather/now")
+        @Operation(summary = "ID로 축제 현재 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 날씨 반환")
+        @Parameter(name = "festivalId", description = "축제 ID")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content(schema = @Schema(implementation = FestivalNowWeatherResponse.class)))
+        public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
+                        @PathVariable(required = true, name = "festivalId") Long festivalId) {
+                LocalDateTime date = LocalDateTime.now();
+                return ResponseEntity.ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
         }
 }
