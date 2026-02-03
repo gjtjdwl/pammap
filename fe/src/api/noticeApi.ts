@@ -19,6 +19,17 @@ export const fetchNotices = async (festivalId: string): Promise<Notice[]> => {
   }
 };
 
+export const fetchActiveNotice = async (festivalId: string): Promise<Notice | null> => {
+  try {
+    const res = await api.get<NoticeResponse>(`festivals/${festivalId}/emergency-notices/active`);
+    // 활성화된 공지 중 첫 번째 반환
+    return res.data.data && res.data.data.length > 0 ? res.data.data[0] : null;
+  } catch (error) {
+    console.error('활성화된 공지 조회 실패:', error);
+    return null;
+  }
+};
+
 export const createNotice = async (
   festivalId: string,
   data: CreateNoticeRequest,
