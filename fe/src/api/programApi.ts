@@ -10,10 +10,16 @@ interface ProgramApiResponse<T> {
 }
 
 // 전체 프로그램 조회
-export const getPrograms = async (festivalId: string): Promise<FestivalProgramResponse[]> => {
+export const getPrograms = async (
+  festivalId: string,
+  date: string,
+): Promise<FestivalProgramResponse[]> => {
   try {
     const res = await api.get<ProgramApiResponse<FestivalProgramResponse[]>>(
       `/festivals/${festivalId}/programs`,
+      {
+        params: { date },
+      },
     );
     return res.data.data;
   } catch (error) {
