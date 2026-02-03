@@ -87,6 +87,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     map,
     focusOnLoad: false,
   });
+
   // 초기 데이터 렌더링 - 커스텀 훅 사용
   useInitializeMap({
     map,
