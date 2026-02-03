@@ -12,7 +12,6 @@ interface MapTabProps {
 export default function MapTab({ festivalId }: MapTabProps) {
   return (
     <div>
-      <MapCategoryList />
       <MapItem festivalId={festivalId} />
       <MapSideListBar />
     </div>
