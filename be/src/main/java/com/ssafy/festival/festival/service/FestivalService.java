@@ -5,7 +5,6 @@ import com.ssafy.festival.festival.domain.enums.*;
 import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.domain.*;
 import com.ssafy.festival.festival.repository.FestivalRepository;
-import com.ssafy.festival.festival.repository.ImageRepository;
 import com.ssafy.festival.festival.repository.ProgramRepository;
 import com.ssafy.festival.festival.repository.ZoneRepository;
 import com.ssafy.festival.festival.repository.FacilityRepository;
@@ -32,7 +31,6 @@ import java.util.*;
 @RequiredArgsConstructor
 public class FestivalService {
     private final FestivalRepository festivalRepository;
-    private final ImageRepository imageRepository;
     private final ProgramRepository programRepository;
     private final ZoneRepository zoneRepository;
     private final FacilityRepository facilityRepository;
@@ -75,11 +73,6 @@ public class FestivalService {
         return festivalList.stream()
                 .map(FestivalResponse::from)
                 .toList();
-    }
-
-    public List<ImageResponse> getFestivalImagesById(Long festivalId) {
-        List<Image> imageList = imageRepository.findByFestivalId(festivalId);
-        return imageList.stream().map(ImageResponse::from).toList();
     }
 
     @Timed(value = "festival.detail", description = "Time taken to fetch festival detail")

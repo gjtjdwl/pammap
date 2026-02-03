@@ -24,7 +24,8 @@ public record FestivalDetailResponse(
                 @Schema(description = "현재 진행중 여부", example = "true") boolean nowHolding,
                 @Schema(description = "경도", example = "127.6608") BigDecimal longitude,
                 @Schema(description = "위도", example = "36.0093") BigDecimal latitude,
-                @Schema(description = "축제 이미지 목록") List<ImageResponse> imageList) {
+                @Schema(description = "이미지 URL", example = "https://example.com/image.jpg")
+                String imageUrl) {
 
         public static FestivalDetailResponse from(Festival festival) {
                 LocalDate now = LocalDate.now();
@@ -49,6 +50,6 @@ public record FestivalDetailResponse(
                                 holding,
                                 festival.getLongitude(),
                                 festival.getLatitude(),
-                                festival.getImages().stream().map(ImageResponse::from).toList());
+                                festival.getImageUrl());
         }
 }
