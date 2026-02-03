@@ -51,6 +51,9 @@ public class Festival {
     @Column(precision = 17, scale = 14)
     private BigDecimal latitude;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @OneToMany(mappedBy = "festival")
     List<Program> programs = new ArrayList<>();
 
