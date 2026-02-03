@@ -4,10 +4,9 @@ import com.ssafy.festival.config.WeatherProperties;
 import com.ssafy.festival.festival.domain.enums.*;
 import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.domain.*;
-import com.ssafy.festival.festival.repository.FestivalRepository;
-import com.ssafy.festival.festival.repository.ProgramRepository;
-import com.ssafy.festival.festival.repository.ZoneRepository;
-import com.ssafy.festival.festival.repository.FacilityRepository;
+import com.ssafy.festival.festival.repository.*;
+import com.ssafy.festival.festival.domain.enums.FacilityCategory;
+import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.global.exception.CustomException;
 import com.ssafy.festival.global.exception.ErrorCode;
 import io.micrometer.core.annotation.Timed;
@@ -17,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,6 +33,7 @@ public class FestivalService {
     private final FestivalRepository festivalRepository;
     private final ProgramRepository programRepository;
     private final ZoneRepository zoneRepository;
+    private final SpotRepository spotRepository;
     private final FacilityRepository facilityRepository;
     private final RestTemplate restTemplate;
     private final WeatherProperties weatherProperties;
@@ -385,5 +386,65 @@ public class FestivalService {
             ));
         }
         return result;
+    }
+
+    @Transactional
+    @Timed(value = "festival.createZones", description = "Time taken to create festival zones")
+    public void createFestivalZonesById(Long festivalId, List<FestivalZoneCreateRequest> request) {
+
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
+
+        List<Zone> zoneList = request.stream()
+                .map(req -> {
+                    Zone zone = Zone.builder()
+                            .festival(festival)
+                            .name(req.name())
+                            .description(req.description())
+                            .build();
+
+                    req.spots().stream()
+                            .map(FestivalSpotCreateRequest::toEntity)
+                            .forEach(zone::addSpot);
+
+                    festival.addZone(zone);
+                    return zone;
+                })
+                .toList();
+
+        zoneRepository.saveAll(zoneList);
+    }
+
+    @Transactional
+    @Timed(value = "festival.modifyZoneSpots", description = "Time taken to modify festival zone spots")
+    public void modifyFestivalZoneSpotsByZoneId(Long festivalId, Long zoneId, List<FestivalZoneModifyRequest> request){
+        Zone zone = zoneRepository.findById(zoneId)
+                .orElseThrow(() -> new CustomException(ErrorCode.ZONE_NOT_FOUND));
+        if (!zone.getFestival().getId().equals(festivalId)) {
+            throw new CustomException(ErrorCode.ZONE_NOT_BELONG_TO_FESTIVAL);
+        }
+        // 기존의 스팟들 삭제
+        zone.getSpots().clear();
+        // 새로운 스팟들 추가
+        for (FestivalZoneModifyRequest spotRequest : request) {
+            zone.addSpot(
+                    Spot.builder()
+                    .longitude(spotRequest.longitude())
+                    .latitude(spotRequest.latitude())
+                    .build());
+        }
+    }
+
+    @Transactional
+    @Timed(value = "festival.deleteZones", description = "Time taken to delete festival zones")
+    public void deleteFestivalZones(Long festivalId, List<FestivalZoneDeleteRequest> request) {
+        for (FestivalZoneDeleteRequest r : request) {
+            Zone zone = zoneRepository.findById(r.zoneId())
+                    .orElseThrow(() -> new CustomException(ErrorCode.ZONE_NOT_FOUND));
+            if (!zone.getFestival().getId().equals(festivalId)) {
+                throw new CustomException(ErrorCode.ZONE_NOT_BELONG_TO_FESTIVAL);
+            }
+            zoneRepository.delete(zone);
+        }
     }
 }

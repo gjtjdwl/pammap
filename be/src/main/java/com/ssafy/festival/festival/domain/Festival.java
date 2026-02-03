@@ -14,7 +14,6 @@ import java.util.List;
 
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Festival {
     @Id
@@ -64,5 +63,9 @@ public class Festival {
 
     @OneToMany(mappedBy = "festival")
     List<Facility> facilities = new ArrayList<>();
+
+    public void addZone(Zone zone) {
+        this.zones.add(zone);
+    }
 
 }

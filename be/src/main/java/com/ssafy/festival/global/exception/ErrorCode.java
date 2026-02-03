@@ -14,6 +14,8 @@ public enum ErrorCode {
 
     // 404 Not Found
     FESTIVAL_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 축제 정보를 찾을 수 없습니다."),
+    ZONE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 존 정보를 찾을 수 없습니다."),
+    ZONE_NOT_BELONG_TO_FESTIVAL(HttpStatus.NOT_FOUND, "해당 존은 해당 축제에 속해있지 않습니다."),
     NOTICE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 공지사항을 찾을 수 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 리소스를 찾을 수 없습니다."),
     BOOTH_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 부스를 찾을 수 없습니다."),
