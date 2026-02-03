@@ -30,7 +30,7 @@ public record SearchResponse(
                 booth.getDescription(),
                 booth.getLatitude(),
                 booth.getLongitude(),
-                booth.getBoothCategory().getDescription());
+                booth.getBoothCategory().name());
     }
 
     public static SearchResponse from(Facility facility) {
