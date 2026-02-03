@@ -2,10 +2,7 @@ package com.ssafy.festival.festival.domain;
 
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,4 +45,20 @@ public class Facility {
 
     @Column(precision = 17, scale = 14)
     private BigDecimal latitude;
+
+    @Builder
+    public Facility(Festival festival, String name, FacilityCategory category, String description,
+                    LocalTime startTime, LocalTime endTime, LocalDate startDate, LocalDate endDate,
+                    BigDecimal longitude, BigDecimal latitude) {
+        this.festival = festival;
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.longitude = longitude;
+        this.latitude = latitude;
+    }
 }

@@ -135,6 +135,28 @@ public class FestivalController {
                                 ApiResult.success(festivalService.getFestivalFacilitiesById(festivalId, category)));
         }
 
+        @PostMapping("/{festivalId}/map/facilities")
+        @Operation(summary = "ID로 축제 편의시설 등록", description = "축제 ID를 path variable로 전달 시 해당 축제에 존재하는 편의시설 등록")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @Parameter(name = "festivalId", description = "축제 ID")
+        public ResponseEntity<ApiResult<Object>> createFestivalFacilitiesById(
+                        @PathVariable(required = true, name = "festivalId") Long festivalId,
+                        @RequestBody List<FestivalFacilityCreateRequest> request) {
+                festivalService.createFestivalFacilities(festivalId, request);
+                return ResponseEntity.ok(ApiResult.success(null));
+        }
+
+        @DeleteMapping("/{festivalId}/map/facilities")
+        @Operation(summary = "ID로 축제 편의시설 삭제", description = "축제 ID를 path variable로 전달 시 해당 축제에 존재하는 편의시설 삭제")
+        @ApiResponse(responseCode = "200", description = "성공", content = @Content())
+        @Parameter(name = "festivalId", description = "축제 ID")
+        public ResponseEntity<ApiResult<Object>> deleteFestivalFacilitiesById(
+                        @PathVariable(required = true, name = "festivalId") Long festivalId,
+                        @RequestBody List<FestivalFacilityDeleteRequest> request) {
+                festivalService.deleteFestivalFacilities(festivalId, request);
+                return ResponseEntity.ok(ApiResult.success(null));
+        }
+
         @GetMapping("/map/nearby")
         @Operation(summary = "내 주변 축제 조회", description = "사용자의 위경도를 기준으로 가까운 순서대로 축제 목록 반환 (Default N: 5)")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalResponse.class))))
