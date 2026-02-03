@@ -49,4 +49,8 @@ public class Booth {
     // 부스 운영 시간과의 1:N 관계 (조회용)
     @OneToMany(mappedBy = "booth")
     private List<BoothTime> boothTimes = new ArrayList<>();
+
+    // 메뉴와의 1:N 관계 (조회용)
+    @OneToMany(mappedBy = "booth")
+    private List<BoothItem> boothItems = new ArrayList<>();
 }
