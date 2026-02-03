@@ -61,14 +61,26 @@ export default function NoticeBanner({ festivalId }: { festivalId: string }) {
     };
   }, [festivalId]);
 
+  // 닫지 않은 공지만 필터링
+  const visibleNotices = notices.filter((notice) => !closedNoticeIds.includes(notice.id));
+
+  // visibleNotices가 변경될 때 슬라이더 업데이트
+  useEffect(() => {
+    if (instanceRef.current) {
+      instanceRef.current.update();
+
+      // 현재 슬라이드가 범위를 벗어나면 마지막 슬라이드로 이동
+      if (currentSlide >= visibleNotices.length && visibleNotices.length > 0) {
+        instanceRef.current.moveToIdx(visibleNotices.length - 1);
+      }
+    }
+  }, [visibleNotices.length, currentSlide, instanceRef]);
+
   const handleClose = (noticeId: number) => {
     const updated = [...closedNoticeIds, noticeId];
     setClosedNoticeIds(updated);
     localStorage.setItem(CLOSED_NOTICES_KEY, JSON.stringify(updated));
   };
-
-  // 닫지 않은 공지만 필터링
-  const visibleNotices = notices.filter((notice) => !closedNoticeIds.includes(notice.id));
 
   if (visibleNotices.length === 0) return null;
 
