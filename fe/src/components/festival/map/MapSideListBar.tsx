@@ -68,7 +68,7 @@ export default function MapSideListBar() {
             </button>
           </div>
         </div>
-      ) : (
+      ) : selectedCategory ? (
         /* CASE B: 리스트 보기 (selectedCategory만 있을 때) */
         <div className="flex flex-col h-full p-4">
           <div className="p-5 overflow-y-auto flex-1">
@@ -103,6 +103,8 @@ export default function MapSideListBar() {
             </div>
           </div>
         </div>
+      ) : (
+        <span></span>
       )}
     </div>
   );
