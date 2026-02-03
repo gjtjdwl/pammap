@@ -7,6 +7,7 @@ import com.ssafy.festival.festival.domain.Facility;
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import com.ssafy.festival.festival.repository.FacilityRepository;
 import com.ssafy.festival.search.dto.SearchResponse;
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +53,7 @@ public class SearchService {
     }
 
     // 메인 검색
+    @Timed(value = "festival.search", description = "Time taken to search festivals")
     public List<SearchResponse> search(String keyword) {
         if (keyword == null || keyword.isBlank())
             return Collections.emptyList();
