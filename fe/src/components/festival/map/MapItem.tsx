@@ -116,19 +116,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
       const placeData = (marker as CustomMarker).customData;
       if (!placeData) return;
       const isSelected = selectedPlace && selectedPlace.name === placeData.name;
-      const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>
-        placeData.category.includes(k),
-      );
 
       marker.setIcon({
         content: getMarkerContent(placeData.category, placeData.name, isSelected),
-        anchor: getAnchorPoint(isSelected, isBigCategory),
+        anchor: getAnchorPoint(isSelected),
       });
 
       // Z-Index: 선택된 놈 > 주요 시설 > 나머지
       let zIndex = 100;
       if (isSelected) zIndex = 1000;
-      else if (isBigCategory) zIndex = 500;
       else zIndex = 300;
 
       marker.setZIndex(zIndex);
