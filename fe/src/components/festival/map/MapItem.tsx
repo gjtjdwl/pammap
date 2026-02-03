@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
@@ -9,6 +9,7 @@ import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
 import { SpotType } from '@/data/mapData';
+import useDrawMarker from '@/hooks/useDrawMarker';
 interface MapItemProps {
   festivalId: string;
 }
@@ -22,13 +23,14 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setMap,
     selectedPlace,
     setSelectedPlace,
+    selectedCategory,
+    setSelectedCategory,
     zones,
     setZones,
     facilities,
     setFacilities,
   } = useMapStore();
 
-  const markersRef = useRef<naver.maps.Marker[]>([]);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
   // 축제장 데이터 로딩
@@ -83,7 +85,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
   // 위치 권한 동의 시, 자동으로 내 위치로 morph 됨
   const { moveToMyLocation } = useGeolocation({
     map,
-    focusOnLoad: true,
+    focusOnLoad: false,
   });
   // 초기 데이터 렌더링 - 커스텀 훅 사용
   useInitializeMap({
@@ -92,6 +94,20 @@ export default function MapItem({ festivalId }: MapItemProps) {
     labelMarkersRef,
     setSelectedPlace,
   });
+
+  // 카테고리에 따라 보여줄 마커 데이터 계산
+  const visibleFacilities = useMemo(() => {
+    if (!selectedCategory) return []; // ★ 선택 안 되면 빈 배열 반환 (마커 숨김)
+    return facilities.filter((f) => f.category === selectedCategory);
+  }, [selectedCategory, facilities]);
+
+  // 필터링된 데이터만 전달
+  const markersRef = useDrawMarker({
+    map,
+    facilities: visibleFacilities,
+    setSelectedPlace,
+  });
+
   // 선택된 장소 변경 시 스타일 업데이트
   useLayoutEffect(() => {
     if (!map || markersRef.current.length === 0) return;
