@@ -3,6 +3,8 @@ package com.ssafy.festival.booth.dto;
 import com.ssafy.festival.booth.domain.Booth;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.math.BigDecimal;
+
 @Schema(description = "부스 상세 조회 응답")
 public record BoothDetailResponse(
         @Schema(description = "부스 ID", example = "1") Long boothId,
@@ -13,6 +15,9 @@ public record BoothDetailResponse(
 
         @Schema(description = "위치 코드", example = "A-01") String locationCode,
 
+        @Schema(description = "위도", example = "37.123456") BigDecimal latitude,
+        @Schema(description = "경도", example = "127.123456") BigDecimal longitude,
+        @Schema(description = "부스 이미지 URL") String imageUrl,
         @Schema(description = "운영 시작 시간", example = "11:30") String openTime,
 
         @Schema(description = "운영 종료 시간", example = "17:30") String closeTime,
