@@ -27,7 +27,7 @@ public record FestivalDetailResponse(
                 @Schema(description = "이미지 URL", example = "https://example.com/image.jpg")
                 String imageUrl) {
 
-        public static FestivalDetailResponse fromEntity(Festival festival) {
+        public static FestivalDetailResponse from(Festival festival) {
                 LocalDate now = LocalDate.now();
                 boolean holding = false;
                 if (now.equals(festival.getStartDate()) || now.equals(festival.getEndDate())

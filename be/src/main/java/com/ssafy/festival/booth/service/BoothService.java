@@ -25,20 +25,12 @@ public class BoothService {
     private final BoothRepository boothRepository;
     private final BoothItemRepository boothItemRepository;
 
-    /**
-     * Get booth list by festival ID and optional category
-     */
     @Timed(value = "booth.list", description = "Booth list query time")
-    public List<BoothResponse> getBooths(Long festivalId, String categoryName) {
+    public List<BoothResponse> getBooths(Long festivalId, BoothCategory category) {
         List<Booth> booths;
 
-        if (categoryName != null && !categoryName.isBlank()) {
-            try {
-                BoothCategory category = BoothCategory.valueOf(categoryName.toUpperCase());
-                booths = boothRepository.findByFestivalIdAndBoothCategoryWithTimes(festivalId, category);
-            } catch (IllegalArgumentException e) {
-                throw new CustomException(ErrorCode.INVALID_CATEGORY);
-            }
+        if (category != null) {
+            booths = boothRepository.findByFestivalIdAndBoothCategoryWithTimes(festivalId, category);
         } else {
             booths = boothRepository.findByFestivalIdWithTimes(festivalId);
         }
@@ -48,9 +40,6 @@ public class BoothService {
                 .toList();
     }
 
-    /**
-     * Get booth detail by booth ID
-     */
     @Timed(value = "booth.detail", description = "Booth detail query time")
     public BoothDetailResponse getBoothDetail(Long festivalId, Long boothId) {
         Booth booth = boothRepository.findByIdAndFestivalIdWithTimes(boothId, festivalId)
@@ -59,9 +48,6 @@ public class BoothService {
         return BoothDetailResponse.from(booth);
     }
 
-    /**
-     * Get booth items by booth ID
-     */
     @Timed(value = "booth.items", description = "Booth items query time")
     public List<BoothItemResponse> getBoothItems(Long festivalId, Long boothId) {
         boothRepository.findByIdAndFestivalIdWithTimes(boothId, festivalId)

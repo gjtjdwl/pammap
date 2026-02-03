@@ -1,5 +1,6 @@
 package com.ssafy.festival.booth.controller;
 
+import com.ssafy.festival.booth.domain.BoothCategory;
 import com.ssafy.festival.booth.dto.BoothDetailResponse;
 import com.ssafy.festival.booth.dto.BoothItemResponse;
 import com.ssafy.festival.booth.dto.BoothResponse;
@@ -18,7 +19,7 @@ import java.util.List;
 
 @Tag(name = "Booth", description = "부스 관리 API")
 @RestController
-@RequestMapping("/api/festivals")
+@RequestMapping("/festivals")
 @RequiredArgsConstructor
 public class BoothController {
 
@@ -32,7 +33,7 @@ public class BoothController {
         @GetMapping("/{festivalId}/booths")
         public ResponseEntity<ApiResult<List<BoothResponse>>> getBooths(
                         @Parameter(description = "축제 ID", example = "1") @PathVariable Long festivalId,
-                        @Parameter(description = "부스 카테고리 (FOOD, EXPERIENCE, MARKET, ETC)", example = "FOOD") @RequestParam(required = false) String category) {
+                        @Parameter(description = "부스 카테고리 (FOOD, EXPERIENCE, MARKET, ETC)", example = "FOOD") @RequestParam(required = false) BoothCategory category) {
 
                 List<BoothResponse> data = boothService.getBooths(festivalId, category);
                 return ResponseEntity.ok()

@@ -1,6 +1,5 @@
 package com.ssafy.festival.festival.domain;
 
-
 import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -41,6 +40,9 @@ public class Festival {
     private String snsLink;
 
     private Long price;
+
+    @Column(name = "last_visitors")
+    private Long lastVisitors;
 
     private LocalDate startDate;
     private LocalDate endDate;

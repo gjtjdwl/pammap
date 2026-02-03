@@ -7,7 +7,7 @@ export default function FestivalCard() {
   const router = useRouter();
 
   const handleClick = () => {
-    router.push(`/festival/1`); // [TODO] API 연동 시 동적 id로 변경 필요
+    router.push(`/festival/3`); // [TODO] API 연동 시 동적 id로 변경 필요
   };
 
   return (

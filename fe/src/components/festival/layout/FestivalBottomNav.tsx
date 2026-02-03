@@ -5,10 +5,10 @@ import { CalendarDays, MapPin, CloudSun } from 'lucide-react';
 
 const NAV_ITEMS = [
   {
-    key: 'timeline',
-    label: '타임라인',
+    key: 'programs',
+    label: '프로그램',
     icon: CalendarDays,
-    getHref: (id: string) => `/festival/${id}/timeline`,
+    getHref: (id: string) => `/festival/${id}/programs`,
   },
   {
     key: 'map',

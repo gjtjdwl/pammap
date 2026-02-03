@@ -9,12 +9,15 @@ interface DeviceOrientationEventiOS extends DeviceOrientationEvent {
   webkitCompassHeading?: number;
   requestPermission?: () => Promise<'granted' | 'denied'>;
 }
-
-export default function useGeolocation(map: naver.maps.Map | null) {
+interface UseGeolocationProps {
+  map: naver.maps.Map | null;
+  focusOnLoad?: boolean; // [추가] true면 위치 찾자마자지도를 거기로 이동시킴
+}
+export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocationProps) {
   const { myLocation, setMyLocation } = useMapStore();
   const [heading, setHeading] = useState<number | null>(null);
   const markerRef = useRef<naver.maps.Marker | null>(null);
-
+  const hasMovedRef = useRef(false);
   useEffect(() => {
     if (!map || typeof window === 'undefined' || !navigator.geolocation) return;
 
@@ -46,6 +49,11 @@ export default function useGeolocation(map: naver.maps.Map | null) {
 
         if (motionHeading !== null && !isNaN(motionHeading)) {
           setHeading(motionHeading);
+        }
+        // focusOnLoad가 true이고, 아직 이동한 적이 없다면 내 위치로 이동
+        if (focusOnLoad && !hasMovedRef.current) {
+          map.morph(newPos, 500); // 부드럽게 이동
+          hasMovedRef.current = true; // 이동 완료 플래그
         }
       },
       (err) => console.warn('GPS 권한이 거부되었거나 오류가 발생했습니다:', err),
@@ -82,7 +90,7 @@ export default function useGeolocation(map: naver.maps.Map | null) {
       if (markerRef.current) markerRef.current.setMap(null);
       markerRef.current = null;
     };
-  }, [map, setMyLocation]);
+  }, [map, setMyLocation, focusOnLoad]);
 
   // 방향 변경 시 마커 업데이트
   useEffect(() => {
