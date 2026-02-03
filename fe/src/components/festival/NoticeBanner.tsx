@@ -192,11 +192,9 @@ function NoticeText({ title, content }: { title: string; content: string }) {
         </Typography>
         {isOverflowing && (
           <>
-            <Typography component="span" sx={{ fontWeight: 'bold' }}>
-              [{title}]
-            </Typography>
+            <Typography component="span" sx={{ fontWeight: 'bold' }}></Typography>
             <Typography component="span" sx={{ ml: 1 }}>
-              {content}
+              {content} &nbsp;
             </Typography>
           </>
         )}
