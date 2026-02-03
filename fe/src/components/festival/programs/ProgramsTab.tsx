@@ -26,13 +26,13 @@ export default function ProgramsTab({ festivalId }: { festivalId: string }) {
 
   useEffect(() => {
     const fetchData = async () => {
-      const programs = await getPrograms(festivalId);
+      const programs = await getPrograms(festivalId, todayKey);
       setPrograms(programs);
       setIsLoading(false);
     };
 
     fetchData();
-  }, [festivalId]);
+  }, [festivalId, todayKey]);
 
   // 오늘 날짜에 해당하는 프로그램만 필터링
   const todayPrograms = useMemo(
