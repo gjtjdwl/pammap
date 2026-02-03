@@ -1,27 +1,36 @@
 'use client';
 
 import { useEffect, RefObject } from 'react';
-import { FestivalMapData, FestivalLocation, FestivalZone } from '@/data/mapData';
+import { ZoneDataType, FacilityDataType } from '@/data/mapData';
 import { getMarkerContent, getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
+
+const POLYGON_COLORS = [
+  { fill: '#FFCDD2', stroke: '#E57373' }, // 빨강 계열
+  { fill: '#C8E6C9', stroke: '#81C784' }, // 초록 계열
+  { fill: '#BBDEFB', stroke: '#64B5F6' }, // 파랑 계열
+  { fill: '#FFF9C4', stroke: '#FFF176' }, // 노랑 계열
+  { fill: '#E1BEE7', stroke: '#BA68C8' }, // 보라 계열
+  { fill: '#FFE0B2', stroke: '#FFB74D' }, // 주황 계열
+];
 
 // 마커 객체에 커스텀 데이터를 넣기 위한 타입 확장
 interface CustomMarker extends naver.maps.Marker {
-  customData?: FestivalLocation;
+  customData?: FacilityDataType;
 }
-
-type Coordinate = [number, number];
 
 interface UseInitializeMapProps {
   map: naver.maps.Map | null;
-  data: FestivalMapData;
-  markersRef: RefObject<CustomMarker[]>; // naver.maps.Marker 대신 확장된 타입 사용
+  zones: ZoneDataType[];
+  facilities: FacilityDataType[];
+  markersRef: RefObject<CustomMarker[]>;
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
-  setSelectedPlace: (place: FestivalLocation | null) => void;
+  setSelectedPlace: (place: any | null) => void;
 }
 
 export default function useInitializeMap({
   map,
-  data,
+  zones,
+  facilities,
   markersRef,
   labelMarkersRef,
   setSelectedPlace,
@@ -29,70 +38,66 @@ export default function useInitializeMap({
   useEffect(() => {
     if (!map) return;
 
-    // (1) 도로/다리/길 그리기 함수
-    const drawPolyline = (roads: FestivalZone[]) => {
-      roads.forEach((road) => {
-        new naver.maps.Polyline({
-          map: map,
-          path: (road.coordinates as Coordinate[]).map((c) => new naver.maps.LatLng(c[1], c[0])),
-          strokeColor: road.name.includes('다리') ? '#8B5CF6' : '#9CA3AF',
-          strokeWeight: 4,
-          strokeOpacity: 0.8,
-          strokeStyle: road.name.includes('가상') ? 'shortdash' : 'solid',
-        });
+    // (1) 구역(Polygon) 그리기
+    zones.forEach((zone, index) => {
+      // spotList가 비어있으면 스킵
+      if (!zone.spotList || zone.spotList.length === 0) return;
+
+      // 좌표 정렬하는 로직
+      const rawPoints = zone.spotList.map((c: any) => ({
+        lat: c.latitude ?? c.lat,
+        lng: c.longitude ?? c.lng,
+      }));
+
+      // 중심점을 구하고, 각도(atan2)를 기준으로 반시계 방향 정렬
+      const centerPoint = rawPoints.reduce(
+        (acc, curr) => ({ lat: acc.lat + curr.lat, lng: acc.lng + curr.lng }),
+        { lat: 0, lng: 0 },
+      );
+      centerPoint.lat /= rawPoints.length;
+      centerPoint.lng /= rawPoints.length;
+
+      const sortedPoints = [...rawPoints].sort((a, b) => {
+        const angleA = Math.atan2(a.lat - centerPoint.lat, a.lng - centerPoint.lng);
+        const angleB = Math.atan2(b.lat - centerPoint.lat, b.lng - centerPoint.lng);
+        return angleA - angleB;
       });
-    };
 
-    // 도로 데이터 그리기 실행
-    drawPolyline([
-      ...(data.roadData || []),
-      ...(data.streetData || []),
-      ...(data.bridgeData || []),
-    ]);
+      // 정렬된 좌표로 Path 생성
+      const path = sortedPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng));
+      const colorSet = POLYGON_COLORS[index % POLYGON_COLORS.length];
 
-    // (2) 구역(얼음판, 주차장) 그리기 함수
-    const drawPolygonWithLabel = (zones: FestivalZone[], color: string, stroke: string) => {
-      zones.forEach((zone) => {
-        // coordinates가 number[][][] 형태인 경우 처리
-        const coords = Array.isArray(zone.coordinates[0][0])
-          ? (zone.coordinates[0] as Coordinate[])
-          : (zone.coordinates as Coordinate[]);
-
-        const path = coords.map((c) => new naver.maps.LatLng(c[1], c[0]));
-
-        new naver.maps.Polygon({
-          map: map,
-          paths: [path],
-          fillColor: color,
-          fillOpacity: 0.4,
-          strokeColor: stroke,
-          strokeWeight: 1,
-        });
-
-        // 구역 중앙에 이름표(텍스트 마커) 생성
-        const center = getPolygonCenter(coords);
-        if (center && labelMarkersRef.current) {
-          const labelMarker = createTextMarker(map, center, zone.name);
-          labelMarkersRef.current.push(labelMarker);
-        }
+      new naver.maps.Polygon({
+        map: map,
+        paths: [path],
+        fillColor: colorSet.fill,
+        fillOpacity: 0.4,
+        strokeColor: colorSet.stroke,
+        strokeWeight: 1,
       });
-    };
 
-    // 구역 데이터 그리기 실행
-    drawPolygonWithLabel(data.icePanel || [], '#A0D9F7', '#3B82F6');
-    drawPolygonWithLabel(data.parkingData || [], '#E5E7EB', '#6B7280');
+      // 구역 중앙 텍스트 마커
+      const coordsArray = zone.spotList.map((s) => [s.longitude, s.latitude] as [number, number]);
+      const center = getPolygonCenter(coordsArray);
 
-    // (3) 장소 마커 생성
-    const newMarkers: CustomMarker[] = [];
-    data.locationData.forEach((place: FestivalLocation) => {
-      if (place.category.includes('주차장')) return;
+      if (center && labelMarkersRef.current) {
+        const labelMarker = createTextMarker(map, center, zone.name);
+        labelMarkersRef.current.push(labelMarker);
+      }
+    });
 
-      const isBigCategory = ['화장실', '흡연실', '매점', '식당', '낚시터', '접수처'].some((k) =>
+    // (2) 시설(Marker) 그리기
+    /*const newMarkers: CustomMarker[] = [];
+
+    facilities.forEach((place) => {
+      if (!place.latitude || !place.longitude) return;
+
+      const isBigCategory = ['화장실', '매점', 'TOILET', 'STORE'].some((k) =>
         place.category.includes(k),
       );
 
       const marker: CustomMarker = new naver.maps.Marker({
-        position: new naver.maps.LatLng(place.lat, place.lng),
+        position: new naver.maps.LatLng(place.latitude, place.longitude),
         map: map,
         icon: {
           content: getMarkerContent(place.category, place.name, false),
@@ -100,29 +105,25 @@ export default function useInitializeMap({
         },
       });
 
-      // 마커 클릭 시 정보를 보여주기 위해 데이터 저장
       marker.customData = place;
 
-      // 마커 클릭 이벤트 등록
       naver.maps.Event.addListener(marker, 'click', () => {
         setSelectedPlace(place);
       });
+
       newMarkers.push(marker);
     });
 
-    // 마커 배열 업데이트
     if (markersRef.current) {
       markersRef.current = newMarkers;
-    }
+    }*/
 
-    // 지도 빈 곳 클릭 시 선택 해제
     const mapClickListener = naver.maps.Event.addListener(map, 'click', () => {
       setSelectedPlace(null);
     });
 
-    // Cleanup: 컴포넌트가 사라질 때 이벤트 리스너 제거
     return () => {
       naver.maps.Event.removeListener(mapClickListener);
     };
-  }, [map, data, setSelectedPlace, markersRef, labelMarkersRef]);
+  }, [map, zones, facilities, setSelectedPlace, markersRef, labelMarkersRef]);
 }

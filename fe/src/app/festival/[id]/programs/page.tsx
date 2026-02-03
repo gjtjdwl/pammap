@@ -1,6 +1,6 @@
 'use client';
 
-import TimelineCard from '@/components/festival/timeline/TimelineCard';
+import ProgramsCard from '@/components/festival/programs/ProgramsCard';
 import { festivalPrograms } from '@/data/programsData';
 
 export default function Page() {
@@ -12,5 +12,5 @@ export default function Page() {
   const programsForDate = festivalPrograms.filter((program) => program.date === selectedDate);
 
   // 3. 타임라인 탭 렌더링
-  return <TimelineCard programs={programsForDate} />;
+  return <ProgramsCard programs={programsForDate} />;
 }
