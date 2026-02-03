@@ -58,7 +58,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     const initialMap = new naver.maps.Map(mapElement.current, {
       center: new naver.maps.LatLng(38.1085, 127.7085),
       zoom: 16,
-      minZoom: 14,
+      minZoom: 6,
       scaleControl: false,
       mapDataControl: false,
     });
