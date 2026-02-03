@@ -74,6 +74,36 @@ export default function NoticeBanner({ festivalId }: { festivalId: string }) {
 
   return (
     <Box sx={{ width: '100%', bgcolor: '#fff9e7', position: 'relative' }}>
+      {/* 페이지네이션 인디케이터 */}
+      {loaded && instanceRef.current && visibleNotices.length > 1 && (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 0.5,
+            pt: 1,
+            pb: 0.5,
+          }}
+        >
+          {visibleNotices.map((_, idx) => (
+            <Box
+              key={idx}
+              onClick={() => {
+                instanceRef.current?.moveToIdx(idx);
+              }}
+              sx={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                bgcolor: currentSlide === idx ? '#ed6c02' : '#ddd',
+                cursor: 'pointer',
+                transition: 'background-color 0.3s',
+              }}
+            />
+          ))}
+        </Box>
+      )}
+
       <div ref={sliderRef} className="keen-slider">
         {visibleNotices.map((notice) => (
           <div key={notice.id} className="keen-slider__slide">
@@ -109,35 +139,6 @@ export default function NoticeBanner({ festivalId }: { festivalId: string }) {
           </div>
         ))}
       </div>
-
-      {/* 페이지네이션 인디케이터 */}
-      {loaded && instanceRef.current && visibleNotices.length > 1 && (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 0.5,
-            pb: 1,
-          }}
-        >
-          {visibleNotices.map((_, idx) => (
-            <Box
-              key={idx}
-              onClick={() => {
-                instanceRef.current?.moveToIdx(idx);
-              }}
-              sx={{
-                width: 6,
-                height: 6,
-                borderRadius: '50%',
-                bgcolor: currentSlide === idx ? '#ed6c02' : '#ddd',
-                cursor: 'pointer',
-                transition: 'background-color 0.3s',
-              }}
-            />
-          ))}
-        </Box>
-      )}
     </Box>
   );
 }
