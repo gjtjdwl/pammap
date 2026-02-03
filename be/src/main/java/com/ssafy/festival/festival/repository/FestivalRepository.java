@@ -10,12 +10,4 @@ import java.util.Optional;
 
 public interface FestivalRepository extends JpaRepository<Festival, Long>, FestivalRepositoryCustom {
     List<Festival> findByProvince(ProvinceType province);
-
-    @Query("""
-                select f
-                from Festival f
-                join fetch f.images i
-                where f.id = :id
-            """)
-    Optional<Festival> findByIdWithImages(Long id);
 }
