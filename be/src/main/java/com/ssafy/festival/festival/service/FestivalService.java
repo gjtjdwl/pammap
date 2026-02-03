@@ -245,7 +245,7 @@ public class FestivalService {
         }
 
         return new FestivalNowWeatherResponse(
-                LocalDateTime.now(),
+                LocalDateTime.now(ZoneId.of("Asia/Seoul")),
                 Double.parseDouble(valueMap.get("T1H")),
                 Integer.parseInt(valueMap.get("REH")),
                 PrecipitationType.fromKma(valueMap.get("PTY")),

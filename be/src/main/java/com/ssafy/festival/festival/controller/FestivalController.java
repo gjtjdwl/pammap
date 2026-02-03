@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
@@ -176,7 +177,7 @@ public class FestivalController {
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFutureWeatherResponse.class))))
         public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
                 @PathVariable(required = true, name = "festivalId") Long festivalId) {
-                LocalDateTime date = LocalDateTime.now();
+                LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFutureFestivalWeather(festivalId, date)));
         }
 
@@ -186,7 +187,7 @@ public class FestivalController {
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(schema = @Schema(implementation = FestivalNowWeatherResponse.class)))
         public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId) {
-                LocalDateTime date = LocalDateTime.now();
+                LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
         }
 }
