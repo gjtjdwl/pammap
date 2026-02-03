@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { FestivalProgram } from '@/data/programsData';
+import { Circle, CircleDashed, CircleCheck, ChevronDown } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
-import TimelineItem from '@/components/festival/timeline/TimelineItem';
+
+import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
 // API 연동 후 축제 종료 시 메시지 노출 구현할 것
 // 화면 상단에 표시되는 오늘의 날짜: 0000년 00월 00일 0요일
@@ -21,7 +23,7 @@ const timeToMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-interface TimelineCardProps {
+interface ProgramsCardProps {
   programs: FestivalProgram[];
 }
 
@@ -44,12 +46,12 @@ function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emp
       {emptyText}
     </div>
   ) : (
-    programs.map((program) => <TimelineItem key={program.id} program={program} />)
+    programs.map((program) => <ProgramsItem key={program.id} program={program} />)
   );
 }
 
-// 타임라인 카드 컴포넌트
-export default function TimelineCard({ programs }: TimelineCardProps) {
+// 프로그램 카드 컴포넌트
+export default function ProgramsCard({ programs }: ProgramsCardProps) {
   const [isCompletedOpen, setIsCompletedOpen] = useState(false);
   const processedPrograms = useMemo(() => {
     return [...programs].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
@@ -79,7 +81,7 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
   return (
     // 오늘의 날짜
     // 만약 layout이 수정된다면 padding 값 조정 필요
-    <div className="px-6 py-6 bg-white min-h-screen">
+    <div className="px-6 py-6">
       <div className="text-black text-[1.2rem] font-bold mb-6">{formattedDate}</div>
 
       <div className="flex flex-col gap-[25px]">
@@ -107,24 +109,7 @@ export default function TimelineCard({ programs }: TimelineCardProps) {
             >
               종료된 프로그램 {completedPrograms.length}건
               <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                  fill="currentColor"
-                  style={{ transform: isCompletedOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                >
-                  <path
-                    d="M6 9l6 6 6-6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <ChevronDown size={18} strokeWidth={3} />
               </span>
             </span>
           </button>
