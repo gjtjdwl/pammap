@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useMapStore } from '@/store/useMapStore';
 
 export default function useDrawRoute() {
-  const { map, routePath } = useMapStore();
+  const { map, routePath, selectedPlace } = useMapStore();
   const polylineRef = useRef<naver.maps.Polyline | null>(null);
 
   useEffect(() => {
@@ -18,8 +18,7 @@ export default function useDrawRoute() {
     }
 
     // 2. 데이터가 없으면 종료
-    if (!routePath || routePath.length === 0) return;
-
+    if (!selectedPlace || !routePath || routePath.length === 0) return;
     // 3. 네이버 지도에 선 그리기
     polylineRef.current = new naver.maps.Polyline({
       map: map,
@@ -47,5 +46,5 @@ export default function useDrawRoute() {
         polylineRef.current.setMap(null);
       }
     };
-  }, [map, routePath]);
+  }, [map, routePath, selectedPlace]);
 }
