@@ -438,13 +438,56 @@ public class FestivalService {
     @Transactional
     @Timed(value = "festival.deleteZones", description = "Time taken to delete festival zones")
     public void deleteFestivalZones(Long festivalId, List<FestivalZoneDeleteRequest> request) {
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
+
         for (FestivalZoneDeleteRequest r : request) {
-            Zone zone = zoneRepository.findById(r.zoneId())
+            Zone zone = festival.getZones().stream()
+                    .filter(z -> z.getId().equals(r.zoneId()))
+                    .findFirst()
                     .orElseThrow(() -> new CustomException(ErrorCode.ZONE_NOT_FOUND));
-            if (!zone.getFestival().getId().equals(festivalId)) {
-                throw new CustomException(ErrorCode.ZONE_NOT_BELONG_TO_FESTIVAL);
-            }
-            zoneRepository.delete(zone);
+
+            festival.getZones().remove(zone);
+        }
+    }
+
+
+    @Transactional
+    @Timed(value = "festival.createFacilities", description = "Time taken to create festival facilities")
+    public void createFestivalFacilities(Long festivalId, List<FestivalFacilityCreateRequest> request) {
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
+
+        for (FestivalFacilityCreateRequest req : request) {
+            Facility facility = Facility.builder()
+                    .festival(festival)
+                    .name(req.name())
+                    .category(req.category())
+                    .description(req.description())
+                    .startTime(req.startTime())
+                    .endTime(req.endTime())
+                    .startDate(req.startDate())
+                    .endDate(req.endDate())
+                    .longitude(req.longitude())
+                    .latitude(req.latitude())
+                    .build();
+
+            festival.addFacility(facility);
+        }
+    }
+
+    @Transactional
+    @Timed(value = "festival.deleteFacilities", description = "Time taken to delete festival facilities")
+    public void deleteFestivalFacilities(Long festivalId, List<FestivalFacilityDeleteRequest> request) {
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
+        for (FestivalFacilityDeleteRequest r : request) {
+            Facility facility = festival.getFacilities().stream()
+                    .filter(f -> f.getId().equals(r.facilityId()))
+                    .findFirst()
+                    .orElseThrow(() -> new CustomException(ErrorCode.FACILITY_NOT_FOUND));
+
+            festival.getFacilities().remove(facility);
         }
     }
 }
