@@ -1,11 +1,13 @@
 import { useMapStore } from '@/store/useMapStore';
 import { useMemo } from 'react';
+import { X, ChevronLeft } from 'lucide-react';
 
 export default function MapSideListBar() {
   const {
     selectedPlace,
     setSelectedPlace,
     selectedCategory, // store에 추가 필요
+    setSelectedCategory,
     facilities, // 전체 시설 데이터
   } = useMapStore();
 
@@ -67,15 +69,21 @@ export default function MapSideListBar() {
         </div>
       ) : (
         /* CASE B: 리스트 보기 (selectedCategory만 있을 때) */
-        <div className="flex flex-col h-full">
-          <div className="p-4 border-b bg-gray-50">
+        <div className="flex flex-col h-full p-4">
+          <div className="flex items-center justify-between mb-4 shrink-0">
             <h2 className="font-bold text-lg">
               {/* 카테고리 이름 찾기 로직 필요 */}
               {selectedCategory} 목록 ({filteredList.length}곳)
             </h2>
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className="text-gray-500 hover:text-black transition"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto space-y-3">
             {filteredList.map((place, index) => (
               <div
                 key={index}
