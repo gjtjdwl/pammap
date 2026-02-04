@@ -9,10 +9,19 @@ export interface SpotType {
   latitude: number;
   longitude: number;
 }
-// 편의시설/주차장 데이터
+// 편의시설 데이터
 export interface FacilityDataType {
   name: string;
-  category: 'TOILET' | 'PARKING' | 'REST_AREA' | 'INFORMATION_CENTER' | 'FIRST_AID' | 'OTHERS';
+  category:
+    | 'TOILET'
+    | 'PARKING'
+    | 'REST_AREA'
+    | 'INFORMATION_CENTER'
+    | 'FIRST_AID'
+    | 'OTHERS'
+    | 'WHEELCHAIR_RENTAL'
+    | 'NURSING_ROOM'
+    | 'BOOTH';
   content: string; // 안내 문구 (예: "무료 주차 가능")
 
   // 날짜/시간 포맷

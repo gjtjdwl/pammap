@@ -24,7 +24,13 @@ export const getMarkerContent = (category: string, name: string, isSelected: boo
     iconChar = '🪑';
   } else if (category.includes('OTHERS')) {
     color = '#3B82F6';
-    iconChar = '📦';
+    iconChar = '🛒';
+  } else if (category.includes('WHEELCHAIR_RENTAL')) {
+    color = '#3B82F6';
+    iconChar = '🦽';
+  } else if (category.includes('NURSING_ROOM')) {
+    color = '#3B82F6';
+    iconChar = '🍼';
   }
 
   // 핀 크기 설정 (선택됨: 48px, 기본: 36px)
@@ -231,10 +237,13 @@ export const moveMapToOffset = (
 
 // 카테고리 데이터
 export const CATEGORIES = [
+  { label: '부스', code: 'BOOTH', icon: '🎪' },
   { label: '화장실', code: 'TOILET', icon: '🚻' },
-  { label: '편의시설', code: 'OTHERS', icon: '📦' },
+  { label: '주차장', code: 'PARKING', icon: '🅿️' },
+  { label: '수유실', code: 'NURSING_ROOM', icon: '🍼' },
   { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
   { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
-  { label: '주차장', code: 'PARKING', icon: '🅿️' },
   { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
+  { label: '휠체어 대여소', code: 'WHEELCHAIR_RENTAL', icon: '🦽' },
+  { label: '매표소', code: 'OTHERS', icon: '🛒' },
 ];
