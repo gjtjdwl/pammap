@@ -3,7 +3,7 @@
 import { ReactNode, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
-import { LayoutDashboard, Bell, Calendar, Map, Menu, ChevronLeft } from 'lucide-react';
+import { LayoutDashboard, Bell, Calendar, Map, Menu, ChevronLeft, Store } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -45,6 +45,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             title: '지도 구역 설정',
             icon: <Map size={22} />,
             path: `/admin/festival/${id}/map`,
+            section: 'festival',
+          },
+          {
+            title: '부스 정보 관리',
+            icon: <Store size={22} />,
+            path: `/admin/festival/${id}/booths`,
             section: 'festival',
           },
         ]
@@ -95,7 +101,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
           {/* Dashboard */}
           <div className="mb-6">
-            <NavItem item={menuItems[0]} isActive={pathname === menuItems[0].path} isOpen={isOpen} />
+            <NavItem
+              item={menuItems[0]}
+              isActive={pathname === menuItems[0].path}
+              isOpen={isOpen}
+            />
           </div>
 
           {/* Festival section */}

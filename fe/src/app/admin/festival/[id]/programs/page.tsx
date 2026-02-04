@@ -93,7 +93,7 @@ export default function AdminProgramPage() {
         프로그램 운영
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-        축제 프로그램 타임테이블을 등록하고 관리합니다.
+        축제 행사 일정 및 프로그램 타임테이블을 등록하고 관리합니다.
       </Typography>
 
       {/* OCR 업로드 섹션 (정적) */}

@@ -195,7 +195,7 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
         서비스 공지
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-        축제 관련 공지사항을 등록하고 관리합니다.
+        긴급 알람 및 서비스 공지사항을 등록하고 관리합니다.
       </Typography>
 
       {error && (
