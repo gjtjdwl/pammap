@@ -33,6 +33,9 @@ interface MapState {
 
   navigation: NavigationType | null;
   setNavigation: (nav: NavigationType | null) => void;
+
+  searchKeyword: string;
+  setSearchKeyword: (keyword: string) => void;
 }
 
 // 스토어 생성
@@ -57,4 +60,7 @@ export const useMapStore = create<MapState>((set) => ({
 
   navigation: null,
   setNavigation: (nav) => set({ navigation: nav }),
+
+  searchKeyword: '',
+  setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
 }));
