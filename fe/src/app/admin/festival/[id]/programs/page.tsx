@@ -27,12 +27,15 @@ import {
 import { Trash2, Pencil, Upload, Plus, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import { Program } from '@/data/festivalDataType';
 
 export default function AdminProgramPage() {
   const params = useParams();
   const festivalId = params?.id as string;
   const router = useRouter();
+
   const [mounted, setMounted] = useState(false);
+  const [programs, setPrograms] = useState<Program[]>([]);
   const [openDialog, setOpenDialog] = useState(false);
   const [openOCRDialog, setOpenOCRDialog] = useState(false);
 
@@ -42,30 +45,6 @@ export default function AdminProgramPage() {
   }, []);
 
   if (!mounted) return null;
-
-  // 더미 데이터 (프론트 확인용)
-  const dummyPrograms = [
-    {
-      id: 1,
-      status: 'UPCOMING',
-      date: '2024-05-20',
-      startTime: '10:00:00',
-      endTime: '12:00:00',
-      title: '개막식 공연',
-      location: '메인 스테이지',
-      allDay: false,
-    },
-    {
-      id: 2,
-      status: 'ONGOING',
-      date: '2024-05-20',
-      startTime: '13:00:00',
-      endTime: '15:00:00',
-      title: '푸드트럭 페스티벌',
-      location: '중앙 광장',
-      allDay: true,
-    },
-  ];
 
   return (
     <Box>
@@ -124,7 +103,7 @@ export default function AdminProgramPage() {
       {/* 프로그램 목록 헤더 */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          등록된 프로그램 ({dummyPrograms.length})
+          등록된 프로그램 ({programs.length})
         </Typography>
         <button
           type="button"
@@ -165,7 +144,7 @@ export default function AdminProgramPage() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {dummyPrograms.map((program) => (
+            {programs.map((program) => (
               <TableRow key={program.id} hover>
                 <TableCell>
                   <Chip
