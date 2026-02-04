@@ -19,7 +19,7 @@ export default function FestivalLayout({ children }: { children: React.ReactNode
       {festivalId && <NoticeBanner festivalId={festivalId} />}
 
       {/* 메인 콘텐츠 */}
-      <main className={isMapPage ? 'flex-1 overflow-hidden' : 'pb-16'}>{children}</main>
+      <main className={isMapPage ? 'flex-1 overflow-hidden' : 'pb-16 bg-gray-50'}>{children}</main>
 
       {/* 하단 네비게이션 */}
       <FestivalBottomNav />
