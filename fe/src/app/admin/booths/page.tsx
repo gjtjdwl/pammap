@@ -72,7 +72,7 @@ export default function AdminProgramPage() {
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
-          onClick={() => router.push(`/festival/${festivalId}/programs`)}
+          onClick={() => router.push(`/festival/${festivalId}/booths`)}
           className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
           사용자 페이지 바로가기
