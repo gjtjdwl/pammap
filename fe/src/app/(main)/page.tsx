@@ -7,7 +7,7 @@ import { GRAY } from '@/utils/colors';
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen px-6 py-6" style={{ backgroundColor: GRAY[100] }}>
+    <main className="min-h-screen px-6 py-6 bg-gray-50">
       <SearchBar />
 
       <div className="mb-6 flex gap-2">
