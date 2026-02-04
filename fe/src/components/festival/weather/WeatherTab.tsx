@@ -92,10 +92,12 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
 
   if (!festival || !weatherData || !forecast) {
     return (
-      <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen flex flex-col items-center justify-center gap-6">
-        <div className="w-10 h-10 border-4 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
-        <div className="text-sm font-semibold" style={{ color: GRAY[600] }}>
-          날씨 정보를 불러오는 중입니다.
+      <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen relative">
+        <div className="fixed inset-0 flex flex-col items-center justify-center gap-6 pointer-events-none">
+          <div className="w-10 h-10 border-4 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
+          <div className="text-sm font-semibold" style={{ color: GRAY[600] }}>
+            날씨 정보를 불러오는 중입니다.
+          </div>
         </div>
       </div>
     );
