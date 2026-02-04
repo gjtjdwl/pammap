@@ -3,11 +3,11 @@
 import { useMemo } from 'react';
 import { useMapStore } from '@/store/useMapStore';
 import { getDistance, formatDistance } from '@/utils/mapUtils';
-
+import { CATEGORIES } from '@/utils/mapUtils';
 export default function PlaceList() {
   const { facilities, selectedCategory, myLocation, setSelectedPlace } = useMapStore();
 
-  // 정렬 로직 이동
+  // 정렬 로직
   const sortedList = useMemo(() => {
     if (!selectedCategory) return [];
     const filtered = facilities.filter((f) => f.category === selectedCategory);
@@ -22,11 +22,17 @@ export default function PlaceList() {
     return filtered;
   }, [selectedCategory, facilities, myLocation]);
 
+  // 카테고리 이름 가져오기
+  const categoryLabel = useMemo(() => {
+    const target = CATEGORIES.find((cat) => cat.code === selectedCategory);
+    return target ? target.label : selectedCategory; // 없으면 코드를 그대로 출력 (Fallback)
+  }, [selectedCategory]);
+
   return (
     <div className="flex flex-col h-full pt-2">
       <div className="mb-4 pr-10">
         <h2 className="text-xl font-bold text-gray-900">
-          {selectedCategory}
+          {categoryLabel}
           <span className="text-blue-600 font-medium text-lg ml-1">{sortedList.length}</span>
         </h2>
       </div>

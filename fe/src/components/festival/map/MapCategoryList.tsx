@@ -1,16 +1,7 @@
 'use client';
 
 import { useMapStore } from '@/store/useMapStore';
-
-// 카테고리 데이터 (나중에 data 폴더로 빼도 됩니다)
-const CATEGORIES = [
-  { label: '화장실', code: 'TOILET', icon: '🚻' },
-  { label: '편의시설', code: 'OTHERS', icon: '📦' },
-  { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
-  { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
-  { label: '주차장', code: 'PARKING', icon: '🅿️' },
-  { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
-];
+import { CATEGORIES } from '@/utils/mapUtils';
 
 export default function MapCategoryList() {
   const { selectedCategory, setSelectedCategory, setSelectedPlace, setNavigation } = useMapStore();

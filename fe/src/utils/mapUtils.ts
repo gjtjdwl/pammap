@@ -228,3 +228,13 @@ export const moveMapToOffset = (
   // 6. 부드럽게 이동
   map.morph(newCenter, zoomLevel);
 };
+
+// 카테고리 데이터
+export const CATEGORIES = [
+  { label: '화장실', code: 'TOILET', icon: '🚻' },
+  { label: '편의시설', code: 'OTHERS', icon: '📦' },
+  { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
+  { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
+  { label: '주차장', code: 'PARKING', icon: '🅿️' },
+  { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
+];
