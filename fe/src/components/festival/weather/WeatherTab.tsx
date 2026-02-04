@@ -82,8 +82,6 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       const weather = await getWeatherNow(festivalId);
       const forecast = await getWeatherForecast(festivalId);
 
-      console.log('예보 데이터:', forecast);
-
       setFestival(festival);
       setWeatherData(weather);
       setForecast(forecast);
