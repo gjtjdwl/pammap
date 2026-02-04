@@ -4,10 +4,7 @@ import React, { useState, useEffect, useCallback, use } from 'react';
 import {
   Box,
   Typography,
-  Button,
   TextField,
-  Switch,
-  FormControlLabel,
   Paper,
   Stack,
   Table,
@@ -20,11 +17,11 @@ import {
   Chip,
   Alert,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
+import { Trash2, Pencil, ChevronRight } from 'lucide-react';
 import type { Notice } from '@/types/notice';
 import { fetchNotices, createNotice, updateNotice, deleteNotice } from '@/api/noticeApi';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface AdminNoticePageProps {
   params: Promise<{ id: string }>;
@@ -171,24 +168,34 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
   if (!mounted) return null;
 
   return (
-    <Box sx={{ pt: 2 }}>
+    <Box>
       {/* 사용자 페이지 바로가기 */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button
-          variant="outlined"
-          size="small"
+        <button
+          type="button"
           onClick={() => router.push(`/festival/${festivalId}`)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-          }}
+          className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
-          사용자 페이지 확인하기
-        </Button>
+          사용자 페이지 바로가기
+        </button>
       </Box>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>
-        공지 알람 관리
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
+        <Link
+          href={`/admin/festival/${festivalId}`}
+          className="hover:text-gray-600 transition-colors"
+        >
+          관리자센터
+        </Link>
+        <ChevronRight size={14} />
+        <span className="text-gray-700 font-medium">서비스 공지</span>
+      </nav>
+
+      <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+        서비스 공지
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        축제 관련 공지사항을 등록하고 관리합니다.
       </Typography>
 
       {error && (
@@ -206,7 +213,6 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
             borderRadius: 2,
             border: '1px solid',
             borderColor: 'divider',
-            boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
           }}
         >
           <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
@@ -228,23 +234,31 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
               onChange={(e) => setContent(e.target.value)}
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <FormControlLabel
-                control={
-                  <Switch checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-                }
-                label="즉시 활성화"
-              />
-              <Stack direction="row" spacing={1}>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                />
+                <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500" />
+                <span className="ml-3 text-sm font-medium text-gray-700">즉시 활성화</span>
+              </label>
+              <div className="flex items-center gap-2">
                 {editingNotice && (
-                  <Button variant="outlined" size="large" onClick={handleCancelEdit}>
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    className="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-blue-500 border border-blue-500 rounded-lg transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
+                  >
                     취소
-                  </Button>
+                  </button>
                 )}
-                <Button
-                  variant="contained"
-                  size="large"
+                <button
+                  type="button"
                   onClick={editingNotice ? handleUpdate : handleCreate}
                   disabled={isLoading || !title.trim() || !content.trim()}
+                  className="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading
                     ? editingNotice
@@ -253,8 +267,8 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
                     : editingNotice
                       ? '공지 수정하기'
                       : '공지 등록하기'}
-                </Button>
-              </Stack>
+                </button>
+              </div>
             </Box>
           </Stack>
         </Paper>
@@ -267,17 +281,27 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
             borderRadius: 2,
             border: '1px solid',
             borderColor: 'divider',
-            boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
           }}
         >
           <Table>
             <TableHead sx={{ bgcolor: '#f8fafc' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>상태</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>제목</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>내용</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>등록일</TableCell>
-                <TableCell sx={{ fontWeight: 700 }} align="right">
+                <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                  상태
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                  제목
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                  내용
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                  등록일
+                </TableCell>
+                <TableCell
+                  sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}
+                  align="right"
+                >
                   관리
                 </TableCell>
               </TableRow>
@@ -288,8 +312,22 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
                   <TableCell>
                     <Chip
                       label={notice.isActive ? '활성' : '비활성'}
-                      color={notice.isActive ? 'success' : 'default'}
                       size="small"
+                      sx={
+                        notice.isActive
+                          ? {
+                              bgcolor: '#dbeafe',
+                              color: '#3b82f6',
+                              fontWeight: 600,
+                              fontSize: '0.75rem',
+                            }
+                          : {
+                              bgcolor: '#f3f4f6',
+                              color: '#374151',
+                              fontWeight: 600,
+                              fontSize: '0.75rem',
+                            }
+                      }
                     />
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>{notice.title}</TableCell>
@@ -312,7 +350,7 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
                         onClick={() => handleEdit(notice)}
                         disabled={isLoading}
                       >
-                        <EditIcon fontSize="small" />
+                        <Pencil size={18} />
                       </IconButton>
                       <IconButton
                         size="small"
@@ -320,7 +358,7 @@ export default function AdminNoticePage({ params }: AdminNoticePageProps) {
                         onClick={() => handleDelete(notice.id)}
                         disabled={isLoading}
                       >
-                        <DeleteIcon fontSize="small" />
+                        <Trash2 size={18} />
                       </IconButton>
                     </Stack>
                   </TableCell>

@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
   Grid,
   Paper,
-  Button,
   Stack,
   List,
   ListItem,
@@ -15,12 +14,8 @@ import {
   Chip,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
-import MapIcon from '@mui/icons-material/Map';
-import EventIcon from '@mui/icons-material/Event';
-import StoreIcon from '@mui/icons-material/Store';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Link from 'next/link';
+import { Bell, Map, CalendarDays, Store, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 
 // 관리 중인 특정 축제 정보 인터페이스
 interface MyFestivalStats {
@@ -110,13 +105,13 @@ export default function AdminMainPage() {
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'notice':
-        return <NotificationsActiveIcon fontSize="small" />;
+        return <Bell size={16} />;
       case 'program':
-        return <EventIcon fontSize="small" />;
+        return <CalendarDays size={16} />;
       case 'booth':
-        return <StoreIcon fontSize="small" />;
+        return <Store size={16} />;
       default:
-        return <CheckCircleIcon fontSize="small" />;
+        return <CheckCircle size={16} />;
     }
   };
 
@@ -136,22 +131,29 @@ export default function AdminMainPage() {
   if (!mounted) return null;
 
   return (
-    <Box sx={{ pt: 2 }}>
+    <Box>
       {/* 사용자 페이지 바로가기 */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button
-          variant="outlined"
-          size="small"
+        <button
+          type="button"
           onClick={() => router.push(`/festival/${myFestival.id}`)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-          }}
+          className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
-          사용자 페이지 확인하기
-        </Button>
+          사용자 페이지 바로가기
+        </button>
       </Box>
+
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
+        <Link
+          href={`/admin/festival/${myFestival.id}`}
+          className="hover:text-gray-600 transition-colors"
+        >
+          관리자센터
+        </Link>
+        <ChevronRight size={14} />
+        <span className="text-gray-700 font-medium">대시보드</span>
+      </nav>
 
       {/* 상단 웰컴 섹션 */}
       <Box sx={{ mb: 4 }}>
@@ -169,57 +171,108 @@ export default function AdminMainPage() {
           <Paper
             elevation={0}
             sx={{
-              p: 3,
+              p: 2,
               borderRadius: 2,
               border: '1px solid',
               borderColor: 'divider',
-              boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+              bgcolor: 'white',
             }}
           >
-            <Typography variant="subtitle2" color="text.secondary">
-              활성화된 알림
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#ef4444' }}>
-              {myFestival.activeNotices}건
-            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Box
+                sx={{
+                  p: 1.5,
+                  borderRadius: '50%',
+                  bgcolor: '#fef3c7',
+                  color: '#f59e0b',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Bell size={24} />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                  활성화된 알림
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 700, color: '#1f2937' }}>
+                  {myFestival.activeNotices}건
+                </Typography>
+              </Box>
+            </Stack>
           </Paper>
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             elevation={0}
             sx={{
-              p: 3,
+              p: 2,
               borderRadius: 2,
               border: '1px solid',
               borderColor: 'divider',
-              boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+              bgcolor: 'white',
             }}
           >
-            <Typography variant="subtitle2" color="text.secondary">
-              남은 행사 일정
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#3b82f6' }}>
-              {myFestival.eventCount}건
-            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Box
+                sx={{
+                  p: 1.5,
+                  borderRadius: '50%',
+                  bgcolor: '#dbeafe',
+                  color: '#3b82f6',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <CalendarDays size={24} />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                  남은 행사 일정
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 700, color: '#1f2937' }}>
+                  {myFestival.eventCount}건
+                </Typography>
+              </Box>
+            </Stack>
           </Paper>
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             elevation={0}
             sx={{
-              p: 3,
+              p: 2,
               borderRadius: 2,
               border: '1px solid',
               borderColor: 'divider',
-              boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+              bgcolor: 'white',
             }}
           >
-            <Typography variant="subtitle2" color="text.secondary">
-              등록된 부스
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#10b981' }}>
-              {myFestival.boothCount}개
-            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Box
+                sx={{
+                  p: 1.5,
+                  borderRadius: '50%',
+                  bgcolor: '#d1fae5',
+                  color: '#10b981',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Store size={24} />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                  등록된 부스
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 700, color: '#1f2937' }}>
+                  {myFestival.boothCount}개
+                </Typography>
+              </Box>
+            </Stack>
           </Paper>
         </Grid>
       </Grid>
@@ -234,12 +287,11 @@ export default function AdminMainPage() {
               borderRadius: 2,
               border: '1px solid',
               borderColor: 'divider',
-              boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
               height: '100%',
             }}
           >
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-              📅 오늘의 프로그램
+              오늘의 프로그램
             </Typography>
             <List dense>
               {todayPrograms.map((program) => (
@@ -254,7 +306,7 @@ export default function AdminMainPage() {
                   }}
                 >
                   <ListItemIcon sx={{ minWidth: 40 }}>
-                    <AccessTimeIcon fontSize="small" color="action" />
+                    <Clock size={20} color="#6b7280" />
                   </ListItemIcon>
                   <ListItemText
                     primary={
@@ -271,14 +323,13 @@ export default function AdminMainPage() {
                 </ListItem>
               ))}
             </List>
-            <Button
-              fullWidth
-              size="small"
+            <button
+              type="button"
               onClick={() => router.push(`/admin/festival/${myFestival.id}/programs`)}
-              sx={{ mt: 2 }}
+              className="w-full mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-blue-500 rounded-lg transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
             >
               전체 일정 보기
-            </Button>
+            </button>
           </Paper>
         </Grid>
 
@@ -303,7 +354,6 @@ export default function AdminMainPage() {
                       borderRadius: 2,
                       border: '1px solid',
                       borderColor: 'divider',
-                      boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
                       transition: 'all 0.2s',
                       '&:hover': {
                         transform: 'translateY(-4px)',
@@ -313,7 +363,7 @@ export default function AdminMainPage() {
                     }}
                     onClick={() => router.push(`/admin/festival/${myFestival.id}`)}
                   >
-                    <NotificationsActiveIcon sx={{ fontSize: 40, color: '#f59e0b' }} />
+                    <Bell size={40} color="#f59e0b" />
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       알림 관리
                     </Typography>
@@ -339,7 +389,6 @@ export default function AdminMainPage() {
                       borderRadius: 2,
                       border: '1px solid',
                       borderColor: 'divider',
-                      boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
                       transition: 'all 0.2s',
                       '&:hover': {
                         transform: 'translateY(-4px)',
@@ -349,7 +398,7 @@ export default function AdminMainPage() {
                     }}
                     onClick={() => router.push(`/admin/festival/${myFestival.id}/programs`)}
                   >
-                    <EventIcon sx={{ fontSize: 40, color: '#3b82f6' }} />
+                    <CalendarDays size={40} color="#3b82f6" />
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       프로그램
                     </Typography>
@@ -375,7 +424,6 @@ export default function AdminMainPage() {
                       borderRadius: 2,
                       border: '1px solid',
                       borderColor: 'divider',
-                      boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
                       transition: 'all 0.2s',
                       '&:hover': {
                         transform: 'translateY(-4px)',
@@ -385,7 +433,7 @@ export default function AdminMainPage() {
                     }}
                     onClick={() => router.push(`/admin/festival/${myFestival.id}/booths`)}
                   >
-                    <StoreIcon sx={{ fontSize: 40, color: '#10b981' }} />
+                    <Store size={40} color="#10b981" />
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       부스 관리
                     </Typography>
@@ -411,7 +459,6 @@ export default function AdminMainPage() {
                       borderRadius: 2,
                       border: '1px solid',
                       borderColor: 'divider',
-                      boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
                       transition: 'all 0.2s',
                       '&:hover': {
                         transform: 'translateY(-4px)',
@@ -421,7 +468,7 @@ export default function AdminMainPage() {
                     }}
                     onClick={() => router.push(`/admin/festival/${myFestival.id}/map`)}
                   >
-                    <MapIcon sx={{ fontSize: 40, color: '#6366f1' }} />
+                    <Map size={40} color="#6366f1" />
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       지도 설정
                     </Typography>
@@ -445,11 +492,10 @@ export default function AdminMainPage() {
                 borderRadius: 2,
                 border: '1px solid',
                 borderColor: 'divider',
-                boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-                📊 최근 활동
+                최근 활동
               </Typography>
               <List dense>
                 {recentActivities.map((activity) => (

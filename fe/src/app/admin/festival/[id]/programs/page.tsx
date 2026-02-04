@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
-  Button,
   TextField,
   Paper,
   Stack,
@@ -20,18 +19,17 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  FormControlLabel,
-  Switch,
   Card,
   CardContent,
   Grid,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import AddIcon from '@mui/icons-material/Add';
+import { Trash2, Pencil, Upload, Plus, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 export default function AdminProgramPage() {
+  const params = useParams();
+  const festivalId = params?.id as string;
   const [mounted, setMounted] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [openOCRDialog, setOpenOCRDialog] = useState(false);
@@ -71,24 +69,38 @@ export default function AdminProgramPage() {
     <Box>
       {/* 상단 버튼 섹션 */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button
-          variant="outlined"
-          size="small"
-          sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+        <button
+          type="button"
+          className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
-          사용자 페이지 확인하기
-        </Button>
+          사용자 페이지 바로가기
+        </button>
       </Box>
 
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>
-        프로그램 타임테이블 관리
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
+        <Link
+          href={`/admin/festival/${festivalId}`}
+          className="hover:text-gray-600 transition-colors"
+        >
+          관리자센터
+        </Link>
+        <ChevronRight size={14} />
+        <span className="text-gray-700 font-medium">프로그램 운영</span>
+      </nav>
+
+      <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+        프로그램 운영
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        축제 프로그램 타임테이블을 등록하고 관리합니다.
       </Typography>
 
       {/* OCR 업로드 섹션 (정적) */}
       <Card sx={{ mb: 4, bgcolor: '#f8fafc', boxShadow: 'none', border: '1px solid #e2e8f0' }}>
         <CardContent>
           <Stack direction="row" spacing={2} alignItems="center">
-            <UploadFileIcon sx={{ fontSize: 40, color: '#6366f1' }} />
+            <Upload size={40} color="#6366f1" />
             <Box sx={{ flex: 1 }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 타임테이블 이미지 업로드 (OCR)
@@ -97,10 +109,11 @@ export default function AdminProgramPage() {
                 타임테이블 이미지를 업로드하면 자동으로 프로그램 일정을 인식합니다
               </Typography>
             </Box>
-            <Button variant="contained" component="label" startIcon={<UploadFileIcon />}>
+            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
+              <Upload size={18} />
               이미지 업로드
               <input type="file" hidden accept="image/*" />
-            </Button>
+            </label>
           </Stack>
         </CardContent>
       </Card>
@@ -110,9 +123,14 @@ export default function AdminProgramPage() {
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
           등록된 프로그램 ({dummyPrograms.length})
         </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenDialog(true)}>
+        <button
+          type="button"
+          onClick={() => setOpenDialog(true)}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
+        >
+          <Plus size={18} />
           직접 등록
-        </Button>
+        </button>
       </Box>
 
       {/* 테이블 섹션 */}
@@ -120,12 +138,25 @@ export default function AdminProgramPage() {
         <Table>
           <TableHead sx={{ bgcolor: '#f8fafc' }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700 }}>상태</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>날짜</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>시간</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>제목</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>장소</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="right">
+              <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                상태
+              </TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                날짜
+              </TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                시간
+              </TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                제목
+              </TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}>
+                장소
+              </TableCell>
+              <TableCell
+                sx={{ fontWeight: 600, color: '#9ca3af', fontSize: '0.75rem' }}
+                align="center"
+              >
                 관리
               </TableCell>
             </TableRow>
@@ -136,8 +167,22 @@ export default function AdminProgramPage() {
                 <TableCell>
                   <Chip
                     label={program.status === 'UPCOMING' ? '예정' : '진행중'}
-                    color={program.status === 'UPCOMING' ? 'primary' : 'success'}
                     size="small"
+                    sx={
+                      program.status === 'ONGOING'
+                        ? {
+                            bgcolor: '#dbeafe',
+                            color: '#3b82f6',
+                            fontWeight: 600,
+                            fontSize: '0.75rem',
+                          }
+                        : {
+                            bgcolor: '#f3f4f6',
+                            color: '#374151',
+                            fontWeight: 600,
+                            fontSize: '0.75rem',
+                          }
+                    }
                   />
                 </TableCell>
                 <TableCell>{program.date}</TableCell>
@@ -151,10 +196,10 @@ export default function AdminProgramPage() {
                 <TableCell align="right">
                   <Stack direction="row" spacing={1} justifyContent="flex-end">
                     <IconButton size="small" color="primary">
-                      <EditIcon fontSize="small" />
+                      <Pencil size={18} />
                     </IconButton>
                     <IconButton size="small" color="error">
-                      <DeleteIcon fontSize="small" />
+                      <Trash2 size={18} />
                     </IconButton>
                   </Stack>
                 </TableCell>
@@ -172,7 +217,11 @@ export default function AdminProgramPage() {
             <TextField label="제목" fullWidth placeholder="프로그램 명을 입력하세요" />
             <TextField label="설명" fullWidth multiline rows={2} />
             <TextField label="날짜" type="date" fullWidth InputLabelProps={{ shrink: true }} />
-            <FormControlLabel control={<Switch />} label="종일 진행" />
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" className="sr-only peer" />
+              <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500" />
+              <span className="ml-3 text-sm font-medium text-gray-700">종일 진행</span>
+            </label>
             <Grid container spacing={2}>
               <Grid size={{ xs: 6 }}>
                 <TextField
@@ -200,12 +249,20 @@ export default function AdminProgramPage() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
-          <Button onClick={() => setOpenDialog(false)} color="inherit">
+          <button
+            type="button"
+            onClick={() => setOpenDialog(false)}
+            className="px-4 py-2 text-sm font-medium text-gray-700 rounded-lg transition-colors duration-150 hover:bg-gray-100 focus:outline-none"
+          >
             취소
-          </Button>
-          <Button variant="contained" onClick={() => setOpenDialog(false)}>
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenDialog(false)}
+            className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
+          >
             저장하기
-          </Button>
+          </button>
         </DialogActions>
       </Dialog>
     </Box>
