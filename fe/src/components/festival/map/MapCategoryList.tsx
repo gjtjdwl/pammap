@@ -1,26 +1,18 @@
 'use client';
 
 import { useMapStore } from '@/store/useMapStore';
-
-// 카테고리 데이터 (나중에 data 폴더로 빼도 됩니다)
-const CATEGORIES = [
-  { label: '화장실', code: 'TOILET', icon: '🚻' },
-  { label: '편의시설', code: 'OTHERS', icon: '📦' },
-  { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
-  { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
-  { label: '주차장', code: 'PARKING', icon: '🅿️' },
-  { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
-];
+import { CATEGORIES } from '@/utils/mapUtils';
 
 export default function MapCategoryList() {
-  const { selectedCategory, setSelectedCategory, setSelectedPlace } = useMapStore();
+  const { selectedCategory, setSelectedCategory, setSelectedPlace, setNavigation } = useMapStore();
 
   const handleCategoryClick = (code: string) => {
     if (selectedCategory === code) {
       setSelectedCategory(null);
     } else {
       setSelectedCategory(code);
-      setSelectedPlace(null); // 지도의 핀을 보게 하기 위해 상세 창 닫기
+      setSelectedPlace(null);
+      setNavigation(null);
     }
   };
 
@@ -36,7 +28,7 @@ export default function MapCategoryList() {
               flex items-center gap-1 px-4 py-2 rounded-full shadow-md text-sm font-bold whitespace-nowrap transition-all active:scale-95
               ${
                 selectedCategory === cat.code
-                  ? 'bg-blue-600 text-white ring-2 ring-blue-300'
+                  ? 'bg-blue-500 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }
             `}

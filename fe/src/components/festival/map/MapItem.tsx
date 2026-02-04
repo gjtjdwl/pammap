@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
+import { getMarkerContent, getAnchorPoint, moveMapToOffset } from '@/utils/mapUtils';
 import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
@@ -30,7 +30,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setZones,
     facilities,
     setFacilities,
-    setRoutePath,
+    setNavigation,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -94,7 +94,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     zones,
     labelMarkersRef,
     setSelectedPlace,
-    setRoutePath,
+    setNavigation,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
@@ -108,6 +108,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     map,
     facilities: visibleFacilities,
     setSelectedPlace,
+    setNavigation,
   });
 
   // 선택된 장소 변경 시 스타일 업데이트
@@ -132,8 +133,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
       marker.setZIndex(zIndex);
     });
 
+    // 2. [핵심] 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
     if (selectedPlace) {
-      map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
+      moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
   }, [selectedPlace, map]);
   useDrawRoute();
