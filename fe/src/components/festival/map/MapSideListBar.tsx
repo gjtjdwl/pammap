@@ -3,10 +3,10 @@ import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import BottomSheet from '@/components/common/BottomSheet';
 
-// [변경] 분리한 컴포넌트들을 sheetContent 폴더에서 가져옵니다.
 import PlaceList from './sheetContent/PlaceList';
 import PlaceDetail from './sheetContent/PlaceDetail';
 import RouteNavigation from './sheetContent/NavigationDetail';
+import SearchList from './sheetContent/SearchList';
 
 export default function MapSideListBar() {
   const {
@@ -16,12 +16,22 @@ export default function MapSideListBar() {
     setSelectedCategory,
     navigation,
     setNavigation,
+    searchKeyword, // store에서 가져옴
+    setSearchKeyword,
   } = useMapStore();
 
   const [isOpen, setIsOpen] = useState(false);
 
   // 뷰 모드 결정 (Nav > Detail > List 순서)
-  const viewMode = navigation ? 'NAV' : selectedPlace ? 'DETAIL' : selectedCategory ? 'LIST' : null;
+  const viewMode = navigation
+    ? 'NAV'
+    : searchKeyword
+      ? 'SEARCH'
+      : selectedPlace
+        ? 'DETAIL'
+        : selectedCategory
+          ? 'LIST'
+          : null;
 
   // 모드에 따라 시트 열림 상태 및 높이(snap) 조절
   useEffect(() => {
@@ -40,6 +50,7 @@ export default function MapSideListBar() {
       setSelectedPlace(null);
       setSelectedCategory(null);
       setNavigation(null);
+      setSearchKeyword('');
     }, 300);
   };
 
@@ -74,6 +85,7 @@ export default function MapSideListBar() {
         {viewMode === 'NAV' && <RouteNavigation />}
         {viewMode === 'DETAIL' && <PlaceDetail />}
         {viewMode === 'LIST' && <PlaceList />}
+        {viewMode === 'SEARCH' && <SearchList />}
       </div>
     </BottomSheet>
   );
