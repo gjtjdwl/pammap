@@ -8,7 +8,7 @@ import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
-import { FacilityDataType, SpotType } from '@/data/mapData';
+import { SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
@@ -103,15 +103,12 @@ export default function MapItem({ festivalId }: MapItemProps) {
     return facilities.filter((f) => f.category === selectedCategory);
   }, [selectedCategory, facilities]);
 
-  const handleSelectPlace = (place: FacilityDataType) => {
-    setSelectedPlace(place);
-    setNavigation(null);
-  };
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
     map,
     facilities: visibleFacilities,
-    onMarkerClick: handleSelectPlace,
+    setSelectedPlace,
+    setNavigation,
   });
 
   // 선택된 장소 변경 시 스타일 업데이트
@@ -137,12 +134,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
     });
 
     if (selectedPlace) {
-      map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
+      const targetPos = new naver.maps.LatLng(selectedPlace.latitude, selectedPlace.longitude);
+      map.morph(targetPos, 16);
     }
   }, [selectedPlace, map]);
-
   useDrawRoute();
-
   return (
     <>
       <Script
