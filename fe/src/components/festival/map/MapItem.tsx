@@ -206,7 +206,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
 
       <div className="relative w-full h-full">
         {/* [추가] 검색바: 최상단 배치 (z-index 높게) */}
-        <div className="absolute top-4 left-4 right-4 z-[110]">
+        <div className="absolute top-4 left-4 right-4 z-[1100]">
           <div className="bg-white rounded-full shadow-md">
             {/* 기존 SearchBar 컴포넌트 재사용 */}
             <SearchBar placeholder="시설물 검색 (예: 화장실, 푸드트럭)" onSearch={handleSearch} />

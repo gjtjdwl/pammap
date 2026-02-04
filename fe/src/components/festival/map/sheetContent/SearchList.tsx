@@ -66,10 +66,9 @@ export default function SearchList() {
         'FIRST_AID',
         'WHEELCHAIR_RENTAL',
         'NURSING_ROOM',
-        'BOOTH',
       ].includes(result.category)
         ? (result.category as FacilityDataType['category'])
-        : 'OTHERS',
+        : 'BOOTH',
       content: result.description || '',
       startTime: '', // 검색 결과에서 제공되지 않는 경우 빈 값
       endTime: '',
