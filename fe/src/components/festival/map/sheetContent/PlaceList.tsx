@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMapStore } from '@/store/useMapStore';
-import { getDistance, formatDistance } from '@/utils/mapUtils';
+import { getDistance, formatDistance, moveMapToOffset } from '@/utils/mapUtils';
 import { CATEGORIES } from '@/utils/mapUtils';
 export default function PlaceList() {
-  const { facilities, selectedCategory, myLocation, setSelectedPlace } = useMapStore();
+  const { facilities, selectedCategory, myLocation, setSelectedPlace, map } = useMapStore();
 
   // 정렬 로직
   const sortedList = useMemo(() => {
@@ -26,6 +26,16 @@ export default function PlaceList() {
   const categoryLabel = useMemo(() => {
     const target = CATEGORIES.find((cat) => cat.code === selectedCategory);
     return target ? target.label : selectedCategory; // 없으면 코드를 그대로 출력 (Fallback)
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    // 지도가 있고, 내 위치가 있고, 갈 수 있는 장소가 있다면
+    if (map && myLocation && sortedList.length > 0) {
+      const nearestPlace = sortedList[0]; // 정렬된 첫 번째가 곧 가장 가까운 곳
+
+      // 화면 상단으로 이동 (바텀시트 고려)
+      moveMapToOffset(map, nearestPlace.latitude, nearestPlace.longitude);
+    }
   }, [selectedCategory]);
 
   return (
