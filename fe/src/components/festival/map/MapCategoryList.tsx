@@ -36,7 +36,7 @@ export default function MapCategoryList() {
               flex items-center gap-1 px-4 py-2 rounded-full shadow-md text-sm font-bold whitespace-nowrap transition-all active:scale-95
               ${
                 selectedCategory === cat.code
-                  ? 'bg-blue-600 text-white ring-2 ring-blue-300'
+                  ? 'bg-blue-500 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }
             `}
