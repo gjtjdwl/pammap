@@ -1,5 +1,5 @@
 import { Program } from '@/data/festivalDataType';
-import { FacilityDataType, ZoneDataType } from '@/data/mapData';
+import { FacilityDataType, SearchResultType, ZoneDataType } from '@/data/mapData';
 import { AxiosInstance } from 'axios';
 import api from '@/api/axios';
 
@@ -32,6 +32,16 @@ const mapApi = (api: AxiosInstance) => ({
       `/festivals/${festivalId}/map/facilities`,
       {
         params: { category },
+      },
+    );
+    return response.data.data;
+  },
+
+  search: async (festivalId: number, keyword: string): Promise<SearchResultType[]> => {
+    const response = await api.get<ApiResponse<SearchResultType[]>>(
+      `/festivals/${festivalId}/search`,
+      {
+        params: { keyword },
       },
     );
     return response.data.data;

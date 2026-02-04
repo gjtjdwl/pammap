@@ -36,28 +36,12 @@ export interface FacilityDataType {
   longitude: number;
   latitude: number;
 }
-
-export interface FestivalLocation {
+export interface SearchResultType {
+  type: string;
   id: number;
   name: string;
-  category: string;
-  lat: number;
-  lng: number;
-  isWeekendOnly?: boolean;
-}
-
-export interface FestivalZone {
-  id: number;
-  name: string;
-  coordinates: number[][] | number[][][];
-}
-
-export interface FestivalMapData {
-  festivalId: string;
-  roadData: FestivalZone[];
-  bridgeData: FestivalZone[];
-  streetData: FestivalZone[];
-  parkingData: FestivalZone[];
-  icePanel: FestivalZone[];
-  locationData: FestivalLocation[];
+  description: string;
+  latitude: number;
+  longitude: number;
+  category: string; // 예: "음식", "체험" 등
 }
