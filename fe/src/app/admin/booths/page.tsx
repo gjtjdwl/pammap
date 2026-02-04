@@ -25,11 +25,12 @@ import {
 } from '@mui/material';
 import { Trash2, Pencil, Upload, Plus, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 export default function AdminProgramPage() {
   const params = useParams();
   const festivalId = params?.id as string;
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [openOCRDialog, setOpenOCRDialog] = useState(false);
@@ -71,6 +72,7 @@ export default function AdminProgramPage() {
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
+          onClick={() => router.push(`/festival/${festivalId}/programs`)}
           className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
           사용자 페이지 바로가기
