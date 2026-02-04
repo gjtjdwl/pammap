@@ -1,13 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import FestivalBadge from '../main/FestivalBadge';
+import { TopFestival } from '@/types/topFestival';
 
-export default function FestivalCard() {
+interface FestivalCardProps {
+  festival: TopFestival;
+}
+
+export default function FestivalCard({ festival }: FestivalCardProps) {
   const router = useRouter();
 
   const handleClick = () => {
-    router.push(`/festival/3`); // [TODO] API 연동 시 동적 id로 변경 필요
+    router.push(`/festival/${festival.id}`);
   };
 
   return (
@@ -16,21 +20,13 @@ export default function FestivalCard() {
       className="flex cursor-pointer justify-between rounded-xl bg-white p-4 shadow-sm"
     >
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-semibold">얼음나라화천 산천어축제</h3>
+        <h3 className="text-sm font-semibold">{festival.name}</h3>
 
         <p className="text-xs text-gray-600">
-          기간 <br />
-          2026.01.10. ~ 2026.02.01.
+          {festival.startDate} ~ {festival.endDate}
         </p>
 
-        <p className="text-xs text-gray-600">
-          장소 <br />
-          강원특별자치도 화천군
-        </p>
-      </div>
-
-      <div className="relative h-[84px] w-[64px] rounded-lg bg-gray-200">
-        <FestivalBadge />
+        <p className="text-xs text-gray-600">{festival.address}</p>
       </div>
     </div>
   );
