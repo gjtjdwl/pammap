@@ -2,8 +2,6 @@ package com.ssafy.festival.festival.domain.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-
 public enum WeatherCategory {
 
     // ===== 단기예보 =====
@@ -26,9 +24,7 @@ public enum WeatherCategory {
             return WeatherCategory.valueOf(value);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                    "Unsupported weather category from KMA: " + value
-            );
+                    "Unsupported weather category from KMA: " + value);
         }
     }
 }
-

@@ -1,5 +1,7 @@
 package com.ssafy.festival.festival.controller;
 
+import com.ssafy.festival.ai.dto.AiProgramDto;
+import com.ssafy.festival.ai.service.FestivalAIService;
 import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import com.ssafy.festival.festival.domain.enums.ProvinceType;
@@ -13,11 +15,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -29,6 +32,26 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FestivalController {
         private final FestivalService festivalService;
+        private final FestivalAIService festivalAIService;
+
+        @PostMapping(value = "/{festivalId}/programs/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @Operation(summary = "이미지에서 프로그램 추출", description = "이미지 파일을 받아 AI로 프로그램 정보를 추출합니다. (저장되지 않음)")
+        public ResponseEntity<ApiResult<Object>> extractPrograms(
+                        @PathVariable(name = "festivalId") Long festivalId,
+                        @RequestParam(name = "file") MultipartFile file) {
+                return ResponseEntity.ok(ApiResult.success(festivalAIService.extractSchedule(festivalId, file)));
+        }
+
+        @PostMapping("/{festivalId}/programs")
+        @Operation(summary = "프로그램 목록 저장", description = "검토된 프로그램 목록을 DB에 저장합니다.")
+        public ResponseEntity<ApiResult<Object>> savePrograms(
+                        @PathVariable(name = "festivalId") Long festivalId,
+                        @RequestBody List<AiProgramDto> programs) {
+                // We need to map DTO back to Entity and save.
+                // Creating a new method in FestivalService for this.
+                festivalService.savePrograms(festivalId, programs);
+                return ResponseEntity.ok(ApiResult.success("Programs saved successfully"));
+        }
 
         @GetMapping("")
         @Operation(summary = "자치도로 축제 필터", description = "자치도 값을 query parameter로 전달 시 해당하는 축제 목록 반환 (확장성을 위해 목록을 반환하도록 개발)")
@@ -100,9 +123,9 @@ public class FestivalController {
                         @RequestBody List<FestivalZoneCreateRequest> request) {
                 festivalService.createFestivalZonesById(festivalId, request);
                 return ResponseEntity.created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .build()
-                        .toUri()).body(ApiResult.success(null));
+                                .fromCurrentRequest()
+                                .build()
+                                .toUri()).body(ApiResult.success(null));
         }
 
         @PutMapping("/{festivalId}/map/zones/{zoneId}")
@@ -116,9 +139,9 @@ public class FestivalController {
                         @RequestBody List<FestivalZoneModifyRequest> request) {
                 festivalService.modifyFestivalZoneSpotsByZoneId(festivalId, zoneId, request);
                 return ResponseEntity.created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .build()
-                        .toUri()).body(ApiResult.success(null));
+                                .fromCurrentRequest()
+                                .build()
+                                .toUri()).body(ApiResult.success(null));
         }
 
         @DeleteMapping("/{festivalId}/map/zones")
@@ -153,9 +176,9 @@ public class FestivalController {
                         @RequestBody List<FestivalFacilityCreateRequest> request) {
                 festivalService.createFestivalFacilities(festivalId, request);
                 return ResponseEntity.created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .build()
-                        .toUri()).body(ApiResult.success(null));
+                                .fromCurrentRequest()
+                                .build()
+                                .toUri()).body(ApiResult.success(null));
         }
 
         @PutMapping("/{festivalId}/map/facilities/{facilityId}")
@@ -169,9 +192,9 @@ public class FestivalController {
                         @RequestBody FestivalFacilityModifyRequest request) {
                 festivalService.modifyFestivalFacility(festivalId, facilityId, request);
                 return ResponseEntity.created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .build()
-                        .toUri()).body(ApiResult.success(null));
+                                .fromCurrentRequest()
+                                .build()
+                                .toUri()).body(ApiResult.success(null));
         }
 
         @DeleteMapping("/{festivalId}/map/facilities")
@@ -203,7 +226,7 @@ public class FestivalController {
         @Parameter(name = "festivalId", description = "축제 ID")
         @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFutureWeatherResponse.class))))
         public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
-                @PathVariable(required = true, name = "festivalId") Long festivalId) {
+                        @PathVariable(required = true, name = "festivalId") Long festivalId) {
                 LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
                 return ResponseEntity.ok(ApiResult.success(festivalService.getFutureFestivalWeather(festivalId, date)));
         }
@@ -215,6 +238,7 @@ public class FestivalController {
         public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
                         @PathVariable(required = true, name = "festivalId") Long festivalId) {
                 LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
-                return ResponseEntity.ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
+                return ResponseEntity
+                                .ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
         }
 }
