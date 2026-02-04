@@ -25,10 +25,10 @@ export default function MapSideListBar() {
   // 뷰 모드 결정 (Nav > Detail > List 순서)
   const viewMode = navigation
     ? 'NAV'
-    : searchKeyword
-      ? 'SEARCH'
-      : selectedPlace
-        ? 'DETAIL'
+    : selectedPlace // [수정] 상세 정보(DETAIL)가 검색(SEARCH)보다 우선
+      ? 'DETAIL'
+      : searchKeyword
+        ? 'SEARCH'
         : selectedCategory
           ? 'LIST'
           : null;
