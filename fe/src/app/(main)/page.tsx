@@ -1,14 +1,20 @@
+'use client';
+
 import FestivalList from '@/components/main/FestivalList';
 import FilterButton from '@/components/common/FilterButton';
 import SearchBar from '@/components/common/SearchBar';
 
-import { TrendingUp } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
+import { TrendingUp } from 'lucide-react';
+import { searchFestivals } from '@/api/festivalSearchApi';
 
 export default function HomePage() {
   return (
     <main className="min-h-screen px-6 py-6 bg-gray-50">
-      <SearchBar />
+      <SearchBar
+        placeholder="축제 이름을 검색해 보세요"
+        onSearch={(keyword) => searchFestivals({ keyword })}
+      />
 
       <div className="mb-6 flex gap-2">
         <FilterButton label="지역" />
