@@ -30,7 +30,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setZones,
     facilities,
     setFacilities,
-    setRoutePath,
+    setNavigation,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -94,7 +94,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     zones,
     labelMarkersRef,
     setSelectedPlace,
-    setRoutePath,
+    setNavigation,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
