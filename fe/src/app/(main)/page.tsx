@@ -4,7 +4,7 @@ import SearchBar from '@/components/common/SearchBar';
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-6">
+    <main className="min-h-screen bg-gray-50 px-6 py-6">
       <SearchBar />
 
       <div className="mb-6 flex gap-2">
