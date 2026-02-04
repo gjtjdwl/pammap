@@ -1,7 +1,11 @@
 // src/api/programApi.ts
 
 import api from '@/api/axios';
-import type { FestivalProgramResponse } from '@/types/program';
+import type {
+  FestivalProgramResponse,
+  CreateProgramRequest,
+  OCRProgramResult,
+} from '@/types/program';
 
 interface ProgramApiResponse<T> {
   status: string;
@@ -26,4 +30,30 @@ export const getPrograms = async (
     console.error('프로그램 조회 실패:', error);
     return [];
   }
+};
+
+// OCR 이미지에서 프로그램 추출
+export const extractPrograms = async (
+  festivalId: string,
+  file: File,
+): Promise<OCRProgramResult[]> => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const res = await api.post<ProgramApiResponse<OCRProgramResult[]>>(
+    `/festivals/${festivalId}/programs/extract`,
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    },
+  );
+  return res.data.data;
+};
+
+// 프로그램 목록 저장
+export const createPrograms = async (
+  festivalId: string,
+  programs: CreateProgramRequest[],
+): Promise<void> => {
+  await api.post(`/festivals/${festivalId}/programs`, programs);
 };
