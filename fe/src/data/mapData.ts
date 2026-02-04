@@ -11,6 +11,7 @@ export interface SpotType {
 }
 // 편의시설 데이터
 export interface FacilityDataType {
+  id: number;
   name: string;
   category:
     | 'TOILET'
@@ -22,6 +23,8 @@ export interface FacilityDataType {
     | 'WHEELCHAIR_RENTAL'
     | 'NURSING_ROOM'
     | 'BOOTH';
+
+  // 부스 전용 상세 카테고리
   content: string; // 안내 문구 (예: "무료 주차 가능")
 
   // 날짜/시간 포맷
