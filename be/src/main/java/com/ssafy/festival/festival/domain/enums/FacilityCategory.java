@@ -6,5 +6,7 @@ public enum FacilityCategory {
     REST_AREA,
     INFORMATION_CENTER,
     FIRST_AID,
+    WHEELCHAIR_RENTAL,
+    NURSING_ROOM,
     OTHERS
 }
