@@ -13,14 +13,15 @@ const CATEGORIES = [
 ];
 
 export default function MapCategoryList() {
-  const { selectedCategory, setSelectedCategory, setSelectedPlace } = useMapStore();
+  const { selectedCategory, setSelectedCategory, setSelectedPlace, setNavigation } = useMapStore();
 
   const handleCategoryClick = (code: string) => {
     if (selectedCategory === code) {
       setSelectedCategory(null);
     } else {
       setSelectedCategory(code);
-      setSelectedPlace(null); // 지도의 핀을 보게 하기 위해 상세 창 닫기
+      setSelectedPlace(null);
+      setNavigation(null);
     }
   };
 
