@@ -21,6 +21,8 @@ interface TmapResponse {
       index: number;
       name: string;
       description: string;
+      totalDistance?: number;
+      totalTime?: number;
     };
   }>;
 }

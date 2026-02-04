@@ -9,12 +9,14 @@ interface UseMarkerManagerProps {
   map: naver.maps.Map | null;
   facilities: FacilityDataType[]; // 필터링된 시설 목록
   setSelectedPlace: (place: FacilityDataType | null) => void;
+  setNavigation: (nav: any | null) => void;
 }
 
 export default function useMarkerManager({
   map,
   facilities,
   setSelectedPlace,
+  setNavigation,
 }: UseMarkerManagerProps) {
   // 이 훅 내부에서 마커들을 관리함
   const markersRef = useRef<CustomMarker[]>([]);
@@ -38,10 +40,6 @@ export default function useMarkerManager({
       // 좌표 유효성 체크
       if (!place.latitude || !place.longitude) return;
 
-      const isBigCategory = ['화장실', '흡연실', '매점', '식당'].some((k) =>
-        place.category.includes(k),
-      );
-
       const marker: CustomMarker = new naver.maps.Marker({
         position: new naver.maps.LatLng(place.latitude, place.longitude),
         map: map,
@@ -57,6 +55,7 @@ export default function useMarkerManager({
       // 클릭 이벤트
       naver.maps.Event.addListener(marker, 'click', () => {
         setSelectedPlace(place);
+        setNavigation(null);
       });
 
       newMarkers.push(marker);
