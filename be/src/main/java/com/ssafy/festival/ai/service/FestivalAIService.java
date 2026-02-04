@@ -1,10 +1,10 @@
 package com.ssafy.festival.ai.service;
 
 import com.ssafy.festival.ai.dto.ExtractionResponse;
+import com.ssafy.festival.config.AiProperties;
 import com.ssafy.festival.ai.dto.AiProgramDto;
 import com.ssafy.festival.global.exception.CustomException;
 import com.ssafy.festival.global.exception.ErrorCode;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -16,9 +16,9 @@ public class FestivalAIService {
 
     private final RestClient restClient;
 
-    public FestivalAIService(@Value("${app.ai.base-url}") String baseUrl) {
+    public FestivalAIService(AiProperties aiProperties) {
         this.restClient = RestClient.builder()
-                .baseUrl(baseUrl)
+                .baseUrl(aiProperties.getBaseUrl())
                 .build();
     }
 
