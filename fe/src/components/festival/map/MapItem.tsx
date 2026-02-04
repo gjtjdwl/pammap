@@ -13,6 +13,7 @@ import { FacilityDataType, SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
+import SearchBar from '@/components/common/SearchBar';
 interface MapItemProps {
   festivalId: string;
 }
@@ -27,11 +28,13 @@ export default function MapItem({ festivalId }: MapItemProps) {
     selectedPlace,
     setSelectedPlace,
     selectedCategory,
+    setSelectedCategory,
     zones,
     setZones,
     facilities,
     setFacilities,
     setNavigation,
+    setSearchKeyword,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -118,9 +121,26 @@ export default function MapItem({ festivalId }: MapItemProps) {
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
   const visibleFacilities = useMemo(() => {
-    if (!selectedCategory) return []; // ★ 선택 안 되면 빈 배열 반환 (마커 숨김)
-    return facilities.filter((f) => f.category === selectedCategory);
-  }, [selectedCategory, facilities]);
+    // 1. 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
+    let filtered = selectedCategory
+      ? facilities.filter((f) => f.category === selectedCategory)
+      : [];
+
+    // 2. [검색 결과 마커 표시 버그 수정]
+    // 선택된 장소(selectedPlace)가 있고, filtered 목록에 없다면 추가해서 그려줘야 함.
+    // (검색 결과는 facilities 목록에 없을 수 있기 때문)
+    if (selectedPlace) {
+      const exists = filtered.find(
+        (f) => f.id === selectedPlace.id && f.category === selectedPlace.category,
+      );
+      if (!exists) {
+        // 불변성 유지하며 추가
+        filtered = [...filtered, selectedPlace];
+      }
+    }
+
+    return filtered;
+  }, [selectedCategory, facilities, selectedPlace]);
 
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
@@ -156,12 +176,26 @@ export default function MapItem({ festivalId }: MapItemProps) {
       marker.setZIndex(zIndex);
     });
 
-    // 2. [핵심] 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
+    // 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
     if (selectedPlace) {
       moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
   }, [selectedPlace, map]);
+
   useDrawRoute();
+
+  const handleSearch = (keyword: string) => {
+    if (keyword) {
+      // 검색 시 다른 상태 초기화 (검색 결과만 깔끔하게 보기 위함)
+      setSelectedCategory(null);
+      setSelectedPlace(null);
+      setNavigation(null);
+      setSearchKeyword(keyword);
+    } else {
+      setSearchKeyword('');
+    }
+  };
+
   return (
     <>
       <Script
@@ -171,7 +205,18 @@ export default function MapItem({ festivalId }: MapItemProps) {
       />
 
       <div className="relative w-full h-full">
-        <MapCategoryList />
+        {/* [추가] 검색바: 최상단 배치 (z-index 높게) */}
+        <div className="absolute top-4 left-4 right-4 z-[110]">
+          <div className="bg-white rounded-full shadow-md">
+            {/* 기존 SearchBar 컴포넌트 재사용 */}
+            <SearchBar placeholder="시설물 검색 (예: 화장실, 푸드트럭)" onSearch={handleSearch} />
+          </div>
+        </div>
+
+        {/* 카테고리 리스트: 검색바 아래로 위치 조정 (top-4 -> top-20 등) */}
+        <div className="absolute top-14 left-0 w-full z-[100]">
+          <MapCategoryList />
+        </div>
 
         <div ref={mapElement} className="w-full h-full outline-none" />
         {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
