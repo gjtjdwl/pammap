@@ -1,0 +1,74 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('도커 이미지 빌드') {
+            steps {
+                sh '''
+                cd ai
+                docker build -t festival-ai .
+                '''
+            }
+        }
+
+        stage('도커 이미지 푸시') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'DOCKER_PW', variable: 'DOCKER_PW'),
+                    string(credentialsId: 'DOCKER_ID', variable: 'DOCKER_ID')
+                ]) {
+                    sh '''
+                        docker login -u $DOCKER_ID -p $DOCKER_PW
+                        docker tag festival-ai:latest $DOCKER_ID/festival-ai:latest
+                        docker push $DOCKER_ID/festival-ai:latest
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('원격 서버 배포') {
+            steps {
+                withCredentials([
+                            string(credentialsId: 'SSAFY_SERVER', variable: 'SSAFY_SERVER')
+                ]){
+                    sshagent(credentials: ['ssafy_server']) {
+                        sh '''
+                            ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
+                                cd /home/ubuntu &&
+                                sudo docker compose -f docker-compose-ai.yml down &&
+                                sudo docker compose -f docker-compose-ai.yml pull &&
+                                sudo docker compose -f docker-compose-ai.yml up -d
+                            "
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                def Author_ID = sh(script: "git show -s --pretty=%an", returnStdout: true).trim()
+                def Author_Name = sh(script: "git show -s --pretty=%ae", returnStdout: true).trim()
+                mattermostSend (color: 'good',
+                message: "빌드 성공: ${env.JOB_NAME} #${env.BUILD_NUMBER} by ${Author_ID}(${Author_Name})\n(<${env.BUILD_URL}|Details>)",
+                endpoint: '{endpoint입력}',
+                channel: '{channel입력}'
+                )
+            }
+        }
+        failure {
+            script {
+                def Author_ID = sh(script: "git show -s --pretty=%an", returnStdout: true).trim()
+                def Author_Name = sh(script: "git show -s --pretty=%ae", returnStdout: true).trim()
+                mattermostSend (color: 'danger',
+                message: " @minnie_00 빌드 실패: ${env.JOB_NAME} #${env.BUILD_NUMBER} by ${Author_ID}(${Author_Name})\n(<${env.BUILD_URL}|Details>)",
+                endpoint: '{endpoint입력}',
+                channel: '{channel입력}'
+                )
+            }
+        }
+    }
+}
