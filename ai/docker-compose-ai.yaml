@@ -1,0 +1,13 @@
+version: '3.8'  # Docker Compose 버전
+services:
+  festival-ai:
+    image: yaongmeow/festival-ai:latest
+    container_name: festival-ai-container
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/workspace/app
+    env_file:
+      - .env
+    command: uvicorn main:app --host=0.0.0.0 --reload
+    restart: always
