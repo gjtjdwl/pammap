@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { Drawer } from 'vaul';
 import { getRoute } from '@/api/tmapApi';
 import BottomSheet from '@/components/common/BottomSheet';
+import { formatDistance, getDistance } from '@/utils/mapUtils';
 
 export default function MapSideListBar() {
   const {
@@ -21,10 +22,23 @@ export default function MapSideListBar() {
   const [isOpen, setIsOpen] = useState(false);
 
   // 필터링 로직
-  const filteredList = useMemo(() => {
+  const sortedList = useMemo(() => {
     if (!selectedCategory) return [];
-    return facilities.filter((f) => f.category === selectedCategory);
-  }, [selectedCategory, facilities]);
+
+    // 1. 카테고리로 1차 필터링
+    const filtered = facilities.filter((f) => f.category === selectedCategory);
+
+    // 2. 내 위치가 있다면 거리순 정렬, 없으면 기본 순서
+    if (myLocation) {
+      return filtered.sort((a, b) => {
+        const distA = getDistance(myLocation.lat, myLocation.lng, a.latitude, a.longitude);
+        const distB = getDistance(myLocation.lat, myLocation.lng, b.latitude, b.longitude);
+        return distA - distB;
+      });
+    }
+
+    return filtered;
+  }, [selectedCategory, facilities, myLocation]);
 
   // VAUL 열림/닫힘 상태 관리
   useEffect(() => {
@@ -87,7 +101,7 @@ export default function MapSideListBar() {
         console.log('경로 탐색 성공:', path.length, '개의 점');
       } catch (error) {
         console.error(error);
-        alert('길찾기 실패! API 키를 확인하거나 콘솔 로그를 봐주세요.');
+        alert('길찾기 실패! 거리가 너무 멀거나 가까워요!');
       }
     }
   };
@@ -147,29 +161,50 @@ export default function MapSideListBar() {
             </div>
           </div>
         ) : selectedCategory ? (
-          /* CASE B: 리스트 보기 */
+          /* 리스트 보기 모드 */
           <div className="flex flex-col h-full pt-2">
             <div className="mb-4 pr-10">
               <h2 className="text-xl font-bold text-gray-900">
                 {selectedCategory}{' '}
-                <span className="text-blue-600 font-medium text-lg ml-1">
-                  {filteredList.length}
-                </span>
+                <span className="text-blue-600 font-medium text-lg ml-1">{sortedList.length}</span>
+                {/* 내 위치 기반 정렬 알림*/}
+                {myLocation && (
+                  <span className="ml-2 text-xs font-normal text-gray-500">거리순</span>
+                )}
               </h2>
             </div>
 
             <div className="flex-1 space-y-3 pb-safe-area-bottom">
-              {filteredList.map((place, index) => (
-                <div
-                  key={index}
-                  onClick={() => setSelectedPlace(place)}
-                  className="flex flex-col p-4 border border-gray-100 rounded-xl hover:bg-blue-50/50 active:bg-blue-50 cursor-pointer transition"
-                >
-                  <div className="font-bold text-gray-900">{place.name}</div>
-                  <div className="text-xs text-gray-500 mt-1 line-clamp-1">{place.content}</div>
-                </div>
-              ))}
-              {filteredList.length === 0 && (
+              {sortedList.map((place, index) => {
+                // 현재 위치와의 거리 계산 (표시용)
+                const distance = myLocation
+                  ? getDistance(myLocation.lat, myLocation.lng, place.latitude, place.longitude)
+                  : null;
+
+                return (
+                  <div
+                    key={index}
+                    onClick={() => setSelectedPlace(place)}
+                    className="flex flex-col p-4 border border-gray-100 rounded-xl hover:bg-blue-50/50 active:bg-blue-50 cursor-pointer transition relative"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="font-bold text-gray-900">{place.name}</div>
+
+                      {/* [추가] 거리 표시 배지 */}
+                      {distance !== null && (
+                        <div className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-full whitespace-nowrap ml-2">
+                          {formatDistance(distance)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-xs text-gray-500 mt-1 line-clamp-1 pr-10">
+                      {place.content}
+                    </div>
+                  </div>
+                );
+              })}
+              {sortedList.length === 0 && (
                 <div className="py-10 text-center text-gray-400">시설이 없습니다.</div>
               )}
             </div>

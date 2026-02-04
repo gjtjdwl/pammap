@@ -164,3 +164,36 @@ export const getMarkerHtml = (degree: number | null) => {
       </div>
     `;
 };
+
+// 라디안 변환 헬퍼 함수
+const toRadian = (degree: number) => (degree * Math.PI) / 180;
+
+// 거리 계산 함수
+export const getDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+  const EARTH_RADIUS = 6371e3; // 지구 반지름 (미터 단위)
+
+  // 1. 위도, 경도를 라디안 단위로 변환
+  const lat1Rad = toRadian(lat1);
+  const lat2Rad = toRadian(lat2);
+
+  // 2. 두 지점의 위도 차이, 경도 차이 계산
+  const deltaLat = toRadian(lat2 - lat1);
+  const deltaLng = toRadian(lng2 - lng1);
+
+  // 3. 하버사인 공식 적용 (구면 거리 계산)
+  const a =
+    Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+    Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(deltaLng / 2) * Math.sin(deltaLng / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return EARTH_RADIUS * c; // 최종 거리 (미터)
+};
+
+// 거리 포맷팅 (150m -> 1.2km)
+export const formatDistance = (meters: number) => {
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1)}km`;
+  }
+  return `${Math.round(meters)}m`;
+};
