@@ -8,7 +8,8 @@ import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
-import { SpotType } from '@/data/mapData';
+import { fetchBooths } from '@/api/boothApi';
+import { FacilityDataType, SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
@@ -44,6 +45,24 @@ export default function MapItem({ festivalId }: MapItemProps) {
         const facilityData = await mapapi.facility(Number(festivalId));
         setZones(zoneData || []);
         setFacilities(facilityData || []);
+
+        // 부스 데이터 로딩
+        const boothData = await fetchBooths(festivalId);
+        // facilityData와 동일한 타입으로 변환
+        const formattedBooths: FacilityDataType[] = (boothData || []).map((booth) => ({
+          id: booth.boothId,
+          name: booth.boothName,
+          category: 'BOOTH',
+          content: booth.description,
+          latitude: booth.latitude,
+          longitude: booth.longitude,
+          startTime: booth.openTime,
+          endTime: booth.closeTime,
+          startDate: '',
+          endDate: '',
+        }));
+        // 기존 시설 데이터와 합침
+        setFacilities([...(facilityData || []), ...formattedBooths]);
       } catch (error) {
         console.error('지도 데이터 로딩 실패:', error);
       }
@@ -118,7 +137,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
     markersRef.current.forEach((marker) => {
       const placeData = (marker as CustomMarker).customData;
       if (!placeData) return;
-      const isSelected = selectedPlace && selectedPlace.name === placeData.name;
+
+      const isSelected =
+        selectedPlace &&
+        selectedPlace.id === placeData.id &&
+        selectedPlace.category === placeData.category;
 
       marker.setIcon({
         content: getMarkerContent(placeData.category, placeData.name, isSelected),
