@@ -1,0 +1,64 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useMapStore } from '@/store/useMapStore';
+import { getDistance, formatDistance } from '@/utils/mapUtils';
+
+export default function PlaceList() {
+  const { facilities, selectedCategory, myLocation, setSelectedPlace } = useMapStore();
+
+  // 정렬 로직 이동
+  const sortedList = useMemo(() => {
+    if (!selectedCategory) return [];
+    const filtered = facilities.filter((f) => f.category === selectedCategory);
+
+    if (myLocation) {
+      return filtered.sort((a, b) => {
+        const distA = getDistance(myLocation.lat, myLocation.lng, a.latitude, a.longitude);
+        const distB = getDistance(myLocation.lat, myLocation.lng, b.latitude, b.longitude);
+        return distA - distB;
+      });
+    }
+    return filtered;
+  }, [selectedCategory, facilities, myLocation]);
+
+  return (
+    <div className="flex flex-col h-full pt-2">
+      <div className="mb-4 pr-10">
+        <h2 className="text-xl font-bold text-gray-900">
+          {selectedCategory}
+          <span className="text-blue-600 font-medium text-lg ml-1">{sortedList.length}</span>
+        </h2>
+      </div>
+
+      <div className="flex-1 space-y-3 pb-safe-area-bottom">
+        {sortedList.map((place, index) => {
+          const distance = myLocation
+            ? getDistance(myLocation.lat, myLocation.lng, place.latitude, place.longitude)
+            : null;
+
+          return (
+            <div
+              key={index}
+              onClick={() => setSelectedPlace(place)}
+              className="flex flex-col p-4 border border-gray-100 rounded-xl hover:bg-blue-50/50 active:bg-blue-50 cursor-pointer transition"
+            >
+              <div className="flex justify-between items-start gap-2">
+                <div className="font-bold text-gray-900 break-keep">{place.name}</div>
+                {distance !== null && (
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">
+                    {formatDistance(distance)}
+                  </span>
+                )}
+              </div>
+              <div className="text-xs text-gray-500 mt-1 line-clamp-1">{place.content}</div>
+            </div>
+          );
+        })}
+        {sortedList.length === 0 && (
+          <div className="py-10 text-center text-gray-400">시설이 없습니다.</div>
+        )}
+      </div>
+    </div>
+  );
+}
