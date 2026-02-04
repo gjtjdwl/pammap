@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
+import { getMarkerContent, getAnchorPoint, moveMapToOffset } from '@/utils/mapUtils';
 import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
@@ -133,9 +133,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
       marker.setZIndex(zIndex);
     });
 
+    // 2. [핵심] 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
     if (selectedPlace) {
-      const targetPos = new naver.maps.LatLng(selectedPlace.latitude, selectedPlace.longitude);
-      map.morph(targetPos, 16);
+      moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
   }, [selectedPlace, map]);
   useDrawRoute();

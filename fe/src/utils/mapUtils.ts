@@ -197,3 +197,34 @@ export const formatDistance = (meters: number) => {
   }
   return `${Math.round(meters)}m`;
 };
+
+export const moveMapToOffset = (
+  map: naver.maps.Map,
+  lat: number,
+  lng: number,
+  zoomLevel: number = 16,
+  offsetRatio: number = 0.1,
+) => {
+  if (!map) return;
+
+  const projection = map.getProjection();
+  const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+
+  // 1. 픽셀 단위 오프셋 계산 (화면 높이의 20%만큼 지도를 아래로 내림)
+  const pixelOffset = windowHeight * offsetRatio;
+
+  // 2. 목표 줌 레벨에서의 스케일 계산
+  const scale = Math.pow(2, zoomLevel);
+
+  // 3. 목표 좌표(마커)를 World 좌표로 변환
+  const markerPoint = projection.fromCoordToPoint(new naver.maps.LatLng(lat, lng));
+
+  // 4. 중심점 보정 (Y축으로 픽셀만큼 이동하여 중심을 아래로 내림 -> 마커는 위로 올라감)
+  const newCenterPoint = new naver.maps.Point(markerPoint.x, markerPoint.y + pixelOffset / scale);
+
+  // 5. 다시 위경도로 변환
+  const newCenter = projection.fromPointToCoord(newCenterPoint);
+
+  // 6. 부드럽게 이동
+  map.morph(newCenter, zoomLevel);
+};
