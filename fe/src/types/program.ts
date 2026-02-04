@@ -1,23 +1,19 @@
-// 축제 프로그램 타입
-export interface FestivalProgram {
+// src/types/program.ts
+
+// 축제 프로그램 API 응답
+export interface FestivalProgramResponse {
   id: number;
   title: string;
   description: string | null;
   allDay: boolean;
-  date: string; // YYYY-MM-DD
-  startTime: string; // HH:mm:ss
-  endTime: string; // HH:mm:ss
+  date: string; // "YYYY-MM-DD" 형식
+  startTime: string; // "HH:mm:ss" 형식
+  endTime: string; // "HH:mm:ss" 형식
   location: string;
   status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
 }
 
-// API 응답 타입
-export interface ProgramResponse {
-  status: string;
-  message: string;
-  data: FestivalProgram[];
-}
-
+// 관리자 페이지
 // 프로그램 생성 요청
 export interface CreateProgramRequest {
   title: string;
@@ -32,6 +28,7 @@ export interface CreateProgramRequest {
 
 // 프로그램 수정 요청
 export interface UpdateProgramRequest {
+  id: number;
   title: string;
   description?: string | null;
   allDay: boolean;
@@ -43,6 +40,6 @@ export interface UpdateProgramRequest {
 }
 
 // OCR 결과 타입
-export interface OCRResult {
-  programs: Omit<FestivalProgram, 'id'>[];
-}
+// export interface OCRResult {
+//   programs: Omit<FestivalProgram, 'id'>[];
+// }

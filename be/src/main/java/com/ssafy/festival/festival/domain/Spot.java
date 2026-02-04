@@ -1,16 +1,12 @@
 package com.ssafy.festival.festival.domain;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "spot")
 public class Spot {
@@ -27,4 +23,14 @@ public class Spot {
 
     @Column(precision = 17, scale = 14)
     private BigDecimal latitude;
+
+    @Builder
+    public Spot(BigDecimal longitude, BigDecimal latitude) {
+        this.longitude = longitude;
+        this.latitude = latitude;
+    }
+
+    public void addZone(Zone zone) {
+        this.zone = zone;
+    }
 }
