@@ -65,9 +65,9 @@ export default function PlaceDetail() {
       <div className="mt-auto pt-4 pb-safe-area-bottom">
         <button
           onClick={handleFindRoute}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
+          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
         >
-          <span>🚀</span> 길찾기
+          길찾기
         </button>
       </div>
     </div>
