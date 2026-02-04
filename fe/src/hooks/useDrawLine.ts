@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useMapStore } from '@/store/useMapStore';
 
 export default function useDrawRoute() {
-  const { map, routePath, selectedPlace } = useMapStore();
+  const { map, navigation, selectedPlace } = useMapStore();
   const polylineRef = useRef<naver.maps.Polyline | null>(null);
 
   useEffect(() => {
@@ -18,11 +18,11 @@ export default function useDrawRoute() {
     }
 
     // 2. 데이터가 없으면 종료
-    if (!selectedPlace || !routePath || routePath.length === 0) return;
+    if (!selectedPlace || !navigation || navigation.path.length === 0) return;
     // 3. 네이버 지도에 선 그리기
     polylineRef.current = new naver.maps.Polyline({
       map: map,
-      path: routePath,
+      path: navigation.path,
       strokeColor: '#3B82F6', // 파란색
       strokeWeight: 6,
       strokeOpacity: 0.8,
@@ -31,9 +31,9 @@ export default function useDrawRoute() {
       strokeLineJoin: 'round',
     });
 
-    // 4. 경로가 다 보이도록 지도 줌/이동
-    const bounds = new naver.maps.LatLngBounds(routePath[0], routePath[0]);
-    routePath.forEach((point) => bounds.extend(point));
+    // 4. 경로 보이도록 줌/이동 로직
+    const bounds = new naver.maps.LatLngBounds(navigation.path[0], navigation.path[0]);
+    navigation.path.forEach((point) => bounds.extend(point));
     map.fitBounds(bounds, {
       top: 50,
       right: 50,
@@ -46,5 +46,5 @@ export default function useDrawRoute() {
         polylineRef.current.setMap(null);
       }
     };
-  }, [map, routePath, selectedPlace]);
+  }, [map, navigation, selectedPlace]);
 }
