@@ -1,27 +1,9 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
-import {
-  Box,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-  IconButton,
-  Divider,
-  Tooltip,
-} from '@mui/material';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import MapIcon from '@mui/icons-material/Map';
-import MenuIcon from '@mui/icons-material/Menu';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import { LayoutDashboard, Bell, Calendar, Map, Menu, ChevronLeft } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -29,33 +11,39 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const id = params?.id as string;
   const [isOpen, setIsOpen] = useState(true);
 
-  const drawerWidth = 260;
-  const collapsedWidth = 70;
+  // 태블릿 이하(1024px) 자동 접기
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1024px)');
+    const handler = (e: MediaQueryListEvent) => setIsOpen(!e.matches);
+    if (mq.matches) setIsOpen(false);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
 
   const menuItems = [
     {
       title: '전체 대시보드',
-      icon: <DashboardIcon />,
+      icon: <LayoutDashboard size={22} />,
       path: `/admin/festival/${id || ''}`,
       section: 'general',
     },
     ...(id
       ? [
           {
-            title: '공지 알람 관리',
-            icon: <NotificationsActiveIcon />,
+            title: '서비스 공지',
+            icon: <Bell size={22} />,
             path: `/admin/festival/${id}/notices`,
             section: 'festival',
           },
           {
-            title: '행사 일정 관리',
-            icon: <CalendarTodayIcon />,
+            title: '프로그램 운영',
+            icon: <Calendar size={22} />,
             path: `/admin/festival/${id}/programs`,
             section: 'festival',
           },
           {
             title: '지도 구역 설정',
-            icon: <MapIcon />,
+            icon: <Map size={22} />,
             path: `/admin/festival/${id}/map`,
             section: 'festival',
           },
@@ -64,157 +52,117 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: isOpen ? drawerWidth : collapsedWidth,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: isOpen ? drawerWidth : collapsedWidth,
-            boxSizing: 'border-box',
-            bgcolor: '#1e293b',
-            color: 'white',
-            transition: 'width 0.3s ease',
-            overflowX: 'hidden',
-          },
-        }}
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
+      <aside
+        className={`fixed top-0 left-0 h-full bg-slate-800 text-white z-50 flex flex-col transition-[width] duration-300 ease-in-out overflow-hidden ${
+          isOpen ? 'w-[260px]' : 'w-[70px]'
+        }`}
       >
-        <Box
-          sx={{
-            p: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            minHeight: 64,
-          }}
+        {/* Header */}
+        <div
+          className={`flex items-center h-16 px-4 flex-shrink-0 ${isOpen ? 'justify-between' : 'justify-center'}`}
         >
-          {isOpen && (
-            <Typography variant="h6" sx={{ fontWeight: 700, color: 'white' }}>
-              관리자센터
-            </Typography>
-          )}
-          <IconButton onClick={() => setIsOpen(!isOpen)} sx={{ color: 'white' }}>
-            {isOpen ? <ChevronLeftIcon /> : <MenuIcon />}
-          </IconButton>
-        </Box>
+          <span
+            className={`text-lg font-bold whitespace-nowrap transition-all duration-300 overflow-hidden ${
+              isOpen ? 'max-w-[200px] opacity-100' : 'max-w-0 opacity-0'
+            }`}
+          >
+            관리자센터
+          </span>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex-shrink-0 p-2 rounded-lg hover:bg-white/10 transition-colors"
+          >
+            {isOpen ? <ChevronLeft size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
 
-        <Divider sx={{ bgcolor: 'rgba(255,255,255,0.1)' }} />
+        <div className="h-px bg-white/10 mx-3" />
 
-        <List sx={{ px: 1, pt: 2 }}>
-          {isOpen && (
-            <Typography
-              variant="caption"
-              sx={{
-                px: 2,
-                pb: 1,
-                color: 'rgba(255,255,255,0.5)',
-                textTransform: 'uppercase',
-                letterSpacing: 1,
-              }}
+        {/* Navigation */}
+        <nav className="flex-1 px-2 pt-4 overflow-y-auto overflow-x-hidden">
+          {/* General label */}
+          <div className="h-5 px-4 mb-1 overflow-hidden">
+            <span
+              className={`text-[11px] uppercase tracking-wider text-white/40 font-medium whitespace-nowrap transition-opacity duration-300 ${
+                isOpen ? 'opacity-100' : 'opacity-0'
+              }`}
             >
               General
-            </Typography>
-          )}
-          <ListItem disablePadding>
-            <Link href={menuItems[0].path} style={{ width: '100%', textDecoration: 'none' }}>
-              <Tooltip title={!isOpen ? menuItems[0].title : ''} placement="right">
-                <ListItemButton
-                  selected={pathname === menuItems[0].path}
-                  sx={{
-                    borderRadius: 2,
-                    mb: 3,
-                    justifyContent: isOpen ? 'initial' : 'center',
-                    '&.Mui-selected': {
-                      bgcolor: '#3b82f6',
-                      '&:hover': { bgcolor: '#2563eb' },
-                    },
-                    '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
-                  }}
-                >
-                  <ListItemIcon
-                    sx={{
-                      color: 'white',
-                      minWidth: 0,
-                      mr: isOpen ? 2 : 'auto',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {menuItems[0].icon}
-                  </ListItemIcon>
-                  {isOpen && <ListItemText primary={menuItems[0].title} />}
-                </ListItemButton>
-              </Tooltip>
-            </Link>
-          </ListItem>
+            </span>
+          </div>
 
+          {/* Dashboard */}
+          <div className="mb-6">
+            <NavItem item={menuItems[0]} isActive={pathname === menuItems[0].path} isOpen={isOpen} />
+          </div>
+
+          {/* Festival section */}
           {id && (
             <>
-              {isOpen && (
-                <Typography
-                  variant="caption"
-                  sx={{
-                    px: 2,
-                    pt: 3,
-                    pb: 1,
-                    color: 'rgba(255,255,255,0.5)',
-                    textTransform: 'uppercase',
-                    letterSpacing: 1,
-                  }}
+              <div className="h-5 px-4 mb-1 overflow-hidden">
+                <span
+                  className={`text-[11px] uppercase tracking-wider text-white/40 font-medium whitespace-nowrap transition-opacity duration-300 ${
+                    isOpen ? 'opacity-100' : 'opacity-0'
+                  }`}
                 >
                   Festival (ID: {id})
-                </Typography>
-              )}
-              {menuItems.slice(1).map((item) => (
-                <ListItem key={item.path} disablePadding>
-                  <Link href={item.path} style={{ width: '100%', textDecoration: 'none' }}>
-                    <Tooltip title={!isOpen ? item.title : ''} placement="right">
-                      <ListItemButton
-                        selected={pathname === item.path}
-                        sx={{
-                          borderRadius: 2,
-                          mb: 0.5,
-                          justifyContent: isOpen ? 'initial' : 'center',
-                          '&.Mui-selected': {
-                            bgcolor: '#3b82f6',
-                            '&:hover': { bgcolor: '#2563eb' },
-                          },
-                          '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
-                        }}
-                      >
-                        <ListItemIcon
-                          sx={{
-                            color: 'white',
-                            minWidth: 0,
-                            mr: isOpen ? 2 : 'auto',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          {item.icon}
-                        </ListItemIcon>
-                        {isOpen && <ListItemText primary={item.title} />}
-                      </ListItemButton>
-                    </Tooltip>
-                  </Link>
-                </ListItem>
-              ))}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {menuItems.slice(1).map((item) => (
+                  <NavItem
+                    key={item.path}
+                    item={item}
+                    isActive={pathname === item.path}
+                    isOpen={isOpen}
+                  />
+                ))}
+              </div>
             </>
           )}
-        </List>
-      </Drawer>
+        </nav>
+      </aside>
 
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: 4,
-          width: `calc(100% - ${isOpen ? drawerWidth : collapsedWidth}px)`,
-          transition: 'width 0.3s ease',
-          overflow: 'auto',
-        }}
+      {/* Main */}
+      <main
+        className={`flex-1 p-8 overflow-auto transition-[margin-left] duration-300 ease-in-out ${
+          isOpen ? 'ml-[260px]' : 'ml-[70px]'
+        }`}
       >
         {children}
-      </Box>
-    </Box>
+      </main>
+    </div>
+  );
+}
+
+function NavItem({
+  item,
+  isActive,
+  isOpen,
+}: {
+  item: { title: string; icon: ReactNode; path: string };
+  isActive: boolean;
+  isOpen: boolean;
+}) {
+  return (
+    <Link href={item.path}>
+      <div
+        className={`flex items-center h-11 px-4 rounded-lg transition-colors ${
+          isActive ? 'bg-blue-500 hover:bg-blue-600' : 'hover:bg-white/10'
+        }`}
+        title={!isOpen ? item.title : undefined}
+      >
+        <span className="flex-shrink-0 w-[22px] h-[22px]">{item.icon}</span>
+        <span
+          className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${
+            isOpen ? 'ml-3 max-w-[180px] opacity-100' : 'ml-0 max-w-0 opacity-0'
+          }`}
+        >
+          {item.title}
+        </span>
+      </div>
+    </Link>
   );
 }
