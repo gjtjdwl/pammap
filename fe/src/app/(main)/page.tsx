@@ -1,40 +1,72 @@
 'use client';
 
-import FestivalList from '@/components/main/FestivalList';
-import FilterButton from '@/components/common/FilterButton';
+import { useState } from 'react';
+
 import SearchBar from '@/components/common/SearchBar';
+import FilterButton from '@/components/common/FilterButton';
+import TopFestivalList from '@/components/main/TopFestivalList';
+import FestivalSearchList from '@/components/main/FestivalSearchList';
 
 import { GRAY } from '@/utils/colors';
 import { TrendingUp } from 'lucide-react';
 import { searchFestivals } from '@/api/festivalSearchApi';
+import type { FestivalSearchParams, FestivalSearchResult } from '@/types/festivalSearch';
 
 export default function HomePage() {
+  const [filters, setFilters] = useState<FestivalSearchParams>({});
+  const [festivals, setFestivals] = useState<FestivalSearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchFestivals = async (params: FestivalSearchParams) => {
+    setLoading(true);
+    try {
+      const data = await searchFestivals(params);
+      setFestivals(data);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (keyword: string) => {
+    const next = {
+      ...filters,
+      keyword: keyword || undefined,
+    };
+    setFilters(next);
+    fetchFestivals(next);
+  };
+
+  const isSearching = Boolean(filters.keyword);
+
   return (
     <main className="min-h-screen px-6 py-6 bg-gray-50">
-      <SearchBar
-        placeholder="축제 이름을 검색해 보세요"
-        onSearch={(keyword) => searchFestivals({ keyword })}
-      />
+      <SearchBar placeholder="축제 이름을 검색해 보세요" onSearch={handleSearch} />
 
       <div className="mb-6 flex gap-2">
         <FilterButton label="지역" />
         <FilterButton label="월별" />
       </div>
 
-      <div className="mb-6 pl-2">
-        <h2
-          className="text-lg font-extrabold mb-1 flex items-center gap-2"
-          style={{ color: GRAY[900] }}
-        >
-          <TrendingUp className="w-5 h-5 text-orange-600" />
-          지금 주목받는 전국 축제 추천
-        </h2>
-        <p className="text-sm font-medium" style={{ color: GRAY[600] }}>
-          문화체육관광부 제공 방문객 수 기준 선정
-        </p>
-      </div>
+      {isSearching ? (
+        <FestivalSearchList festivals={festivals} loading={loading} />
+      ) : (
+        <>
+          <div className="mb-6 pl-2">
+            <h2
+              className="text-lg font-extrabold mb-1 flex items-center gap-2"
+              style={{ color: GRAY[900] }}
+            >
+              <TrendingUp className="w-5 h-5 text-orange-600" />
+              지금 주목받는 전국 축제 추천
+            </h2>
+            <p className="text-sm font-medium" style={{ color: GRAY[600] }}>
+              문화체육관광부 제공 방문객 수 기준 선정
+            </p>
+          </div>
 
-      <FestivalList />
+          <TopFestivalList />
+        </>
+      )}
     </main>
   );
 }
