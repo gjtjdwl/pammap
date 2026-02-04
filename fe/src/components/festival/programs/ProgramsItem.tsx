@@ -36,7 +36,7 @@ export default function ProgramsItem({ program }: ProgramsItemProps) {
           </span>
         </div>
 
-        <div className="flex flex-col gap-[5px]">
+        <div className="flex flex-col gap-[8px]">
           <span
             className="text-[1rem] font-bold leading-[1.25]"
             style={{ color: cardColors.title }}
@@ -44,13 +44,14 @@ export default function ProgramsItem({ program }: ProgramsItemProps) {
             {program.title}
           </span>
 
-          <span
-            className="text-[0.875rem] font-semibold inline-flex items-center gap-[4px]"
-            style={{ color: cardColors.location }}
-          >
-            <MapPin size={14} />
-            {program.location}
-          </span>
+          <div className="text-[0.875rem] font-medium flex items-start gap-[4px]">
+            <MapPin
+              size={14}
+              className="flex-shrink-0 mt-[4px]"
+              style={{ color: cardColors.location }}
+            />
+            <span style={{ color: cardColors.location }}>{program.location}</span>
+          </div>
         </div>
       </div>
     </div>
