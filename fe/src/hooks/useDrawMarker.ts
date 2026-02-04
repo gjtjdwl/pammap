@@ -8,13 +8,13 @@ import { CustomMarker } from './useInitializeMap'; // 인터페이스 재사용
 interface UseMarkerManagerProps {
   map: naver.maps.Map | null;
   facilities: FacilityDataType[]; // 필터링된 시설 목록
-  setSelectedPlace: (place: FacilityDataType | null) => void;
+  onMarkerClick: (place: FacilityDataType) => void;
 }
 
 export default function useMarkerManager({
   map,
   facilities,
-  setSelectedPlace,
+  onMarkerClick,
 }: UseMarkerManagerProps) {
   // 이 훅 내부에서 마커들을 관리함
   const markersRef = useRef<CustomMarker[]>([]);
@@ -56,7 +56,7 @@ export default function useMarkerManager({
 
       // 클릭 이벤트
       naver.maps.Event.addListener(marker, 'click', () => {
-        setSelectedPlace(place);
+        onMarkerClick(place);
       });
 
       newMarkers.push(marker);
@@ -70,7 +70,7 @@ export default function useMarkerManager({
       newMarkers.forEach((marker) => marker.setMap(null));
       markersRef.current = [];
     };
-  }, [map, facilities, setSelectedPlace]); // facilities 배열이 바뀔 때마다 실행됨
+  }, [map, facilities, onMarkerClick]); // facilities 배열이 바뀔 때마다 실행됨
 
   // 마커 Ref를 반환하여 필요 시 부모(MapItem)에서 스타일 조작 가능하게 함
   return markersRef;
