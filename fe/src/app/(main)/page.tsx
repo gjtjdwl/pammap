@@ -17,6 +17,10 @@ export default function HomePage() {
   const [festivals, setFestivals] = useState<FestivalSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // 필터 드롭다운
+  const [isRegionOpen, setIsRegionOpen] = useState(false);
+  const [isMonthOpen, setIsMonthOpen] = useState(false);
+
   const fetchFestivals = async (params: FestivalSearchParams) => {
     setLoading(true);
     try {
@@ -43,8 +47,24 @@ export default function HomePage() {
       <SearchBar placeholder="축제 이름을 검색해 보세요" onSearch={handleSearch} />
 
       <div className="mb-6 flex gap-2">
-        <FilterButton label="지역" />
-        <FilterButton label="월별" />
+        <FilterButton
+          label="지역"
+          selected={Boolean(filters.province)}
+          opened={isRegionOpen}
+          onClick={() => {
+            setIsRegionOpen((prev) => !prev);
+            setIsMonthOpen(false);
+          }}
+        />
+        <FilterButton
+          label="월별"
+          selected={Boolean(filters.month)}
+          opened={isMonthOpen}
+          onClick={() => {
+            setIsMonthOpen((prev) => !prev);
+            setIsRegionOpen(false);
+          }}
+        />
       </div>
 
       {isSearching ? (
