@@ -13,6 +13,7 @@ import com.ssafy.festival.global.exception.CustomException;
 
 import io.micrometer.core.annotation.Timed;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -40,7 +41,7 @@ public class EmergencyNoticeService {
     public List<EmergencyNoticeResponse> getActiveNotices(Long festivalId) {
         return emergencyNoticeRepository
                 .findAllByFestivalIdAndIsActiveTrueAndExpiredAtAfterOrderByCreatedAtDesc(festivalId,
-                        LocalDateTime.now())
+                        LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .stream()
                 .map(EmergencyNoticeResponse::from)
                 .collect(Collectors.toList());
