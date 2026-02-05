@@ -294,8 +294,6 @@ public class WeatherService {
         WeatherRecommendationRequest recommendationRequest
                 = new WeatherRecommendationRequest(festivalInfo, current, forecast);
 
-        System.out.println(recommendationRequest.toString());
-
         WeatherRecommendationResponse result = restTemplate.postForObject(
                 aiProperties.getBaseUrl() + "/ai/festivals/recommend",
                 recommendationRequest,
