@@ -5,6 +5,11 @@ interface LocationType {
   lat: number;
   lng: number;
 }
+export interface NavigationType {
+  path: naver.maps.LatLng[];
+  totalDistance: number;
+  totalTime: number;
+}
 
 // 상태 타입 정의
 interface MapState {
@@ -26,8 +31,14 @@ interface MapState {
   facilities: FacilityDataType[];
   setFacilities: (facilities: FacilityDataType[]) => void;
 
-  routePath: naver.maps.LatLng[] | null;
-  setRoutePath: (path: naver.maps.LatLng[] | null) => void;
+  navigation: NavigationType | null;
+  setNavigation: (nav: NavigationType | null) => void;
+
+  searchKeyword: string;
+  setSearchKeyword: (keyword: string) => void;
+
+  searchResults: FacilityDataType[];
+  setSearchResults: (results: FacilityDataType[]) => void;
 }
 
 // 스토어 생성
@@ -50,6 +61,12 @@ export const useMapStore = create<MapState>((set) => ({
   facilities: [],
   setFacilities: (facilities) => set({ facilities }),
 
-  routePath: null,
-  setRoutePath: (path) => set({ routePath: path }),
+  navigation: null,
+  setNavigation: (nav) => set({ navigation: nav }),
+
+  searchKeyword: '',
+  setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
+
+  searchResults: [],
+  setSearchResults: (results) => set({ searchResults: results }),
 }));

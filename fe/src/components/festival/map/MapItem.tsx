@@ -3,15 +3,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
+import { getMarkerContent, getAnchorPoint, moveMapToOffset } from '@/utils/mapUtils';
 import useInitializeMap, { CustomMarker } from '@/hooks/useInitializeMap';
 import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
-import { SpotType } from '@/data/mapData';
+import { fetchBooths } from '@/api/boothApi';
+import { FacilityDataType, SpotType } from '@/data/mapData';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
+import SearchBar from '@/components/common/SearchBar';
 interface MapItemProps {
   festivalId: string;
 }
@@ -26,11 +28,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     selectedPlace,
     setSelectedPlace,
     selectedCategory,
+    setSelectedCategory,
     zones,
     setZones,
     facilities,
     setFacilities,
-    setRoutePath,
+    setNavigation,
+    searchKeyword,
+    setSearchKeyword,
+    searchResults,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -44,6 +50,24 @@ export default function MapItem({ festivalId }: MapItemProps) {
         const facilityData = await mapapi.facility(Number(festivalId));
         setZones(zoneData || []);
         setFacilities(facilityData || []);
+
+        // 부스 데이터 로딩
+        const boothData = await fetchBooths(festivalId);
+        // facilityData와 동일한 타입으로 변환
+        const formattedBooths: FacilityDataType[] = (boothData || []).map((booth) => ({
+          id: booth.boothId,
+          name: booth.boothName,
+          category: 'BOOTH',
+          content: booth.description,
+          latitude: booth.latitude,
+          longitude: booth.longitude,
+          startTime: booth.openTime,
+          endTime: booth.closeTime,
+          startDate: '',
+          endDate: '',
+        }));
+        // 기존 시설 데이터와 합침
+        setFacilities([...(facilityData || []), ...formattedBooths]);
       } catch (error) {
         console.error('지도 데이터 로딩 실패:', error);
       }
@@ -94,20 +118,52 @@ export default function MapItem({ festivalId }: MapItemProps) {
     zones,
     labelMarkersRef,
     setSelectedPlace,
-    setRoutePath,
+    setNavigation,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
   const visibleFacilities = useMemo(() => {
-    if (!selectedCategory) return []; // ★ 선택 안 되면 빈 배열 반환 (마커 숨김)
-    return facilities.filter((f) => f.category === selectedCategory);
-  }, [selectedCategory, facilities]);
+    // 검색어가 있으면 searchResults를 보여줌
+    if (searchKeyword && searchKeyword.trim().length > 0) {
+      // 검색 결과 + 선택된 장소(있다면)를 보여줌
+      const results = [...searchResults];
+
+      if (selectedPlace) {
+        const exists = results.find(
+          (f) => f.id === selectedPlace.id && f.category === selectedPlace.category,
+        );
+        if (!exists) {
+          results.push(selectedPlace);
+        }
+      }
+      return results;
+    }
+
+    // 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
+    let filtered = selectedCategory
+      ? facilities.filter((f) => f.category === selectedCategory)
+      : [];
+
+    // 선택된 장소(selectedPlace)가 있고, filtered 목록에 없다면 추가해서 그려줘야 함.
+    if (selectedPlace) {
+      const exists = filtered.find(
+        (f) => f.id === selectedPlace.id && f.category === selectedPlace.category,
+      );
+      if (!exists) {
+        // 불변성 유지하며 추가
+        filtered = [...filtered, selectedPlace];
+      }
+    }
+
+    return filtered;
+  }, [selectedCategory, facilities, selectedPlace, searchKeyword, searchResults]);
 
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
     map,
     facilities: visibleFacilities,
     setSelectedPlace,
+    setNavigation,
   });
 
   // 선택된 장소 변경 시 스타일 업데이트
@@ -117,7 +173,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
     markersRef.current.forEach((marker) => {
       const placeData = (marker as CustomMarker).customData;
       if (!placeData) return;
-      const isSelected = selectedPlace && selectedPlace.name === placeData.name;
+
+      const isSelected =
+        selectedPlace &&
+        selectedPlace.id === placeData.id &&
+        selectedPlace.category === placeData.category;
 
       marker.setIcon({
         content: getMarkerContent(placeData.category, placeData.name, isSelected),
@@ -132,11 +192,26 @@ export default function MapItem({ festivalId }: MapItemProps) {
       marker.setZIndex(zIndex);
     });
 
+    // 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
     if (selectedPlace) {
-      map.panTo(new naver.maps.LatLng(selectedPlace.lat, selectedPlace.lng), { duration: 400 });
+      moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
   }, [selectedPlace, map]);
+
   useDrawRoute();
+
+  const handleSearch = (keyword: string) => {
+    if (keyword) {
+      // 검색 시 다른 상태 초기화 (검색 결과만 깔끔하게 보기 위함)
+      setSelectedCategory(null);
+      setSelectedPlace(null);
+      setNavigation(null);
+      setSearchKeyword(keyword);
+    } else {
+      setSearchKeyword('');
+    }
+  };
+
   return (
     <>
       <Script
@@ -146,7 +221,18 @@ export default function MapItem({ festivalId }: MapItemProps) {
       />
 
       <div className="relative w-full h-full">
-        <MapCategoryList />
+        {/* [추가] 검색바: 최상단 배치 (z-index 높게) */}
+        <div className="absolute top-4 left-4 right-4 z-[1100]">
+          <div className="bg-white rounded-full shadow-md">
+            {/* 기존 SearchBar 컴포넌트 재사용 */}
+            <SearchBar placeholder="시설물 검색 (예: 화장실, 푸드트럭)" onSearch={handleSearch} />
+          </div>
+        </div>
+
+        {/* 카테고리 리스트: 검색바 아래로 위치 조정 (top-4 -> top-20 등) */}
+        <div className="absolute top-14 left-0 w-full z-[100]">
+          <MapCategoryList />
+        </div>
 
         <div ref={mapElement} className="w-full h-full outline-none" />
         {/* 3. 내 위치로 이동 버튼 (우측 하단) */}

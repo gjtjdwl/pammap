@@ -39,7 +39,14 @@ export interface UpdateProgramRequest {
   status: 'UPCOMING' | 'ONGOING' | 'COMPLETED';
 }
 
-// OCR 결과 타입
-// export interface OCRResult {
-//   programs: Omit<FestivalProgram, 'id'>[];
-// }
+// OCR 추출 결과 타입
+export interface OCRProgramResult {
+  festivalId: number;
+  name: string;
+  description: string;
+  allDay: boolean;
+  date: string;
+  startTime: string;
+  endTime: string;
+  location: string;
+}

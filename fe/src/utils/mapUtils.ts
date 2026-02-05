@@ -24,7 +24,13 @@ export const getMarkerContent = (category: string, name: string, isSelected: boo
     iconChar = '🪑';
   } else if (category.includes('OTHERS')) {
     color = '#3B82F6';
-    iconChar = '📦';
+    iconChar = '🛒';
+  } else if (category.includes('WHEELCHAIR_RENTAL')) {
+    color = '#3B82F6';
+    iconChar = '🦽';
+  } else if (category.includes('NURSING_ROOM')) {
+    color = '#3B82F6';
+    iconChar = '🍼';
   }
 
   // 핀 크기 설정 (선택됨: 48px, 기본: 36px)
@@ -164,3 +170,80 @@ export const getMarkerHtml = (degree: number | null) => {
       </div>
     `;
 };
+
+// 라디안 변환 헬퍼 함수
+const toRadian = (degree: number) => (degree * Math.PI) / 180;
+
+// 거리 계산 함수
+export const getDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+  const EARTH_RADIUS = 6371e3; // 지구 반지름 (미터 단위)
+
+  // 1. 위도, 경도를 라디안 단위로 변환
+  const lat1Rad = toRadian(lat1);
+  const lat2Rad = toRadian(lat2);
+
+  // 2. 두 지점의 위도 차이, 경도 차이 계산
+  const deltaLat = toRadian(lat2 - lat1);
+  const deltaLng = toRadian(lng2 - lng1);
+
+  // 3. 하버사인 공식 적용 (구면 거리 계산)
+  const a =
+    Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+    Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(deltaLng / 2) * Math.sin(deltaLng / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return EARTH_RADIUS * c; // 최종 거리 (미터)
+};
+
+// 거리 포맷팅 (150m -> 1.2km)
+export const formatDistance = (meters: number) => {
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1)}km`;
+  }
+  return `${Math.round(meters)}m`;
+};
+
+export const moveMapToOffset = (
+  map: naver.maps.Map,
+  lat: number,
+  lng: number,
+  zoomLevel: number = 16,
+  offsetRatio: number = 0.1,
+) => {
+  if (!map) return;
+
+  const projection = map.getProjection();
+  const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+
+  // 1. 픽셀 단위 오프셋 계산 (화면 높이의 20%만큼 지도를 아래로 내림)
+  const pixelOffset = windowHeight * offsetRatio;
+
+  // 2. 목표 줌 레벨에서의 스케일 계산
+  const scale = Math.pow(2, zoomLevel);
+
+  // 3. 목표 좌표(마커)를 World 좌표로 변환
+  const markerPoint = projection.fromCoordToPoint(new naver.maps.LatLng(lat, lng));
+
+  // 4. 중심점 보정 (Y축으로 픽셀만큼 이동하여 중심을 아래로 내림 -> 마커는 위로 올라감)
+  const newCenterPoint = new naver.maps.Point(markerPoint.x, markerPoint.y + pixelOffset / scale);
+
+  // 5. 다시 위경도로 변환
+  const newCenter = projection.fromPointToCoord(newCenterPoint);
+
+  // 6. 부드럽게 이동
+  map.morph(newCenter, zoomLevel);
+};
+
+// 카테고리 데이터
+export const CATEGORIES = [
+  { label: '부스', code: 'BOOTH', icon: '🎪' },
+  { label: '화장실', code: 'TOILET', icon: '🚻' },
+  { label: '주차장', code: 'PARKING', icon: '🅿️' },
+  { label: '수유실', code: 'NURSING_ROOM', icon: '🍼' },
+  { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
+  { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
+  { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
+  { label: '휠체어 대여소', code: 'WHEELCHAIR_RENTAL', icon: '🦽' },
+  { label: '매표소', code: 'OTHERS', icon: '🛒' },
+];
