@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { GRAY } from '@/utils/colors';
+import { ChevronDown } from 'lucide-react';
 import { getFestivalById } from '@/api/festivalApi';
 import { getWeatherNow, getWeatherForecast, getWeatherRecommendation } from '@/api/weatherApi';
 
@@ -19,7 +20,7 @@ function WeatherDetailCard({ icon, label, value, unit }: WeatherDetailCardProps)
       className="rounded-xl bg-white p-4 border"
       style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
     >
-      <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: GRAY[600] }}>
+      <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: GRAY[700] }}>
         <span>{icon}</span>
         <span className="font-medium">{label}</span>
       </div>
@@ -68,23 +69,42 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
+
   const [recommendation, setRecommendation] = useState<any>(null);
+  const [isRecommendationOpen, setIsRecommendationOpen] = useState(false);
+  const [isRecommendationLoading, setIsRecommendationLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       const festival = await getFestivalById(festivalId);
       const weather = await getWeatherNow(festivalId);
       const forecast = await getWeatherForecast(festivalId);
-      const recommendation = await getWeatherRecommendation(festivalId);
 
       setFestival(festival);
       setWeatherData(weather);
       setForecast(forecast);
-      setRecommendation(recommendation);
     };
 
     fetchData();
   }, [festivalId]);
+
+  // AI 추천 정보 불러오기
+  // 호출이 너무 오래 걸리기 때문에 사용자가 열었을 때 불러오도록 변경
+  const handleOpenRecommendation = async () => {
+    if (isRecommendationOpen) {
+      setIsRecommendationOpen(false);
+      return;
+    }
+
+    setIsRecommendationOpen(true);
+
+    if (recommendation) return;
+
+    setIsRecommendationLoading(true);
+    const data = await getWeatherRecommendation(festivalId);
+    setRecommendation(data);
+    setIsRecommendationLoading(false);
+  };
 
   if (!festival || !weatherData || !forecast) {
     return (
@@ -126,9 +146,71 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
         />
       </div>
 
+      {/* AI 추천 정보 - 토글 */}
+      <div className="mb-6">
+        <button
+          onClick={handleOpenRecommendation}
+          className="w-full rounded-xl bg-white p-4 border transition-all"
+          style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+        >
+          <div className="flex items-center justify-between">
+            <div
+              className="flex items-center gap-2 text-sm font-semibold"
+              style={{ color: GRAY[700] }}
+            >
+              <span>🤖</span>
+              <span>AI가 추천하는 오늘의 옷차림 · 준비물</span>
+            </div>
+            <div
+              className="transition-transform"
+              style={{
+                transform: isRecommendationOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            >
+              <ChevronDown size={20} color={GRAY[700]} />
+            </div>
+          </div>
+        </button>
+
+        {isRecommendationOpen && (
+          <div
+            className="mt-2 rounded-xl bg-white p-4 border"
+            style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+          >
+            {isRecommendationLoading && (
+              <div className="text-sm" style={{ color: GRAY[600] }}>
+                추천 정보를 생성 중입니다.
+              </div>
+            )}
+
+            {!isRecommendationLoading && recommendation && (
+              <>
+                <div className="mb-4">
+                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
+                    👔 옷차림 추천
+                  </div>
+                  <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[700] }}>
+                    {recommendation.clothesRecommendation}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
+                    🎒 준비물 추천
+                  </div>
+                  <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[700] }}>
+                    {recommendation.suppliesRecommendation}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* 시간대별 예보 */}
       <div className="rounded-xl pl-1">
-        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[600] }}>
+        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[700] }}>
           시간별 날씨
         </div>
         <div
@@ -150,33 +232,6 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
           ))}
         </div>
       </div>
-
-      {/* AI 추천 정보 */}
-      {recommendation && (
-        <div className="mt-6 rounded-xl bg-white p-4 border" style={{ borderColor: GRAY[200] }}>
-          <div className="mb-4 text-lg font-bold" style={{ color: GRAY[800] }}>
-            🤖 AI 추천 정보
-          </div>
-
-          <div className="mb-4">
-            <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[700] }}>
-              👔 옷차림 추천:
-            </div>
-            <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[600] }}>
-              {recommendation.clothesRecommendation}
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[700] }}>
-              🎒 준비물 추천:
-            </div>
-            <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[600] }}>
-              {recommendation.suppliesRecommendation}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
