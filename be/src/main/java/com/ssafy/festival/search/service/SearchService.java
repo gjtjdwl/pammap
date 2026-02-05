@@ -33,8 +33,11 @@ public class SearchService {
         addFacilityMapping(FacilityCategory.TOILET, "화장실", "wc", "toilet");
         addFacilityMapping(FacilityCategory.PARKING, "주차장", "주차", "parking");
         addFacilityMapping(FacilityCategory.REST_AREA, "쉼터", "휴게실", "휴식", "휴게소", "유아쉼터", "유아휴게소");
-        addFacilityMapping(FacilityCategory.INFORMATION_CENTER, "안내소");
-        addFacilityMapping(FacilityCategory.FIRST_AID, "의무실", "병원", "약국", "응급", "구급");
+        addFacilityMapping(FacilityCategory.INFORMATION_CENTER, "안내소", "안내", "상황");
+        addFacilityMapping(FacilityCategory.FIRST_AID, "의무실", "병원", "약국", "응급", "구급", "의료", "진료");
+        addFacilityMapping(FacilityCategory.WHEELCHAIR_RENTAL, "휠체어", "휠체어대여");
+        addFacilityMapping(FacilityCategory.NURSING_ROOM, "수유실", "수유");
+        addFacilityMapping(FacilityCategory.OTHERS, "매표소", "티켓", "입장권", "표");
 
         // 부스 매핑
         addBoothMapping(BoothCategory.FOOD, "음식", "푸드", "간식");
