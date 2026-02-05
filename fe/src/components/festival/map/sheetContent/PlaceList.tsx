@@ -2,10 +2,16 @@
 
 import { useEffect, useMemo } from 'react';
 import { useMapStore } from '@/store/useMapStore';
-import { getDistance, formatDistance, moveMapToOffset } from '@/utils/mapUtils';
-import { CATEGORIES } from '@/utils/mapUtils';
+import { getDistance, formatDistance, moveMapToOffset, CATEGORIES } from '@/utils/mapUtils';
+import useNavigation from '@/hooks/useNavigation';
+
+// 바로 길찾기를 실행할 카테고리 목록
+const DIRECT_NAV_CATEGORIES = ['PARKING', 'INFORMATION_CENTER', 'OTHERS'];
+
 export default function PlaceList() {
-  const { facilities, selectedCategory, myLocation, setSelectedPlace, map } = useMapStore();
+  const { facilities, selectedCategory, myLocation, setSelectedPlace, map, setNavigation } =
+    useMapStore();
+  const { navigateDirectly } = useNavigation();
 
   // 정렬 로직
   const sortedList = useMemo(() => {
@@ -38,6 +44,17 @@ export default function PlaceList() {
     }
   }, [selectedCategory]);
 
+  const handleItemClick = async (place: any) => {
+    // 1. 특정 카테고리는 바로 길찾기 실행
+    if (DIRECT_NAV_CATEGORIES.includes(place.category)) {
+      await navigateDirectly(place);
+    } else {
+      // 2. 그 외(부스 등)는 상세 정보 보기
+      setSelectedPlace(place);
+      setNavigation(null); // 혹시 기존 경로가 있다면 초기화? or 유지? -> 상세 볼 땐 경로 끄는게 일반적
+    }
+  };
+
   return (
     <div className="flex flex-col h-full pt-2">
       <div className="mb-4 pr-10">
@@ -56,7 +73,7 @@ export default function PlaceList() {
           return (
             <div
               key={index}
-              onClick={() => setSelectedPlace(place)}
+              onClick={() => handleItemClick(place)}
               className="flex flex-col p-4 border border-gray-100 rounded-xl hover:bg-blue-50/50 active:bg-blue-50 cursor-pointer transition"
             >
               <div className="flex justify-between items-start gap-2">

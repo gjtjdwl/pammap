@@ -1,4 +1,3 @@
-import { Program } from '@/data/festivalDataType';
 import { FacilityDataType, SearchResultType, ZoneDataType } from '@/data/mapData';
 import { AxiosInstance } from 'axios';
 import api from '@/api/axios';
@@ -10,13 +9,6 @@ interface ApiResponse<T> {
 }
 
 const mapApi = (api: AxiosInstance) => ({
-  // 해당 축제 프로그램 목록 반환
-  program: async (festivalId: number, date?: string): Promise<Program[]> => {
-    const response = await api.get<Program[]>(`/festivals/${festivalId}/programs`, {
-      params: { date },
-    });
-    return response.data;
-  },
   // 축제 구역 목록 반환
   zone: async (festivalId: number): Promise<ZoneDataType[]> => {
     const response = await api.get<ApiResponse<ZoneDataType[]>>(

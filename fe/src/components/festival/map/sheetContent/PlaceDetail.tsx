@@ -1,45 +1,12 @@
 'use client';
 
 import { useMapStore } from '@/store/useMapStore';
-import { getRoute } from '@/api/tmapApi';
+
+import useNavigation from '@/hooks/useNavigation';
 
 export default function PlaceDetail() {
-  const { selectedPlace, myLocation, setNavigation } = useMapStore();
-
-  const handleFindRoute = async () => {
-    if (!myLocation || !selectedPlace) {
-      alert('위치 정보를 확인할 수 없습니다.');
-      return;
-    }
-
-    try {
-      const data = await getRoute({
-        startX: myLocation.lng,
-        startY: myLocation.lat,
-        endX: selectedPlace.longitude,
-        endY: selectedPlace.latitude,
-        startName: '내위치',
-        endName: selectedPlace.name,
-      });
-
-      const path: naver.maps.LatLng[] = [];
-      data.features.forEach((feature: any) => {
-        if (feature.geometry.type === 'LineString') {
-          feature.geometry.coordinates.forEach((coord: [number, number]) => {
-            path.push(new naver.maps.LatLng(coord[1], coord[0]));
-          });
-        }
-      });
-
-      const totalDistance = data.features[0]?.properties?.totalDistance || 0;
-      const totalTime = data.features[0]?.properties?.totalTime || 0;
-
-      setNavigation({ path, totalDistance, totalTime });
-    } catch (error) {
-      console.error(error);
-      alert('길찾기에 실패했습니다.');
-    }
-  };
+  const { selectedPlace } = useMapStore();
+  const { navigateDirectly } = useNavigation();
 
   if (!selectedPlace) return null;
 
@@ -64,7 +31,7 @@ export default function PlaceDetail() {
 
       <div className="mt-auto pt-4 pb-safe-area-bottom">
         <button
-          onClick={handleFindRoute}
+          onClick={() => navigateDirectly(selectedPlace)}
           className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
         >
           길찾기
