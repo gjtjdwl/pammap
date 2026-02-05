@@ -6,6 +6,7 @@ import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.service.FestivalService;
+import com.ssafy.festival.festival.service.WeatherService;
 import com.ssafy.festival.global.common.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -219,26 +220,5 @@ public class FestivalController {
                 return ResponseEntity.ok(
                                 ApiResult.success(festivalService.getTopNearbyFestivals(latitude, longitude, limit,
                                                 onlyOngoing)));
-        }
-
-        @GetMapping("/{festivalId}/weather/forecast")
-        @Operation(summary = "ID로 축제 시간별 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 기준 이후 1시간 단위 예보 제공")
-        @Parameter(name = "festivalId", description = "축제 ID")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FestivalFutureWeatherResponse.class))))
-        public ResponseEntity<ApiResult<List<FestivalFutureWeatherResponse>>> getFestivalWeatherById(
-                        @PathVariable(required = true, name = "festivalId") Long festivalId) {
-                LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
-                return ResponseEntity.ok(ApiResult.success(festivalService.getFutureFestivalWeather(festivalId, date)));
-        }
-
-        @GetMapping("/{festivalId}/weather/now")
-        @Operation(summary = "ID로 축제 현재 날씨 조회", description = "축제 ID를 path variable로 전달 시 해당 축제의 현재 날씨 반환")
-        @Parameter(name = "festivalId", description = "축제 ID")
-        @ApiResponse(responseCode = "200", description = "성공", content = @Content(schema = @Schema(implementation = FestivalNowWeatherResponse.class)))
-        public ResponseEntity<ApiResult<FestivalNowWeatherResponse>> getCurrentFestivalWeatherById(
-                        @PathVariable(required = true, name = "festivalId") Long festivalId) {
-                LocalDateTime date = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
-                return ResponseEntity
-                                .ok(ApiResult.success(festivalService.getCurrentFestivalWeather(festivalId, date)));
         }
 }

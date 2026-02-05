@@ -1,4 +1,4 @@
-package com.ssafy.festival.festival.dto;
+package com.ssafy.festival.festival.dto.weather;
 
 public record WeatherGrid(
         int x,
