@@ -8,9 +8,9 @@ import { getRoute } from '@/api/tmapApi';
 const QUICK_BUTTONS = [
   { label: '🏃화장실 급할 때', category: 'TOILET', color: 'bg-indigo-500' },
   { label: '🚑응급상황', category: 'FIRST_AID', color: 'bg-red-500' },
-  { label: '휠체어 대여소', category: 'WHEELCHAIR_RENTAL', color: 'bg-blue-500' },
-  { label: '수유실', category: 'NURSING_ROOM', color: 'bg-blue-500' },
-  { label: '쉼터', category: 'REST_AREA', color: 'bg-blue-500' },
+  { label: '🦽휠체어 대여소', category: 'WHEELCHAIR_RENTAL', color: 'bg-blue-500' },
+  { label: '🍼수유실', category: 'NURSING_ROOM', color: 'bg-blue-500' },
+  { label: '🪑쉼터', category: 'REST_AREA', color: 'bg-blue-500' },
 ];
 
 export default function MapCategoryList() {
@@ -84,10 +84,13 @@ export default function MapCategoryList() {
       const totalTime = data.features[0]?.properties?.totalTime || 0;
 
       // 4. 상태 업데이트
-      setSearchKeyword('');
-      setSelectedCategory(null);
-      setSelectedPlace(nearestPlace); // 도착지 정보 표시
-      setNavigation({ path, totalDistance, totalTime }); // 길안내 시작
+      // 줌 방지 위해 setState로 한 번에 처리
+      useMapStore.setState({
+        searchKeyword: '',
+        selectedCategory: null,
+        selectedPlace: nearestPlace,
+        navigation: { path, totalDistance, totalTime },
+      });
     } catch (error) {
       console.error(error);
       alert('경로를 계산하는 중 오류가 발생했습니다.');
@@ -112,7 +115,7 @@ export default function MapCategoryList() {
           `}
         >
           <span>🎪</span>
-          <span>부스</span>
+          <span>전체 부스</span>
         </button>
 
         {/* QUICK_BUTTONS 배열을 순회하며 버튼 생성 */}
