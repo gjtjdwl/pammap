@@ -34,6 +34,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     facilities,
     setFacilities,
     setNavigation,
+    navigation, // [Added] navigation state
     searchKeyword,
     setSearchKeyword,
     searchResults,
@@ -191,10 +192,10 @@ export default function MapItem({ festivalId }: MapItemProps) {
     });
 
     // 선택된 장소로 '스르륵' 이동하되, 위치 보정하기
-    if (selectedPlace) {
+    if (selectedPlace && !navigation) {
       moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
-  }, [selectedPlace, map]);
+  }, [selectedPlace, map, navigation]);
 
   useDrawRoute();
 

@@ -34,12 +34,16 @@ export default function useDrawRoute() {
     // 4. 경로 보이도록 줌/이동 로직
     const bounds = new naver.maps.LatLngBounds(navigation.path[0], navigation.path[0]);
     navigation.path.forEach((point) => bounds.extend(point));
-    map.fitBounds(bounds, {
-      top: 50,
-      right: 50,
-      bottom: 50,
-      left: 50,
-    });
+    map.panToBounds(
+      bounds,
+      {},
+      {
+        top: 50,
+        right: 50,
+        bottom: 50,
+        left: 50,
+      },
+    );
 
     return () => {
       if (polylineRef.current) {
