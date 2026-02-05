@@ -402,6 +402,17 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     }
   }, [uploadedImage, activeStep, referenceImagePoints, zones, drawingPoints, selectedZoneId]);
 
+  // 이미지 변경 시 캔버스 크기 설정 (리렌더 후 canvas가 DOM에 존재할 때 실행)
+  useEffect(() => {
+    if (!uploadedImage || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const containerWidth = canvas.parentElement?.clientWidth || 600;
+    const displayWidth = Math.min(containerWidth, uploadedImage.width);
+    canvas.width = displayWidth;
+    canvas.height = (uploadedImage.height / uploadedImage.width) * displayWidth;
+    redrawCanvas();
+  }, [uploadedImage, redrawCanvas]);
+
   useEffect(() => {
     redrawCanvas();
   }, [redrawCanvas]);
@@ -415,13 +426,6 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       const img = new Image();
       img.onload = () => {
         setUploadedImage(img);
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        // 컨테이너 너비에 맞추되 이미지 비율 유지
-        const containerWidth = canvas.parentElement?.clientWidth || 600;
-        const displayWidth = Math.min(containerWidth, img.width);
-        canvas.width = displayWidth;
-        canvas.height = (img.height / img.width) * displayWidth;
       };
       img.src = event.target?.result as string;
     };
