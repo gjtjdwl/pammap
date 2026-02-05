@@ -5,12 +5,12 @@ import { ZoneDataType, FacilityDataType, SpotType } from '@/data/mapData';
 import { getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
 import { NavigationType } from '@/store/useMapStore';
 const POLYGON_COLORS = [
-  { fill: '#FFCDD2', stroke: '#E57373' }, // 빨강 계열
-  { fill: '#C8E6C9', stroke: '#81C784' }, // 초록 계열
-  { fill: '#BBDEFB', stroke: '#64B5F6' }, // 파랑 계열
-  { fill: '#FFF9C4', stroke: '#FFF176' }, // 노랑 계열
-  { fill: '#E1BEE7', stroke: '#BA68C8' }, // 보라 계열
-  { fill: '#FFE0B2', stroke: '#FFB74D' }, // 주황 계열
+  { fill: '#e42939', stroke: '#ff0000' }, // 빨강 계열
+  { fill: '#03b26c', stroke: '#00ff0d' }, // 초록 계열
+  { fill: '#3182f6', stroke: '#008cff' }, // 파랑 계열
+  { fill: '#ffc342', stroke: '#ffd900' }, // 노랑 계열
+  { fill: '#9128b4', stroke: '#a700c4' }, // 보라 계열
+  { fill: '#ffb331', stroke: '#ff9900' }, // 주황 계열
 ];
 
 // 마커 객체에 커스텀 데이터를 넣기 위한 타입 확장
