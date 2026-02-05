@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { GRAY } from '@/utils/colors';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { getFestivalById } from '@/api/festivalApi';
 import { getWeatherNow, getWeatherForecast, getWeatherRecommendation } from '@/api/weatherApi';
 
@@ -65,14 +65,6 @@ const formatHourTime = (timeString: string, index: number) => {
   return `${hours}시`;
 };
 
-const extractSummary = (text: string, max = 3) => {
-  return text
-    .split('\n')
-    .filter((line) => line.trim().startsWith('- '))
-    .slice(0, max)
-    .map((line) => line.replace('- ', '').trim());
-};
-
 export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
@@ -127,9 +119,11 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
     );
   }
 
-  const clothesSummary = recommendation ? extractSummary(recommendation.clothesRecommendation) : [];
+  const clothesSummary = recommendation
+    ? recommendation.clothesRecommendation.split('\n').filter((line: string) => line.trim())
+    : [];
   const suppliesSummary = recommendation
-    ? extractSummary(recommendation.suppliesRecommendation)
+    ? recommendation.suppliesRecommendation.split('\n').filter((line: string) => line.trim())
     : [];
 
   return (
@@ -169,7 +163,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
           <div className="flex items-center justify-between">
             <div
               className="flex items-center gap-2 text-sm font-semibold"
-              style={{ color: GRAY[700] }}
+              style={{ color: GRAY[900] }}
             >
               <span>🤖</span>
               <span>AI가 추천하는 오늘의 옷차림 · 준비물</span>
@@ -191,39 +185,66 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
             style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
           >
             {isRecommendationLoading && (
-              <div className="text-sm" style={{ color: GRAY[600] }}>
-                추천 정보를 생성 중입니다.
+              <div className="text-sm animate-pulse" style={{ color: GRAY[600] }}>
+                추천 정보를 생성 중입니다
+                <span className="inline-flex">
+                  <span className="animate-pulse" style={{ animationDelay: '0ms' }}>
+                    .
+                  </span>
+                  <span className="animate-pulse" style={{ animationDelay: '200ms' }}>
+                    .
+                  </span>
+                  <span className="animate-pulse" style={{ animationDelay: '400ms' }}>
+                    .
+                  </span>
+                </span>
               </div>
             )}
 
             {!isRecommendationLoading && recommendation && (
               <>
-                <div className="mb-4">
+                <div className="mb-6">
                   <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
                     👔 옷차림 추천
                   </div>
-                  <ul
-                    className="list-disc pl-4 text-sm leading-relaxed"
-                    style={{ color: GRAY[700] }}
-                  >
+                  <div className="space-y-2">
                     {clothesSummary.map((item: string, idx: number) => (
-                      <li key={idx}>{item}</li>
+                      <div
+                        key={idx}
+                        className="flex gap-2 text-sm leading-relaxed"
+                        style={{ color: GRAY[700] }}
+                      >
+                        <Check
+                          size={16}
+                          className="flex-shrink-0 mt-0.5"
+                          style={{ color: GRAY[600] }}
+                        />
+                        <span>{item.replace(/^-\s*/, '')}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
                 <div>
                   <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
                     🎒 준비물 추천
                   </div>
-                  <ul
-                    className="list-disc pl-4 text-sm leading-relaxed"
-                    style={{ color: GRAY[700] }}
-                  >
+                  <div className="space-y-2">
                     {suppliesSummary.map((item: string, idx: number) => (
-                      <li key={idx}>{item}</li>
+                      <div
+                        key={idx}
+                        className="flex gap-2 text-sm leading-relaxed"
+                        style={{ color: GRAY[700] }}
+                      >
+                        <Check
+                          size={16}
+                          className="flex-shrink-0 mt-0.5"
+                          style={{ color: GRAY[600] }}
+                        />
+                        <span>{item.replace(/^-\s*/, '')}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               </>
             )}
@@ -233,7 +254,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
 
       {/* 시간대별 예보 */}
       <div className="rounded-xl pl-1">
-        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[700] }}>
+        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[900] }}>
           시간별 날씨
         </div>
         <div
