@@ -13,7 +13,8 @@ public record BoothDetailResponse(
 
                 @Schema(description = "부스 설명", example = "국내산 닭다리살만을 사용하여 겉바속촉의 정석을 보여주는 닭강정입니다.") String description,
 
-                @Schema(description = "위치 코드", example = "A-01") String locationCode,
+                @Schema(description = "구역 ID", example = "1") Long zoneId,
+                @Schema(description = "구역 이름", example = "먹거리존") String zoneName,
 
                 @Schema(description = "위도", example = "37.123456") BigDecimal latitude,
                 @Schema(description = "경도", example = "127.123456") BigDecimal longitude,
@@ -33,7 +34,8 @@ public record BoothDetailResponse(
                                 booth.getId(),
                                 booth.getBoothName(),
                                 booth.getDescription(),
-                                booth.getLocationCode(),
+                                booth.getZone() != null ? booth.getZone().getId() : null,
+                                booth.getZone() != null ? booth.getZone().getName() : null,
                                 booth.getLatitude(),
                                 booth.getLongitude(),
                                 booth.getImageUrl(),
