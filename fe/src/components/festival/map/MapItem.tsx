@@ -34,7 +34,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
     facilities,
     setFacilities,
     setNavigation,
+    searchKeyword,
     setSearchKeyword,
+    searchResults,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -121,14 +123,28 @@ export default function MapItem({ festivalId }: MapItemProps) {
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
   const visibleFacilities = useMemo(() => {
-    // 1. 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
+    // 검색어가 있으면 searchResults를 보여줌
+    if (searchKeyword && searchKeyword.trim().length > 0) {
+      // 검색 결과 + 선택된 장소(있다면)를 보여줌
+      const results = [...searchResults];
+
+      if (selectedPlace) {
+        const exists = results.find(
+          (f) => f.id === selectedPlace.id && f.category === selectedPlace.category,
+        );
+        if (!exists) {
+          results.push(selectedPlace);
+        }
+      }
+      return results;
+    }
+
+    // 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
     let filtered = selectedCategory
       ? facilities.filter((f) => f.category === selectedCategory)
       : [];
 
-    // 2. [검색 결과 마커 표시 버그 수정]
     // 선택된 장소(selectedPlace)가 있고, filtered 목록에 없다면 추가해서 그려줘야 함.
-    // (검색 결과는 facilities 목록에 없을 수 있기 때문)
     if (selectedPlace) {
       const exists = filtered.find(
         (f) => f.id === selectedPlace.id && f.category === selectedPlace.category,
@@ -140,7 +156,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     }
 
     return filtered;
-  }, [selectedCategory, facilities, selectedPlace]);
+  }, [selectedCategory, facilities, selectedPlace, searchKeyword, searchResults]);
 
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
