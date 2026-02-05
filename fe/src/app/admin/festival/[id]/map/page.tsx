@@ -90,7 +90,16 @@ const REGION_COORDS: Record<string, { lat: number; lng: number; zoom: number }> 
   서귀포: { lat: 33.2541, lng: 126.56, zoom: 13 },
 };
 
-const ZONE_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+const ZONE_COLORS = [
+  '#3b82f6',
+  '#22c55e',
+  '#f59e0b',
+  '#ef4444',
+  '#8b5cf6',
+  '#ec4899',
+  '#14b8a6',
+  '#f97316',
+];
 
 export default function MapEditorPage({ params }: MapEditorPageProps) {
   const { id: festivalId } = use(params);
@@ -683,8 +692,47 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
   const startEditor = () => {
     cleanupEditor();
+    savedZonePolygonsRef.current.forEach((p) => p.setMap(null));
+    savedZonePolygonsRef.current.clear();
+    setSelectedSavedZoneId(null);
     setSaveResult(null);
     setMode('editor');
+  };
+
+  // --- list 모드: 존 선택/하이라이트 ---
+  const handleSelectSavedZone = (zoneId: number) => {
+    const isDeselect = selectedSavedZoneId === zoneId;
+    setSelectedSavedZoneId(isDeselect ? null : zoneId);
+
+    savedZonePolygonsRef.current.forEach((polygon, id) => {
+      const idx = savedZones.findIndex((z) => z.id === id);
+      const color = ZONE_COLORS[idx % ZONE_COLORS.length];
+      if (!isDeselect && id === zoneId) {
+        (polygon as any).setOptions({
+          fillOpacity: 0.5,
+          strokeWeight: 3,
+          strokeColor: color,
+          fillColor: color,
+        });
+      } else {
+        (polygon as any).setOptions({
+          fillOpacity: 0.2,
+          strokeWeight: 1.5,
+          strokeColor: color,
+          fillColor: color,
+        });
+      }
+    });
+
+    if (!isDeselect && mapRef.current) {
+      const zone = savedZones.find((z) => z.id === zoneId);
+      if (zone?.spotList?.length) {
+        const latlngs = zone.spotList.map((s) => new naver.maps.LatLng(s.latitude, s.longitude));
+        const bounds = new naver.maps.LatLngBounds(latlngs[0], latlngs[0]);
+        latlngs.forEach((ll) => bounds.extend(ll));
+        mapRef.current.fitBounds(bounds, { top: 60, right: 60, bottom: 60, left: 60 });
+      }
+    }
   };
 
   if (!mounted) return null;
@@ -843,7 +891,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                   disabled={zones.length === 0 || isSaving}
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isSaving ? '저장 중...' : '존 등록하기'}
+                  {isSaving ? '저장 중...' : '구역 등록하기'}
                 </button>
               )}
             </Box>
@@ -874,7 +922,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 sx={{ mb: 2 }}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                  등록된 존 ({savedZones.length}개)
+                  등록된 구역 ({savedZones.length}개)
                 </Typography>
                 {savedZones.length > 0 && (
                   <button
@@ -917,30 +965,59 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 </Box>
               ) : (
                 <Stack spacing={1.5}>
-                  {savedZones.map((zone) => (
+                  {savedZones.map((zone, index) => (
                     <Box
                       key={zone.id}
+                      onClick={() => handleSelectSavedZone(zone.id)}
                       sx={{
                         p: 2,
-                        border: '1px solid',
-                        borderColor: 'divider',
+                        border: '2px solid',
+                        borderColor:
+                          selectedSavedZoneId === zone.id
+                            ? ZONE_COLORS[index % ZONE_COLORS.length]
+                            : 'divider',
                         borderRadius: 1,
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        cursor: 'pointer',
+                        bgcolor:
+                          selectedSavedZoneId === zone.id
+                            ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10`
+                            : 'transparent',
+                        '&:hover': {
+                          bgcolor:
+                            selectedSavedZoneId === zone.id
+                              ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10`
+                              : 'grey.50',
+                        },
                       }}
                     >
-                      <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {zone.name}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {zone.category} · 좌표 {zone.spotList?.length || 0}개
-                        </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Box
+                          sx={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            bgcolor: ZONE_COLORS[index % ZONE_COLORS.length],
+                            flexShrink: 0,
+                          }}
+                        />
+                        <Box>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                            {zone.name}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {zone.category} · 좌표 {zone.spotList?.length || 0}개
+                          </Typography>
+                        </Box>
                       </Box>
                       <button
                         type="button"
-                        onClick={() => handleDeleteSavedZone(zone.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteSavedZone(zone.id);
+                        }}
                         className="p-1.5 text-red-500 hover:bg-red-50 rounded"
                       >
                         <Trash2 size={16} />
@@ -1029,26 +1106,28 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
               borderColor: 'divider',
             }}
           >
-            {/* 검색바 */}
-            <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-              <TextField
-                size="small"
-                fullWidth
-                placeholder='예: "강원", "서울" 또는 "37.5, 127.0"'
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSearch();
-                }}
-              />
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
-              >
-                <Search size={18} />
-              </button>
-            </Stack>
+            {/* 검색바 (editor 모드에서만) */}
+            {mode === 'editor' && (
+              <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  placeholder='예: "강원", "서울" 또는 "37.5, 127.0"'
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSearch();
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+                >
+                  <Search size={18} />
+                </button>
+              </Stack>
+            )}
 
             <Box
               sx={{
