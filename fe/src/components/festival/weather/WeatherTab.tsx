@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { GRAY } from '@/utils/colors';
 import { getFestivalById } from '@/api/festivalApi';
-import { getWeatherNow, getWeatherForecast } from '@/api/weatherApi';
+import { getWeatherNow, getWeatherForecast, getWeatherRecommendation } from '@/api/weatherApi';
 
 // 날씨 카드 컴포넌트
 interface WeatherDetailCardProps {
@@ -42,13 +42,6 @@ const formatTime = (timeString: string) => {
   return `${year}-${month}-${day} ${hours}시 ${minutes}분`;
 };
 
-// 강수 확률에 따른 날씨 아이콘 반환 함수
-const getWeatherIconByPrecipitation = (precipitation: number) => {
-  if (precipitation < 30) return '☀️';
-  if (precipitation < 70) return '⛅';
-  return '🌧';
-};
-
 // 하늘 상태에 따른 아이콘 반환 함수
 const getWeatherIconBySkyStatus = (skyStatus: string) => {
   switch (skyStatus) {
@@ -75,16 +68,19 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
+  const [recommendation, setRecommendation] = useState<any>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       const festival = await getFestivalById(festivalId);
       const weather = await getWeatherNow(festivalId);
       const forecast = await getWeatherForecast(festivalId);
+      const recommendation = await getWeatherRecommendation(festivalId);
 
       setFestival(festival);
       setWeatherData(weather);
       setForecast(forecast);
+      setRecommendation(recommendation);
     };
 
     fetchData();
@@ -154,6 +150,33 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
           ))}
         </div>
       </div>
+
+      {/* AI 추천 정보 */}
+      {recommendation && (
+        <div className="mt-6 rounded-xl bg-white p-4 border" style={{ borderColor: GRAY[200] }}>
+          <div className="mb-4 text-lg font-bold" style={{ color: GRAY[800] }}>
+            🤖 AI 추천 정보
+          </div>
+
+          <div className="mb-4">
+            <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[700] }}>
+              👔 옷차림 추천:
+            </div>
+            <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[600] }}>
+              {recommendation.clothesRecommendation}
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[700] }}>
+              🎒 준비물 추천:
+            </div>
+            <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[600] }}>
+              {recommendation.suppliesRecommendation}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
