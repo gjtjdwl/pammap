@@ -70,7 +70,8 @@ public class SearchService {
         List<Booth> booths = boothRepository.searchByKeyword(
                 festivalId,
                 boothCategory != null ? null : cleanKeyword,
-                boothCategory);
+                boothCategory,
+                null);
 
         // 편의시설 검색 판단
         FacilityCategory facilityCategory = FACILITY_KEYWORD_MAP.get(cleanKeyword);
