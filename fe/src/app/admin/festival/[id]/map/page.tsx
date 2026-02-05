@@ -53,6 +53,43 @@ interface ApiResponse<T> {
 
 const STEPS = ['기준점 매핑', '존 등록'];
 
+// 주요 지역 좌표 매핑
+const REGION_COORDS: Record<string, { lat: number; lng: number; zoom: number }> = {
+  서울: { lat: 37.5665, lng: 126.978, zoom: 12 },
+  부산: { lat: 35.1796, lng: 129.0756, zoom: 12 },
+  대구: { lat: 35.8714, lng: 128.6014, zoom: 12 },
+  인천: { lat: 37.4563, lng: 126.7052, zoom: 12 },
+  광주: { lat: 35.1595, lng: 126.8526, zoom: 12 },
+  대전: { lat: 36.3504, lng: 127.3845, zoom: 12 },
+  울산: { lat: 35.5384, lng: 129.3114, zoom: 12 },
+  세종: { lat: 36.48, lng: 127.2589, zoom: 12 },
+  경기: { lat: 37.4138, lng: 127.5183, zoom: 10 },
+  강원: { lat: 37.8228, lng: 128.1555, zoom: 10 },
+  충북: { lat: 36.6357, lng: 127.4912, zoom: 10 },
+  충남: { lat: 36.5184, lng: 126.8, zoom: 10 },
+  전북: { lat: 35.7175, lng: 127.153, zoom: 10 },
+  전남: { lat: 34.8679, lng: 126.991, zoom: 10 },
+  경북: { lat: 36.4919, lng: 128.8889, zoom: 10 },
+  경남: { lat: 35.4606, lng: 128.2132, zoom: 10 },
+  제주: { lat: 33.4996, lng: 126.5312, zoom: 11 },
+  춘천: { lat: 37.8813, lng: 127.7298, zoom: 13 },
+  원주: { lat: 37.3422, lng: 127.9202, zoom: 13 },
+  강릉: { lat: 37.7519, lng: 128.8761, zoom: 13 },
+  속초: { lat: 38.207, lng: 128.5918, zoom: 13 },
+  수원: { lat: 37.2636, lng: 127.0286, zoom: 13 },
+  성남: { lat: 37.4201, lng: 127.1265, zoom: 13 },
+  고양: { lat: 37.6584, lng: 126.832, zoom: 13 },
+  용인: { lat: 37.2411, lng: 127.1776, zoom: 13 },
+  청주: { lat: 36.6424, lng: 127.489, zoom: 13 },
+  천안: { lat: 36.8151, lng: 127.1139, zoom: 13 },
+  전주: { lat: 35.8242, lng: 127.148, zoom: 13 },
+  포항: { lat: 36.019, lng: 129.3435, zoom: 13 },
+  창원: { lat: 35.2281, lng: 128.6812, zoom: 13 },
+  김해: { lat: 35.2285, lng: 128.8894, zoom: 13 },
+  제주시: { lat: 33.4996, lng: 126.5312, zoom: 13 },
+  서귀포: { lat: 33.2541, lng: 126.56, zoom: 13 },
+};
+
 export default function MapEditorPage({ params }: MapEditorPageProps) {
   const { id: festivalId } = use(params);
   const router = useRouter();
