@@ -33,7 +33,7 @@ export default function SearchBar({
   return (
     <div className="mb-4">
       <div
-        className="flex items-center gap-2 rounded-full bg-white px-4 py-3"
+        className="flex items-center gap-3 rounded-full bg-white px-5 py-3"
         style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
       >
         {showBackButton && (
