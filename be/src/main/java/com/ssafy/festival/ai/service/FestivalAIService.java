@@ -7,7 +7,10 @@ import com.ssafy.festival.global.exception.CustomException;
 import com.ssafy.festival.global.exception.ErrorCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -22,13 +25,13 @@ public class FestivalAIService {
                 .build();
     }
 
-    public List<AiProgramDto> extractSchedule(Long festivalId, org.springframework.web.multipart.MultipartFile file) {
-        org.springframework.util.MultiValueMap<String, Object> body = new org.springframework.util.LinkedMultiValueMap<>();
-        //body.add("festival_id", festivalId);
+    public List<AiProgramDto> extractSchedule(Long festivalId, MultipartFile file) {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        // body.add("festival_id", festivalId);
         body.add("file", file.getResource());
 
         ExtractionResponse response = restClient.post()
-                .uri("/ai/festivals/"+ festivalId +"/schedule")
+                .uri("/ai/festivals/" + festivalId + "/schedule")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(body)
                 .retrieve()
