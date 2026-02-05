@@ -14,6 +14,7 @@ import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
 import SearchBar from '@/components/common/SearchBar';
+import { useCallback } from 'react';
 interface MapItemProps {
   festivalId: string;
 }
@@ -38,6 +39,9 @@ export default function MapItem({ festivalId }: MapItemProps) {
     searchKeyword,
     setSearchKeyword,
     searchResults,
+    // [Added] Zone selection state
+    setSelectedZoneId,
+    setZoneBooths,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -111,6 +115,55 @@ export default function MapItem({ festivalId }: MapItemProps) {
     focusOnLoad: false,
   });
 
+  // [Added] Zone click handler
+  const handleZoneClick = useCallback(
+    async (zoneId: number) => {
+      if (!festivalId) return;
+      try {
+        // 1. Fetch booths for the zone
+        // Note: fetchBooths expects string ID if existing API requires it, but here we have number.
+        // Checking boothApi.ts: fetchBooths(festivalId: string, zoneid?: string)
+        // We need to convert zoneId to string.
+        const booths = await fetchBooths(festivalId, String(zoneId));
+
+        // 2. Transform to FacilityDataType
+        const formattedBooths: FacilityDataType[] = (booths || []).map((booth) => ({
+          id: booth.boothId,
+          name: booth.boothName,
+          category: 'BOOTH',
+          content: booth.description,
+          latitude: booth.latitude,
+          longitude: booth.longitude,
+          startTime: booth.openTime,
+          endTime: booth.closeTime,
+          startDate: '',
+          endDate: '',
+        }));
+
+        // 3. Update Store
+        setZoneBooths(formattedBooths);
+        setSelectedZoneId(zoneId);
+
+        // 4. Reset other views
+        setSelectedCategory(null);
+        setSelectedPlace(null);
+        setNavigation(null);
+        setSearchKeyword('');
+      } catch (error) {
+        console.error('Zone booth fetch failed:', error);
+      }
+    },
+    [
+      festivalId,
+      setZoneBooths,
+      setSelectedZoneId,
+      setSelectedCategory,
+      setSelectedPlace,
+      setNavigation,
+      setSearchKeyword,
+    ],
+  );
+
   // 초기 데이터 렌더링 - 커스텀 훅 사용
   useInitializeMap({
     map,
@@ -118,6 +171,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     labelMarkersRef,
     setSelectedPlace,
     setNavigation,
+    onZoneClick: handleZoneClick,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
@@ -195,7 +249,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     if (selectedPlace && !navigation) {
       moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
-  }, [selectedPlace, map, navigation]);
+  }, [selectedPlace, map, navigation, markersRef]);
 
   useDrawRoute();
 
@@ -206,6 +260,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       setSelectedPlace(null);
       setNavigation(null);
       setSearchKeyword(keyword);
+      setSelectedZoneId(null); // Reset zone selection on search
     } else {
       setSearchKeyword('');
     }

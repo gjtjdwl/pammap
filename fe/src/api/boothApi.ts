@@ -8,9 +8,11 @@ import type {
 
 // [부스 관련 API] 공통 인스턴스(api)를 사용합니다.
 
-export const fetchBooths = async (festivalId: string): Promise<Booth[]> => {
+export const fetchBooths = async (festivalId: string, zoneid?: string): Promise<Booth[]> => {
   try {
-    const res = await api.get<BoothListResponse>(`festivals/${festivalId}/booths`);
+    const res = await api.get<BoothListResponse>(`festivals/${festivalId}/booths`, {
+      params: { zoneid },
+    });
     return res.data.data || [];
   } catch (error) {
     console.error('부스 조회 실패:', error);
@@ -47,10 +49,7 @@ export const updateBooth = async (
   data: UpdateBoothRequest,
 ): Promise<Booth | null> => {
   try {
-    const res = await api.put<{ data: Booth }>(
-      `festivals/${festivalId}/booths/${boothId}`,
-      data,
-    );
+    const res = await api.put<{ data: Booth }>(`festivals/${festivalId}/booths/${boothId}`, data);
     return res.data.data;
   } catch (error) {
     console.error('부스 수정 실패:', error);

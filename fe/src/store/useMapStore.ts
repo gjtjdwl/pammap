@@ -39,6 +39,12 @@ interface MapState {
 
   searchResults: FacilityDataType[];
   setSearchResults: (results: FacilityDataType[]) => void;
+
+  selectedZoneId: number | null;
+  setSelectedZoneId: (zoneId: number | null) => void;
+
+  zoneBooths: FacilityDataType[];
+  setZoneBooths: (booths: FacilityDataType[]) => void;
 }
 
 // 스토어 생성
@@ -69,4 +75,10 @@ export const useMapStore = create<MapState>((set) => ({
 
   searchResults: [],
   setSearchResults: (results) => set({ searchResults: results }),
+
+  selectedZoneId: null,
+  setSelectedZoneId: (zoneId) => set({ selectedZoneId: zoneId }),
+
+  zoneBooths: [],
+  setZoneBooths: (booths) => set({ zoneBooths: booths }),
 }));
