@@ -90,7 +90,16 @@ const REGION_COORDS: Record<string, { lat: number; lng: number; zoom: number }> 
   서귀포: { lat: 33.2541, lng: 126.56, zoom: 13 },
 };
 
-const ZONE_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+const ZONE_COLORS = [
+  '#3b82f6',
+  '#22c55e',
+  '#f59e0b',
+  '#ef4444',
+  '#8b5cf6',
+  '#ec4899',
+  '#14b8a6',
+  '#f97316',
+];
 
 export default function MapEditorPage({ params }: MapEditorPageProps) {
   const { id: festivalId } = use(params);
@@ -699,9 +708,19 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       const idx = savedZones.findIndex((z) => z.id === id);
       const color = ZONE_COLORS[idx % ZONE_COLORS.length];
       if (!isDeselect && id === zoneId) {
-        (polygon as any).setOptions({ fillOpacity: 0.5, strokeWeight: 3, strokeColor: color, fillColor: color });
+        (polygon as any).setOptions({
+          fillOpacity: 0.5,
+          strokeWeight: 3,
+          strokeColor: color,
+          fillColor: color,
+        });
       } else {
-        (polygon as any).setOptions({ fillOpacity: 0.2, strokeWeight: 1.5, strokeColor: color, fillColor: color });
+        (polygon as any).setOptions({
+          fillOpacity: 0.2,
+          strokeWeight: 1.5,
+          strokeColor: color,
+          fillColor: color,
+        });
       }
     });
 
@@ -872,7 +891,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                   disabled={zones.length === 0 || isSaving}
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isSaving ? '저장 중...' : '존 등록하기'}
+                  {isSaving ? '저장 중...' : '구역 등록하기'}
                 </button>
               )}
             </Box>
@@ -903,7 +922,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 sx={{ mb: 2 }}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                  등록된 존 ({savedZones.length}개)
+                  등록된 구역 ({savedZones.length}개)
                 </Typography>
                 {savedZones.length > 0 && (
                   <button
@@ -953,18 +972,37 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                       sx={{
                         p: 2,
                         border: '2px solid',
-                        borderColor: selectedSavedZoneId === zone.id ? ZONE_COLORS[index % ZONE_COLORS.length] : 'divider',
+                        borderColor:
+                          selectedSavedZoneId === zone.id
+                            ? ZONE_COLORS[index % ZONE_COLORS.length]
+                            : 'divider',
                         borderRadius: 1,
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         cursor: 'pointer',
-                        bgcolor: selectedSavedZoneId === zone.id ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10` : 'transparent',
-                        '&:hover': { bgcolor: selectedSavedZoneId === zone.id ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10` : 'grey.50' },
+                        bgcolor:
+                          selectedSavedZoneId === zone.id
+                            ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10`
+                            : 'transparent',
+                        '&:hover': {
+                          bgcolor:
+                            selectedSavedZoneId === zone.id
+                              ? `${ZONE_COLORS[index % ZONE_COLORS.length]}10`
+                              : 'grey.50',
+                        },
                       }}
                     >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: ZONE_COLORS[index % ZONE_COLORS.length], flexShrink: 0 }} />
+                        <Box
+                          sx={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            bgcolor: ZONE_COLORS[index % ZONE_COLORS.length],
+                            flexShrink: 0,
+                          }}
+                        />
                         <Box>
                           <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {zone.name}
@@ -976,7 +1014,10 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                       </Box>
                       <button
                         type="button"
-                        onClick={(e) => { e.stopPropagation(); handleDeleteSavedZone(zone.id); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteSavedZone(zone.id);
+                        }}
                         className="p-1.5 text-red-500 hover:bg-red-50 rounded"
                       >
                         <Trash2 size={16} />
