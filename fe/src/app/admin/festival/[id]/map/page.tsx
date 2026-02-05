@@ -317,7 +317,13 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       map: mapRef.current,
     });
     overlayRef.current = overlay;
-  }, [uploadedImage, referenceImagePoints, referenceMapPoints, transformImageToMap, overlayOpacity]);
+  }, [
+    uploadedImage,
+    referenceImagePoints,
+    referenceMapPoints,
+    transformImageToMap,
+    overlayOpacity,
+  ]);
 
   useEffect(() => {
     if (overlayRef.current) {
@@ -411,7 +417,9 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         setUploadedImage(img);
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const displayWidth = 600;
+        // 컨테이너 너비에 맞추되 이미지 비율 유지
+        const containerWidth = canvas.parentElement?.clientWidth || 600;
+        const displayWidth = Math.min(containerWidth, img.width);
         canvas.width = displayWidth;
         canvas.height = (img.height / img.width) * displayWidth;
       };
@@ -628,9 +636,19 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         </Box>
       )}
 
-      {/* ==================== EDITOR 모드: 상단 컨트롤 바 + Stepper ==================== */}
+      {/* ==================== EDITOR 모드: Stepper + 컨트롤 바 ==================== */}
       {mode === 'editor' && (
         <>
+          <Box sx={{ mt: 1, mb: 2, mx: 20 }}>
+            <Stepper activeStep={activeStep}>
+              {STEPS.map((label) => (
+                <Step key={label}>
+                  <StepLabel>{label}</StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
+
           <Box
             sx={{
               display: 'flex',
@@ -715,21 +733,10 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                   disabled={zones.length === 0 || isSaving}
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save size={16} />
                   {isSaving ? '저장 중...' : '존 등록하기'}
                 </button>
               )}
             </Box>
-          </Box>
-
-          <Box sx={{ my: 3, mx: 20 }}>
-            <Stepper activeStep={activeStep}>
-              {STEPS.map((label) => (
-                <Step key={label}>
-                  <StepLabel>{label}</StepLabel>
-                </Step>
-              ))}
-            </Stepper>
           </Box>
         </>
       )}
@@ -999,9 +1006,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                           size="small"
                           placeholder="설명"
                           value={zone.description}
-                          onChange={(e) =>
-                            updateZone(zone.id, { description: e.target.value })
-                          }
+                          onChange={(e) => updateZone(zone.id, { description: e.target.value })}
                           onClick={(e) => e.stopPropagation()}
                           sx={{ flex: 1 }}
                         />
