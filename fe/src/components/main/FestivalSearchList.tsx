@@ -11,7 +11,7 @@ interface FestivalSearchListProps {
 export default function FestivalSearchList({ festivals, loading }: FestivalSearchListProps) {
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-6 min-h-[200px]">
+      <div className="flex flex-col items-center justify-center gap-6 min-h-[calc(100vh-200px)]">
         <div className="w-10 h-10 border-4 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
         <div className="text-sm font-semibold text-gray-600">검색 결과를 불러오는 중입니다.</div>
       </div>
