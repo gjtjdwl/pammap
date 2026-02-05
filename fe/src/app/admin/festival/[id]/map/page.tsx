@@ -90,6 +90,8 @@ const REGION_COORDS: Record<string, { lat: number; lng: number; zoom: number }> 
   서귀포: { lat: 33.2541, lng: 126.56, zoom: 13 },
 };
 
+const ZONE_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
 export default function MapEditorPage({ params }: MapEditorPageProps) {
   const { id: festivalId } = use(params);
   const router = useRouter();
@@ -115,6 +117,8 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   // 존 관리 (list)
   const [savedZones, setSavedZones] = useState<ZoneDataType[]>([]);
   const [isLoadingZones, setIsLoadingZones] = useState(false);
+  const [selectedSavedZoneId, setSelectedSavedZoneId] = useState<number | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   // 검색
   const [searchQuery, setSearchQuery] = useState('');
@@ -135,10 +139,16 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const zonePolygonsRef = useRef<naver.maps.Polygon[]>([]);
   const naverScriptLoaded = useRef(false);
+  const savedZonePolygonsRef = useRef<Map<number, naver.maps.Polygon>>(new Map());
+  const modeRef = useRef<'list' | 'editor'>('list');
 
   useEffect(() => {
     activeStepRef.current = activeStep;
   }, [activeStep]);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     const timer = setTimeout(() => setMounted(true), 0);
@@ -163,6 +173,48 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   useEffect(() => {
     fetchSavedZones();
   }, [fetchSavedZones]);
+
+  // --- list 모드: 저장된 존 폴리곤 표시 + 지도 자동 이동 ---
+  useEffect(() => {
+    if (!mapReady || !mapRef.current || mode !== 'list') return;
+
+    // 기존 폴리곤 제거
+    savedZonePolygonsRef.current.forEach((p) => p.setMap(null));
+    savedZonePolygonsRef.current.clear();
+
+    if (savedZones.length === 0) return;
+
+    const allLatLngs: naver.maps.LatLng[] = [];
+
+    savedZones.forEach((zone, index) => {
+      if (!zone.spotList || zone.spotList.length < 3) return;
+
+      const color = ZONE_COLORS[index % ZONE_COLORS.length];
+      const path = zone.spotList.map((spot) => {
+        const latlng = new naver.maps.LatLng(spot.latitude, spot.longitude);
+        allLatLngs.push(latlng);
+        return latlng;
+      });
+
+      const polygon = new naver.maps.Polygon({
+        map: mapRef.current!,
+        paths: [path],
+        fillColor: color,
+        fillOpacity: 0.2,
+        strokeColor: color,
+        strokeWeight: 1.5,
+      });
+
+      savedZonePolygonsRef.current.set(zone.id, polygon);
+    });
+
+    // 모든 존이 보이도록 지도 범위 조정
+    if (allLatLngs.length > 0) {
+      const bounds = new naver.maps.LatLngBounds(allLatLngs[0], allLatLngs[0]);
+      allLatLngs.forEach((ll) => bounds.extend(ll));
+      mapRef.current.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+    }
+  }, [savedZones, mapReady, mode]);
 
   // --- 서버 존 삭제 ---
   const handleDeleteSavedZone = async (zoneId: number) => {
@@ -239,9 +291,10 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       zoom: 16,
     });
     mapRef.current = initialMap;
+    setMapReady(true);
 
     naver.maps.Event.addListener(initialMap, 'click', (e: naver.maps.PointerEvent) => {
-      if (activeStepRef.current !== 0) return;
+      if (modeRef.current !== 'editor' || activeStepRef.current !== 0) return;
 
       const coord = e.coord;
       mapPointCountRef.current += 1;
@@ -981,7 +1034,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
               <TextField
                 size="small"
                 fullWidth
-                placeholder='예: "강원", "서울" 등 지역명으로 검색해주세요'
+                placeholder='예: "강원", "서울" 또는 "37.5, 127.0"'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
