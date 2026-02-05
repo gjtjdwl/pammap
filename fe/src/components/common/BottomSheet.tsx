@@ -65,7 +65,7 @@ export default function BottomSheet({
     >
       <Drawer.Portal>
         <Drawer.Content
-          className="fixed bottom-0 left-0 right-0 z-[1000] flex flex-col bg-white rounded-t-[20px] shadow-[0_-5px_20px_rgba(0,0,0,0.1)] focus:outline-none"
+          className="fixed bottom-0 left-0 right-0 z-[1200] flex flex-col bg-white rounded-t-[20px] shadow-[0_-5px_20px_rgba(0,0,0,0.1)] focus:outline-none"
           style={{ height: '100vh', maxHeight: '96%', pointerEvents: 'auto' }}
         >
           {/* 접근성 타이틀 */}
