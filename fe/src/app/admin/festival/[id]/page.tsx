@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { Bell, Map, CalendarDays, Store, Clock, ChevronRight } from 'lucide-react';
 import { getPrograms } from '@/api/programApi';
 import { fetchBooths } from '@/api/boothApi';
+import { fetchActiveNotices } from '@/api/noticeApi';
 
 // 기준 날짜 (오늘)
 const baseDate = new Date();
@@ -55,6 +56,9 @@ export default function AdminMainPage() {
   // 부스 개수
   const [boothCount, setBoothCount] = useState(0);
 
+  // 활성화된 공지 개수
+  const [activeNoticeCount, setActiveNoticeCount] = useState(0);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -62,21 +66,25 @@ export default function AdminMainPage() {
   useEffect(() => {
     if (!festivalId) return;
 
-    const fetchPrograms = async () => {
+    const fetchDashboardData = async () => {
       // 오늘의 프로그램
       const today = await getPrograms(festivalId, todayKey);
       setTodayPrograms(today);
 
       // 전체 프로그램 개수
-      const all = await getPrograms(festivalId);
-      setProgramCount(all.length);
+      const allPrograms = await getPrograms(festivalId);
+      setProgramCount(allPrograms.length);
 
       // 전체 부스 개수
       const booths = await fetchBooths(festivalId);
       setBoothCount(booths.length);
+
+      // 활성화된 공지 개수
+      const activeNotices = await fetchActiveNotices(festivalId);
+      setActiveNoticeCount(activeNotices.length);
     };
 
-    fetchPrograms();
+    fetchDashboardData();
   }, [festivalId]);
 
   if (!mounted) return null;
@@ -152,7 +160,7 @@ export default function AdminMainPage() {
                   서비스 공지
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {festivalSummary.activeNotices}건
+                  {activeNoticeCount}건
                 </Typography>
               </Box>
             </Stack>
