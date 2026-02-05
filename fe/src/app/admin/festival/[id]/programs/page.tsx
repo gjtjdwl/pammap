@@ -119,8 +119,8 @@ export default function AdminProgramPage() {
         description: item.description || null,
         allDay: item.allDay,
         date: item.date,
-        startTime: item.startTime,
-        endTime: item.endTime,
+        startTime: item.startTime ? item.startTime : '00:00:00',
+        endTime: item.endTime ? item.endTime : '23:59:59',
         location: item.location,
         status: 'UPCOMING' as const,
       }));
