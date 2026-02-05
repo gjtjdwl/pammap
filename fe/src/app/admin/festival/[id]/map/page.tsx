@@ -131,7 +131,9 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const handleDeleteSavedZone = async (zoneId: number) => {
     if (!confirm('이 존을 삭제하시겠습니까?')) return;
     try {
-      await api.delete(`/festivals/${festivalId}/map/zones/${zoneId}`);
+      await api.delete(`/festivals/${festivalId}/map/zones`, {
+        data: [{ zoneId }],
+      });
       setSaveResult({ success: true, message: '존이 삭제되었습니다.' });
       fetchSavedZones();
     } catch {
@@ -142,7 +144,9 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const handleDeleteAllZones = async () => {
     if (!confirm('등록된 모든 존을 삭제하시겠습니까?')) return;
     try {
-      await api.delete(`/festivals/${festivalId}/map/zones`);
+      await api.delete(`/festivals/${festivalId}/map/zones`, {
+        data: savedZones.map((zone) => ({ zoneId: zone.id })),
+      });
       setSaveResult({ success: true, message: '모든 존이 삭제되었습니다.' });
       fetchSavedZones();
     } catch {
@@ -643,7 +647,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       {/* ==================== EDITOR 모드: Stepper + 컨트롤 바 ==================== */}
       {mode === 'editor' && (
         <>
-          <Box sx={{ mt: 1, mb: 2, mx: 20 }}>
+          <Box sx={{ mt: 3, mb: 3, mx: 20 }}>
             <Stepper activeStep={activeStep}>
               {STEPS.map((label) => (
                 <Step key={label}>
