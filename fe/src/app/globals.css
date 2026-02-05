@@ -47,6 +47,83 @@
   }
 }
 
+/* globals.css */
+
+/* 빛줄기가 지나가는 애니메이션 키프레임 */
+@keyframes shine-swoosh {
+  0% {
+    left: -100%; /* 왼쪽 화면 밖에서 시작 */
+    opacity: 0;
+  }
+  10% {
+    /* 시작할 때 살짝 보이게 */
+    opacity: 1;
+  }
+  50% {
+    /* 중간쯤 지나갈 때 가장 밝음 */
+    opacity: 1;
+  }
+  100% {
+    left: 120%; /* 오른쪽 화면 밖으로 완전히 나감 */
+    opacity: 0;
+  }
+}
+
+.shiny-btn {
+  /* --- 1. 기본 버튼 스타일 --- */
+  position: relative; /* 가상요소 위치 기준점 */
+  overflow: hidden; /* ★중요★ 빛줄기가 버튼 밖으로 나가지 않게 자름 */
+  cursor: pointer;
+  border: none;
+
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+
+  /* React에서 넘어온 색상 변수 적용 */
+  background-color: var(--btn-bg);
+
+  /* 입체감을 위한 안쪽 그림자와 바깥 그림자 */
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    /* 상단 하이라이트 */ inset 0 -2px 4px rgba(0, 0, 0, 0.1),
+    /* 하단 음영 */ 0 4px 6px rgba(0, 0, 0, 0.15); /* 바깥 그림자 */
+}
+
+/* 클릭 시 눌리는 효과 */
+.shiny-btn:active {
+  transform: scale(0.97);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2); /* 눌렸을 때 그림자 변경 */
+}
+
+/* --- 2. 대각선 빛줄기 효과 (가상 요소) --- */
+.shiny-btn::after {
+  content: '';
+  position: absolute;
+  top: -50%; /* 버튼 위쪽에서 시작 */
+  left: -100%; /* 버튼 왼쪽 바깥에서 시작 */
+  width: 60%; /* 빛줄기의 너비 */
+  height: 200%; /* 버튼 높이보다 길게 */
+
+  /* 대각선 하얀색 그라데이션 (투명 -> 하양 -> 투명) */
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.5) 50%,
+    /* 중앙이 가장 밝음 */ rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+
+  /* 25도 기울이기 */
+  transform: rotate(25deg);
+
+  /* 애니메이션 적용: 3.5초마다 반복, 휙 지나가는 느낌(cubic-bezier) */
+  animation: shine-swoosh 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  /* 클릭 방지 (빛줄기가 클릭 이벤트를 가로채지 않도록) */
+  pointer-events: none;
+}
 body {
   background: var(--background);
   color: var(--foreground);
