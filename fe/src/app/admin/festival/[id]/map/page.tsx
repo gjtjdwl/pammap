@@ -89,7 +89,6 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   // UI 상태
   const [isSaving, setIsSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [naverLoaded, setNaverLoaded] = useState(false);
 
   // Refs
   const mapElement = useRef<HTMLDivElement | null>(null);
@@ -98,6 +97,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const mapPointCountRef = useRef(0);
   const markersRef = useRef<naver.maps.Marker[]>([]);
   const zonePolygonsRef = useRef<naver.maps.Polygon[]>([]);
+  const naverScriptLoaded = useRef(false);
 
   useEffect(() => {
     activeStepRef.current = activeStep;
@@ -190,14 +190,14 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
   // --- 네이버 지도 초기화 ---
   const initMap = useCallback(() => {
-    if (!mapElement.current || !window.naver) return;
+    if (mapRef.current) return; // 이미 초기화됨
+    if (!mapElement.current || !window.naver?.maps) return;
 
     const initialMap = new naver.maps.Map(mapElement.current, {
       center: new naver.maps.LatLng(38.1085, 127.7085),
       zoom: 16,
     });
     mapRef.current = initialMap;
-    setNaverLoaded(true);
 
     naver.maps.Event.addListener(initialMap, 'click', (e: naver.maps.PointerEvent) => {
       if (activeStepRef.current !== 0) return;
@@ -219,6 +219,23 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       markersRef.current.push(marker);
     });
   }, []);
+
+  // Script onReady 핸들러
+  const handleScriptReady = useCallback(() => {
+    naverScriptLoaded.current = true;
+    initMap();
+  }, [initMap]);
+
+  // 지도 div에 대한 callback ref (div가 DOM에 붙는 시점에 초기화 시도)
+  const mapElementRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      mapElement.current = node;
+      if (node && naverScriptLoaded.current) {
+        initMap();
+      }
+    },
+    [initMap],
+  );
 
   // --- 지도 검색 ---
   const handleSearch = () => {
@@ -576,7 +593,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
       <Script
         src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID}&submodules=geocoder`}
-        onReady={initMap}
+        onReady={handleScriptReady}
       />
 
       <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
@@ -594,176 +611,26 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         지도 구역 설정
       </Typography>
 
-      {/* ==================== LIST 모드 ==================== */}
+      {/* ==================== LIST 모드: 상단 영역 ==================== */}
       {mode === 'list' && (
-        <>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Typography variant="body1" color="text.secondary">
-              축제 약도 이미지와 실제 지도의 좌표를 매핑하여 구역을 관리합니다.
-            </Typography>
-            <button
-              type="button"
-              onClick={startEditor}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
-            >
-              <Plus size={18} />
-              구역 설정하기
-            </button>
-          </Box>
-
-          <Grid container spacing={3}>
-            {/* 왼쪽: 존 목록 */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 3,
-                  minHeight: '400px',
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  sx={{ mb: 2 }}
-                >
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                    등록된 존 ({savedZones.length}개)
-                  </Typography>
-                  {savedZones.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleDeleteAllZones}
-                      className="inline-flex items-center gap-1 px-3 py-1 text-xs text-red-500 border border-red-300 rounded hover:bg-red-50"
-                    >
-                      <Trash2 size={14} />
-                      전체 삭제
-                    </button>
-                  )}
-                </Stack>
-
-                {saveResult && (
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      mb: 2,
-                      p: 1,
-                      borderRadius: 1,
-                      bgcolor: saveResult.success ? 'success.50' : 'error.50',
-                      color: saveResult.success ? 'success.main' : 'error.main',
-                    }}
-                  >
-                    {saveResult.message}
-                  </Typography>
-                )}
-
-                {isLoadingZones ? (
-                  <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
-                    로딩 중...
-                  </Typography>
-                ) : savedZones.length === 0 ? (
-                  <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-                    <MapPin size={48} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
-                    <Typography variant="body2">등록된 존이 없습니다.</Typography>
-                    <Typography variant="caption">
-                      &quot;구역 설정하기&quot; 버튼을 눌러 존을 등록하세요.
-                    </Typography>
-                  </Box>
-                ) : (
-                  <Stack spacing={1.5}>
-                    {savedZones.map((zone) => (
-                      <Box
-                        key={zone.id}
-                        sx={{
-                          p: 2,
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          borderRadius: 1,
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {zone.name}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {zone.category} · 좌표 {zone.spotList?.length || 0}개
-                          </Typography>
-                        </Box>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSavedZone(zone.id)}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </Box>
-                    ))}
-                  </Stack>
-                )}
-              </Paper>
-            </Grid>
-
-            {/* 오른쪽: 지도 미리보기 */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 3,
-                  minHeight: '400px',
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
-                {/* 검색바 */}
-                <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="주소 또는 위도,경도 검색"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSearch();
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSearch}
-                    className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
-                  >
-                    <Search size={18} />
-                  </button>
-                </Stack>
-                <Box
-                  sx={{
-                    flex: 1,
-                    minHeight: '350px',
-                    borderRadius: 1,
-                    overflow: 'hidden',
-                    border: '1px solid #ddd',
-                  }}
-                >
-                  <div ref={mapElement} style={{ width: '100%', height: '100%' }} />
-                </Box>
-              </Paper>
-            </Grid>
-          </Grid>
-        </>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Typography variant="body1" color="text.secondary">
+            축제 약도 이미지와 실제 지도의 좌표를 매핑하여 구역을 관리합니다.
+          </Typography>
+          <button
+            type="button"
+            onClick={startEditor}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
+          >
+            <Plus size={18} />
+            구역 설정하기
+          </button>
+        </Box>
       )}
 
-      {/* ==================== EDITOR 모드 ==================== */}
+      {/* ==================== EDITOR 모드: 상단 컨트롤 바 + Stepper ==================== */}
       {mode === 'editor' && (
         <>
-          {/* 상단 컨트롤 바 */}
           <Box
             sx={{
               display: 'flex',
@@ -855,7 +722,6 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
             </Box>
           </Box>
 
-          {/* Stepper */}
           <Box sx={{ my: 3, mx: 20 }}>
             <Stepper activeStep={activeStep}>
               {STEPS.map((label) => (
@@ -865,208 +731,299 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
               ))}
             </Stepper>
           </Box>
-
-          <Grid container spacing={3}>
-            {/* 왼쪽: 약도 이미지 */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 3,
-                  height: '600px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
-                <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                  <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
-                    <Upload size={18} />
-                    약도 업로드
-                    <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
-                  </label>
-                  <Typography variant="body2" color="text.secondary">
-                    {activeStep === 0
-                      ? `기준점: 이미지 ${referenceImagePoints.length}개 / 지도 ${referenceMapPoints.length}개`
-                      : `존: ${zones.length}개`}
-                  </Typography>
-                </Stack>
-
-                <Box
-                  sx={{
-                    flex: 1,
-                    bgcolor: '#f5f5f5',
-                    overflow: 'auto',
-                    border: '1px solid #ddd',
-                    borderRadius: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {uploadedImage ? (
-                    <canvas
-                      ref={canvasRef}
-                      onClick={handleCanvasClick}
-                      onContextMenu={handleCanvasRightClick}
-                      style={{ display: 'block', cursor: 'crosshair' }}
-                    />
-                  ) : (
-                    <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>
-                      <Upload size={48} style={{ margin: '0 auto 8px', opacity: 0.3 }} />
-                      <Typography variant="body2">약도 이미지를 업로드하세요</Typography>
-                    </Box>
-                  )}
-                </Box>
-
-                <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-                  {activeStep === 0
-                    ? '이미지 위 클릭 → 지도 위 같은 위치 클릭 (최소 3쌍, 개수 동일)'
-                    : '좌클릭: 폴리곤 점 추가 / 우클릭: 폴리곤 완성'}
-                </Typography>
-              </Paper>
-            </Grid>
-
-            {/* 오른쪽: 지도 */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 3,
-                  height: '600px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
-                {/* 검색바 */}
-                <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="주소 또는 위도,경도 검색"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSearch();
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSearch}
-                    className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
-                  >
-                    <Search size={18} />
-                  </button>
-                </Stack>
-
-                <Box
-                  sx={{
-                    flex: 1,
-                    borderRadius: 1,
-                    overflow: 'hidden',
-                    border: '1px solid #ddd',
-                    mb: 1,
-                  }}
-                >
-                  {/* list 모드와 editor 모드 모두 같은 지도를 사용하므로, editor 모드에서는 별도 div */}
-                  {!naverLoaded ? (
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Typography color="text.secondary">지도 로딩 중...</Typography>
-                    </Box>
-                  ) : (
-                    <div ref={mapElement} style={{ width: '100%', height: '100%' }} />
-                  )}
-                </Box>
-
-                {/* 오버레이 불투명도 (Step 2) */}
-                {activeStep === 1 && overlayRef.current && (
-                  <Box sx={{ mb: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      약도 오버레이 불투명도: {overlayOpacity}%
-                    </Typography>
-                    <Slider
-                      size="small"
-                      value={overlayOpacity}
-                      onChange={(_, value) => setOverlayOpacity(value as number)}
-                      min={0}
-                      max={100}
-                      sx={{ py: 0.5 }}
-                    />
-                  </Box>
-                )}
-
-                {/* Step 2: 등록 중인 존 목록 */}
-                {activeStep === 1 && zones.length > 0 && (
-                  <Box sx={{ maxHeight: '120px', overflow: 'auto' }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-                      등록할 존
-                    </Typography>
-                    <Stack spacing={1}>
-                      {zones.map((zone) => (
-                        <Box
-                          key={zone.id}
-                          sx={{
-                            p: 1,
-                            border: '1px solid',
-                            borderColor: selectedZoneId === zone.id ? 'primary.main' : 'divider',
-                            borderRadius: 1,
-                            bgcolor: selectedZoneId === zone.id ? 'primary.50' : 'transparent',
-                            cursor: 'pointer',
-                          }}
-                          onClick={() => setSelectedZoneId(zone.id)}
-                        >
-                          <Stack direction="row" alignItems="center" spacing={1}>
-                            <TextField
-                              size="small"
-                              value={zone.name}
-                              onChange={(e) => updateZone(zone.id, { name: e.target.value })}
-                              onClick={(e) => e.stopPropagation()}
-                              sx={{ flex: 1 }}
-                            />
-                            <TextField
-                              size="small"
-                              placeholder="설명"
-                              value={zone.description}
-                              onChange={(e) =>
-                                updateZone(zone.id, { description: e.target.value })
-                              }
-                              onClick={(e) => e.stopPropagation()}
-                              sx={{ flex: 1 }}
-                            />
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteZone(zone.id);
-                              }}
-                              className="p-1 text-red-500 hover:bg-red-50 rounded"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </Stack>
-                        </Box>
-                      ))}
-                    </Stack>
-                  </Box>
-                )}
-              </Paper>
-            </Grid>
-          </Grid>
         </>
       )}
+
+      {/* ==================== 공통 Grid 레이아웃 ==================== */}
+      <Grid container spacing={3}>
+        {/* 왼쪽 패널 */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          {/* LIST 모드: 존 목록 */}
+          {mode === 'list' && (
+            <Paper
+              elevation={0}
+              sx={{
+                p: 3,
+                minHeight: '400px',
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                sx={{ mb: 2 }}
+              >
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  등록된 존 ({savedZones.length}개)
+                </Typography>
+                {savedZones.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteAllZones}
+                    className="inline-flex items-center gap-1 px-3 py-1 text-xs text-red-500 border border-red-300 rounded hover:bg-red-50"
+                  >
+                    <Trash2 size={14} />
+                    전체 삭제
+                  </button>
+                )}
+              </Stack>
+
+              {saveResult && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mb: 2,
+                    p: 1,
+                    borderRadius: 1,
+                    bgcolor: saveResult.success ? 'success.50' : 'error.50',
+                    color: saveResult.success ? 'success.main' : 'error.main',
+                  }}
+                >
+                  {saveResult.message}
+                </Typography>
+              )}
+
+              {isLoadingZones ? (
+                <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+                  로딩 중...
+                </Typography>
+              ) : savedZones.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                  <MapPin size={48} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
+                  <Typography variant="body2">등록된 존이 없습니다.</Typography>
+                  <Typography variant="caption">
+                    &quot;구역 설정하기&quot; 버튼을 눌러 존을 등록하세요.
+                  </Typography>
+                </Box>
+              ) : (
+                <Stack spacing={1.5}>
+                  {savedZones.map((zone) => (
+                    <Box
+                      key={zone.id}
+                      sx={{
+                        p: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 1,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Box>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          {zone.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {zone.category} · 좌표 {zone.spotList?.length || 0}개
+                        </Typography>
+                      </Box>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSavedZone(zone.id)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Paper>
+          )}
+
+          {/* EDITOR 모드: 약도 이미지 캔버스 */}
+          {mode === 'editor' && (
+            <Paper
+              elevation={0}
+              sx={{
+                p: 3,
+                height: '600px',
+                display: 'flex',
+                flexDirection: 'column',
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
+                  <Upload size={18} />
+                  약도 업로드
+                  <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                </label>
+                <Typography variant="body2" color="text.secondary">
+                  {activeStep === 0
+                    ? `기준점: 이미지 ${referenceImagePoints.length}개 / 지도 ${referenceMapPoints.length}개`
+                    : `존: ${zones.length}개`}
+                </Typography>
+              </Stack>
+
+              <Box
+                sx={{
+                  flex: 1,
+                  bgcolor: '#f5f5f5',
+                  overflow: 'auto',
+                  border: '1px solid #ddd',
+                  borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {uploadedImage ? (
+                  <canvas
+                    ref={canvasRef}
+                    onClick={handleCanvasClick}
+                    onContextMenu={handleCanvasRightClick}
+                    style={{ display: 'block', cursor: 'crosshair' }}
+                  />
+                ) : (
+                  <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>
+                    <Upload size={48} style={{ margin: '0 auto 8px', opacity: 0.3 }} />
+                    <Typography variant="body2">약도 이미지를 업로드하세요</Typography>
+                  </Box>
+                )}
+              </Box>
+
+              <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
+                {activeStep === 0
+                  ? '이미지 위 클릭 → 지도 위 같은 위치 클릭 (최소 3쌍, 개수 동일)'
+                  : '좌클릭: 폴리곤 점 추가 / 우클릭: 폴리곤 완성'}
+              </Typography>
+            </Paper>
+          )}
+        </Grid>
+
+        {/* 오른쪽 패널: 지도 (항상 렌더링) */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 3,
+              minHeight: mode === 'editor' ? '600px' : '400px',
+              display: 'flex',
+              flexDirection: 'column',
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            {/* 검색바 */}
+            <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+              <TextField
+                size="small"
+                fullWidth
+                placeholder="주소 또는 위도,경도 검색"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSearch();
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+              >
+                <Search size={18} />
+              </button>
+            </Stack>
+
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: '350px',
+                borderRadius: 1,
+                overflow: 'hidden',
+                border: '1px solid #ddd',
+                mb: 1,
+                position: 'relative',
+              }}
+            >
+              <div
+                ref={mapElementRef}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              />
+            </Box>
+
+            {/* 오버레이 불투명도 (Editor Step 2) */}
+            {mode === 'editor' && activeStep === 1 && overlayRef.current && (
+              <Box sx={{ mb: 1 }}>
+                <Typography variant="caption" color="text.secondary">
+                  약도 오버레이 불투명도: {overlayOpacity}%
+                </Typography>
+                <Slider
+                  size="small"
+                  value={overlayOpacity}
+                  onChange={(_, value) => setOverlayOpacity(value as number)}
+                  min={0}
+                  max={100}
+                  sx={{ py: 0.5 }}
+                />
+              </Box>
+            )}
+
+            {/* Editor Step 2: 등록 중인 존 목록 */}
+            {mode === 'editor' && activeStep === 1 && zones.length > 0 && (
+              <Box sx={{ maxHeight: '120px', overflow: 'auto' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+                  등록할 존
+                </Typography>
+                <Stack spacing={1}>
+                  {zones.map((zone) => (
+                    <Box
+                      key={zone.id}
+                      sx={{
+                        p: 1,
+                        border: '1px solid',
+                        borderColor: selectedZoneId === zone.id ? 'primary.main' : 'divider',
+                        borderRadius: 1,
+                        bgcolor: selectedZoneId === zone.id ? 'primary.50' : 'transparent',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => setSelectedZoneId(zone.id)}
+                    >
+                      <Stack direction="row" alignItems="center" spacing={1}>
+                        <TextField
+                          size="small"
+                          value={zone.name}
+                          onChange={(e) => updateZone(zone.id, { name: e.target.value })}
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{ flex: 1 }}
+                        />
+                        <TextField
+                          size="small"
+                          placeholder="설명"
+                          value={zone.description}
+                          onChange={(e) =>
+                            updateZone(zone.id, { description: e.target.value })
+                          }
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{ flex: 1 }}
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteZone(zone.id);
+                          }}
+                          className="p-1 text-red-500 hover:bg-red-50 rounded"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </Stack>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            )}
+          </Paper>
+        </Grid>
+      </Grid>
     </Box>
   );
 }
