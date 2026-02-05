@@ -40,11 +40,22 @@ export default function HomePage() {
     fetchFestivals(next);
   };
 
+  // 뒤로 가기 버튼 클릭 시 필터 초기화
+  const handleBack = () => {
+    setFilters({});
+    setFestivals([]);
+  };
+
   const isSearching = Boolean(filters.keyword);
 
   return (
     <main className="min-h-screen px-6 py-6 bg-gray-50">
-      <SearchBar placeholder="축제 이름을 검색해 보세요" onSearch={handleSearch} />
+      <SearchBar
+        placeholder="축제 이름을 검색해 보세요"
+        onSearch={handleSearch}
+        showBackButton={isSearching}
+        onBack={handleBack}
+      />
 
       <div className="mb-6 flex gap-2">
         <FilterButton
