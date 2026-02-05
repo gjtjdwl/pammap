@@ -46,3 +46,9 @@ export interface WeatherForecastData {
   temperature: number; // 온도
   skyStatus: 'CLEAR' | 'CLOUDY' | 'OVERCAST'; // 하늘 상태
 }
+
+// 축제 현재 날씨 기반 추천 옷차림과 준비물을 반환하는 API 응답
+export interface WeatherRecommendationResponse {
+  clothesRecommendation: string;
+  suppliesRecommendation: string;
+}
