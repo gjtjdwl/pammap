@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, Map, CalendarDays, Store, Clock, ChevronRight } from 'lucide-react';
 import { getPrograms } from '@/api/programApi';
+import { fetchBooths } from '@/api/boothApi';
 
 // 기준 날짜 (오늘)
 const baseDate = new Date();
@@ -46,9 +47,13 @@ export default function AdminMainPage() {
 
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+
   // 오늘의 프로그램
   const [todayPrograms, setTodayPrograms] = useState<FestivalProgramResponse[]>([]);
   const [programCount, setProgramCount] = useState(0);
+
+  // 부스 개수
+  const [boothCount, setBoothCount] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -65,6 +70,10 @@ export default function AdminMainPage() {
       // 전체 프로그램 개수
       const all = await getPrograms(festivalId);
       setProgramCount(all.length);
+
+      // 전체 부스 개수
+      const booths = await fetchBooths(festivalId);
+      setBoothCount(booths.length);
     };
 
     fetchPrograms();
@@ -211,7 +220,7 @@ export default function AdminMainPage() {
                   등록된 부스
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {festivalSummary.boothCount}개
+                  {boothCount}개
                 </Typography>
               </Box>
             </Stack>
