@@ -24,11 +24,11 @@ public class FestivalAIService {
 
     public List<AiProgramDto> extractSchedule(Long festivalId, org.springframework.web.multipart.MultipartFile file) {
         org.springframework.util.MultiValueMap<String, Object> body = new org.springframework.util.LinkedMultiValueMap<>();
-        body.add("festival_id", festivalId);
+        //body.add("festival_id", festivalId);
         body.add("file", file.getResource());
 
         ExtractionResponse response = restClient.post()
-                .uri("/api/extract/schedule")
+                .uri("/ai/festivals/"+ festivalId +"/schedule")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(body)
                 .retrieve()

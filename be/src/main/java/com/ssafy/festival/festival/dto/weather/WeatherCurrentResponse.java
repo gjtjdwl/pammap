@@ -1,12 +1,11 @@
-package com.ssafy.festival.festival.dto;
+package com.ssafy.festival.festival.dto.weather;
 
 import com.ssafy.festival.festival.domain.enums.PrecipitationType;
-import com.ssafy.festival.festival.domain.enums.SkyStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
-public record FestivalNowWeatherResponse(
+public record WeatherCurrentResponse(
         @Schema(description = "현재 시간", example = "2024-06-15T14:00:00")
         LocalDateTime time,
         @Schema(description = "기온(°C)", example = "25.5")
