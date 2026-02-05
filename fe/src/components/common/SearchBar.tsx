@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { GRAY } from '@/utils/colors';
 
 interface SearchBarProps {
   placeholder?: string;
@@ -29,7 +30,7 @@ export default function SearchBar({ placeholder = '축제', onSearch }: SearchBa
           className="flex-1 text-sm outline-none placeholder:text-gray-400 pl-1"
         />
         <button type="button" onClick={handleSearch} aria-label="검색">
-          <Search size={18} />
+          <Search size={18} color={GRAY[700]} strokeWidth={2.5} />
         </button>
       </div>
     </div>
