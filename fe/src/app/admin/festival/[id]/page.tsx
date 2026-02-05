@@ -43,7 +43,9 @@ export default function AdminMainPage() {
 
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  // 오늘의 프로그램
   const [todayPrograms, setTodayPrograms] = useState<FestivalProgramResponse[]>([]);
+  const [programCount, setProgramCount] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -52,12 +54,17 @@ export default function AdminMainPage() {
   useEffect(() => {
     if (!festivalId) return;
 
-    const fetchTodayPrograms = async () => {
-      const programs = await getPrograms(festivalId, todayKey);
-      setTodayPrograms(programs);
+    const fetchPrograms = async () => {
+      // 1. 오늘의 프로그램
+      const today = await getPrograms(festivalId, todayKey);
+      setTodayPrograms(today);
+
+      // 2. 전체 프로그램
+      const all = await getPrograms(festivalId);
+      setProgramCount(all.length);
     };
 
-    fetchTodayPrograms();
+    fetchPrograms();
   }, [festivalId]);
 
   if (!mounted) return null;
@@ -167,7 +174,7 @@ export default function AdminMainPage() {
                   운영 프로그램
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {festivalSummary.eventCount}개
+                  {programCount}개
                 </Typography>
               </Box>
             </Stack>
