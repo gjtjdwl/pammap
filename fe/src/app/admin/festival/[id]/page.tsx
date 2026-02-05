@@ -55,11 +55,11 @@ export default function AdminMainPage() {
     if (!festivalId) return;
 
     const fetchPrograms = async () => {
-      // 1. 오늘의 프로그램
+      // 오늘의 프로그램
       const today = await getPrograms(festivalId, todayKey);
       setTodayPrograms(today);
 
-      // 2. 전체 프로그램
+      // 전체 프로그램 개수
       const all = await getPrograms(festivalId);
       setProgramCount(all.length);
     };
