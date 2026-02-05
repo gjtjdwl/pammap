@@ -17,17 +17,24 @@ public class BoothRepositoryImpl implements BoothRepositoryCustom {
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public List<Booth> searchByKeyword(Long festivalId, String keyword, BoothCategory category) {
+    public List<Booth> searchByKeyword(Long festivalId, String keyword, BoothCategory category, Long zoneId) {
         return queryFactory
-                .selectDistinct(booth) // 중복 제거 (메뉴가 여러개라 부스가 중복될 수 있음)
-                .from(booth)
-                .leftJoin(booth.boothItems, boothItem) // 메뉴 검색을 위해 조인
+                .selectFrom(booth)
+                .leftJoin(booth.boothTimes).fetchJoin() // N+1 문제 해결
                 .where(
-                        booth.festivalId.eq(festivalId), // 축제 ID 필터링
-                        eqCategory(category), // 카테고리 검색이면 이것만
-                        containsKeyword(keyword) // 일반 검색이면 이름+메뉴+설명
-                )
+                        booth.festivalId.eq(festivalId),
+                        containsKeyword(keyword),
+                        eqCategory(category),
+                        eqZoneId(zoneId))
+                .distinct()
                 .fetch();
+    }
+
+    private BooleanExpression eqZoneId(Long zoneId) {
+        if (zoneId == null) {
+            return null;
+        }
+        return booth.zone.id.eq(zoneId);
     }
 
     // 카테고리가 있으면 카테고리만 검사
