@@ -9,11 +9,10 @@ import { mapapi } from '@/api/mapApi';
 import { FacilityDataType, SearchResultType } from '@/data/mapData';
 
 export default function SearchList() {
-  const { searchKeyword, myLocation, setSelectedPlace, map } = useMapStore();
+  const { searchKeyword, myLocation, setSelectedPlace, map, searchResults, setSearchResults } =
+    useMapStore();
   const params = useParams();
   const festivalId = Number(params?.id);
-
-  const [searchResults, setSearchResults] = useState<FacilityDataType[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -36,6 +35,12 @@ export default function SearchList() {
             return distA - distB;
           });
         }
+
+        // 검색 결과가 있으면 가장 가까운(첫 번째) 마커로 이동
+        if (facilities.length > 0 && map) {
+          moveMapToOffset(map, facilities[0].latitude, facilities[0].longitude);
+        }
+
         console.log(facilities);
         setSearchResults(facilities);
       } catch (error) {
@@ -57,7 +62,7 @@ export default function SearchList() {
     return {
       id: result.id,
       name: result.name,
-      // API 카테고리와 프론트엔드 카테고리 매핑 필요 (임시로 변환 또는 OTHERS 처리)
+      // API 카테고리와 프론트엔드 카테고리 매핑 (없을경우 BOOTH로 default 처리)
       category: [
         'TOILET',
         'PARKING',

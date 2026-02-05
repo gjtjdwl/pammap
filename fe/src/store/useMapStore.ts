@@ -36,6 +36,9 @@ interface MapState {
 
   searchKeyword: string;
   setSearchKeyword: (keyword: string) => void;
+
+  searchResults: FacilityDataType[];
+  setSearchResults: (results: FacilityDataType[]) => void;
 }
 
 // 스토어 생성
@@ -63,4 +66,7 @@ export const useMapStore = create<MapState>((set) => ({
 
   searchKeyword: '',
   setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
+
+  searchResults: [],
+  setSearchResults: (results) => set({ searchResults: results }),
 }));
