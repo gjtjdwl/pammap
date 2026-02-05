@@ -29,7 +29,7 @@ export default function useNavigation() {
 
     // =========================================================
     // [개선된 로직 시작]
-    // 1단계: 직선 거리 기준으로 상위 3개 후보군 선정
+    // 1단계: 직선 거리 기준으로 상위 후보군 선정
     // =========================================================
     const sortedByLine = targets
       .map((place) => ({
@@ -37,7 +37,7 @@ export default function useNavigation() {
         lineDist: getDistance(myLocation.lat, myLocation.lng, place.latitude, place.longitude),
       }))
       .sort((a, b) => a.lineDist - b.lineDist)
-      .slice(0, 3); // 상위 3개만 추출
+      .slice(0, 2); // 상위 N개만 추출
 
     // =========================================================
     // 2단계: 후보군(3개)에 대해서만 실제 도보 경로 계산 (병렬 처리)
@@ -110,5 +110,43 @@ export default function useNavigation() {
     }
   };
 
-  return { quickNavigate };
+  // [추가] 특정 장소로 바로 길찾기
+  const navigateDirectly = async (place: FacilityDataType) => {
+    if (!myLocation) {
+      alert('현재 위치를 찾을 수 없어 길찾기를 할 수 없습니다.\n위치 권한을 확인해주세요.');
+      return;
+    }
+
+    try {
+      const data = await getRoute({
+        startX: myLocation.lng,
+        startY: myLocation.lat,
+        endX: place.longitude,
+        endY: place.latitude,
+        startName: '내위치',
+        endName: place.name,
+      });
+
+      const path: naver.maps.LatLng[] = [];
+      data.features.forEach((feature: any) => {
+        if (feature.geometry.type === 'LineString') {
+          feature.geometry.coordinates.forEach((coord: [number, number]) => {
+            path.push(new naver.maps.LatLng(coord[1], coord[0]));
+          });
+        }
+      });
+
+      const totalDistance = data.features[0]?.properties?.totalDistance || 0;
+      const totalTime = data.features[0]?.properties?.totalTime || 0;
+
+      // 상태 업데이트
+      setSelectedPlace(place);
+      setNavigation({ path, totalDistance, totalTime });
+    } catch (error) {
+      console.error(error);
+      alert('경로를 계산하는 중 오류가 발생했습니다.');
+    }
+  };
+
+  return { quickNavigate, navigateDirectly };
 }
