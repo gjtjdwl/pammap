@@ -280,10 +280,11 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
   // --- 지도 검색 ---
   const handleSearch = () => {
-    if (!searchQuery.trim() || !mapRef.current) return;
+    const query = searchQuery.trim();
+    if (!query || !mapRef.current) return;
 
-    // 좌표 직접 입력 지원 (예: "37.5, 127.0")
-    const parts = searchQuery.split(',').map((s) => parseFloat(s.trim()));
+    // 1) 좌표 직접 입력 (예: "37.5, 127.0")
+    const parts = query.split(',').map((s) => parseFloat(s.trim()));
     if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
       const point = new naver.maps.LatLng(parts[0], parts[1]);
       mapRef.current.setCenter(point);
@@ -292,16 +293,27 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       return;
     }
 
-    // geocoder 사용
+    // 2) 지역명 매핑 (키워드 포함 검색)
+    const regionKey = Object.keys(REGION_COORDS).find((key) => query.includes(key));
+    if (regionKey) {
+      const region = REGION_COORDS[regionKey];
+      const point = new naver.maps.LatLng(region.lat, region.lng);
+      mapRef.current.setCenter(point);
+      mapRef.current.setZoom(region.zoom);
+      setSaveResult(null);
+      return;
+    }
+
+    // 3) Geocoder 사용 (상세 주소)
     if (!window.naver?.maps?.Service) {
       setSaveResult({
         success: false,
-        message: 'Geocoder가 로드되지 않았습니다. "위도, 경도" 형식으로 입력해주세요.',
+        message: '검색 결과가 없습니다. 지역명 또는 "위도, 경도" 형식으로 입력해주세요.',
       });
       return;
     }
 
-    naver.maps.Service.geocode({ query: searchQuery }, (status, response) => {
+    naver.maps.Service.geocode({ query }, (status, response) => {
       if (status !== naver.maps.Service.Status.OK || !response.v2.addresses?.[0]) {
         setSaveResult({ success: false, message: '검색 결과가 없습니다.' });
         return;
@@ -969,7 +981,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
               <TextField
                 size="small"
                 fullWidth
-                placeholder="주소 또는 위도,경도 검색"
+                placeholder='예: "강원", "서울" 등 지역명으로 검색해주세요'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
