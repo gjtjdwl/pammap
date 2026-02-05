@@ -101,9 +101,6 @@ export default function HomePage() {
         onBack={handleBack}
       />
 
-      {/* =====================
-          필터 버튼 + 드롭다운
-         ===================== */}
       <div className="relative mb-6 flex gap-2">
         {/* 지역 필터 */}
         <div className="relative">
