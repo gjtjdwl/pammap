@@ -1,24 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getTopFestivals } from '@/api/topFestivalApi';
 import { TopFestival } from '@/types/topFestival';
 import FestivalCard from '@/components/main/FestivalCard';
 
-export default function FestivalList() {
-  const [festivals, setFestivals] = useState<TopFestival[]>([]);
-  const [loading, setLoading] = useState(true);
+interface TopFestivalListProps {
+  festivals: TopFestival[];
+  loading: boolean;
+}
 
-  useEffect(() => {
-    const fetchFestivals = async () => {
-      const data = await getTopFestivals();
-      if (data) setFestivals(data);
-      setLoading(false);
-    };
-
-    fetchFestivals();
-  }, []);
-
+export default function TopFestivalList({ festivals, loading }: TopFestivalListProps) {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 min-h-[calc(100vh-200px)]">

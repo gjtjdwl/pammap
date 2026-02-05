@@ -1,21 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import SearchBar from '@/components/common/SearchBar';
 import FilterButton from '@/components/common/FilterButton';
 import TopFestivalList from '@/components/main/TopFestivalList';
 import FestivalSearchList from '@/components/main/FestivalSearchList';
+import useGeolocationPermission from '@/hooks/useGeolocationPermission';
 
 import { GRAY } from '@/utils/colors';
-import { TrendingUp } from 'lucide-react';
+import { LocateFixed, TrendingUp } from 'lucide-react';
 import { searchFestivals } from '@/api/festivalSearchApi';
+import { useMapStore } from '@/store/useMapStore';
+import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
+import { getTopFestivals } from '@/api/topFestivalApi';
 import type { FestivalSearchParams, FestivalSearchResult, Province } from '@/types/festivalSearch';
+import type { TopFestival } from '@/types/topFestival';
 
-/** =====================
- * 드롭다운 옵션 정의
- * ===================== */
-
+// 드롭다운 옵션 및 라벨 맵핑
 const PROVINCE_LABEL_MAP: Record<Province, string> = {
   SEOUL: '서울',
   GYEONGGI: '경기',
@@ -61,6 +63,14 @@ export default function HomePage() {
   const [festivals, setFestivals] = useState<FestivalSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
 
+  const [topFestivals, setTopFestivals] = useState<TopFestival[]>([]);
+  const [topLoading, setTopLoading] = useState(true);
+
+  const [gpsChecked, setGpsChecked] = useState(false);
+
+  const { permission } = useGeolocationPermission();
+  const { myLocation, setMyLocation } = useMapStore();
+
   // 필터 드롭다운
   const [isRegionOpen, setIsRegionOpen] = useState(false);
   const [isMonthOpen, setIsMonthOpen] = useState(false);
@@ -91,6 +101,61 @@ export default function HomePage() {
   };
 
   const isSearching = Boolean(filters.keyword);
+  const isNearbyMode = permission === 'granted' && Boolean(myLocation);
+
+  // GPS 위치 정보 가져오기 (메인 진입 시 1회)
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setGpsChecked(true);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        setMyLocation({
+          lat: latitude,
+          lng: longitude,
+        });
+
+        setGpsChecked(true);
+      },
+      () => {
+        setGpsChecked(true);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+      },
+    );
+  }, [setMyLocation]);
+
+  // 추천 / 주변 축제 분기
+  useEffect(() => {
+    if (isSearching) return;
+    if (!gpsChecked) return;
+
+    const fetchTop = async () => {
+      setTopLoading(true);
+      try {
+        if (permission === 'granted' && myLocation) {
+          const nearby = await getNearbyFestivals(myLocation.lat, myLocation.lng);
+          if (nearby) {
+            setTopFestivals(nearby as unknown as TopFestival[]);
+            return;
+          }
+        }
+
+        const top = await getTopFestivals();
+        if (top) setTopFestivals(top);
+      } finally {
+        setTopLoading(false);
+      }
+    };
+
+    fetchTop();
+  }, [permission, myLocation, isSearching, gpsChecked]);
 
   return (
     <main className="min-h-screen px-6 py-6 bg-gray-50">
@@ -187,18 +252,24 @@ export default function HomePage() {
         <>
           <div className="mb-6 pl-2">
             <h2
-              className="text-lg font-extrabold mb-1 flex items-center gap-2"
+              className="text-lg font-extrabold mb-1 flex items-center gap-1.5"
               style={{ color: GRAY[900] }}
             >
-              <TrendingUp className="w-5 h-5 text-orange-600" />
-              지금 주목받는 전국 축제 추천
+              {isNearbyMode ? (
+                <LocateFixed className="w-5 h-5 text-orange-600" />
+              ) : (
+                <TrendingUp className="w-5 h-5 text-orange-600" />
+              )}
+              {isNearbyMode ? '내 주변 축제 추천' : '지금 주목받는 전국 축제 추천'}
             </h2>
             <p className="text-sm font-medium" style={{ color: GRAY[600] }}>
-              문화체육관광부 제공 방문객 수 기준 선정
+              {isNearbyMode
+                ? '현재 위치 기준 가까운 축제'
+                : '문화체육관광부 제공 방문객 수 기준 선정'}
             </p>
           </div>
 
-          <TopFestivalList />
+          <TopFestivalList festivals={topFestivals} loading={topLoading} />
         </>
       )}
     </main>
