@@ -21,7 +21,7 @@ export default function FilterButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className="flex items-center justify-center gap-1 rounded-full border bg-white px-4.5 py-2 text-xs transition"
+      className="flex items-center justify-center gap-1 rounded-full border bg-white px-4.5 py-2.5 text-xs transition"
       style={{
         borderColor: GRAY[100],
         boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
