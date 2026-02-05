@@ -48,6 +48,9 @@ export const getWeatherRecommendation = async (
   try {
     const res = await api.get<WeatherApiResponse<WeatherRecommendationResponse>>(
       `/festivals/${festivalId}/weather/recommendation`,
+      {
+        timeout: 30000, // AI 추천을 위한 30초 타임아웃 설정
+      },
     );
     return res.data.data;
   } catch (error) {
