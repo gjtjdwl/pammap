@@ -65,6 +65,14 @@ const formatHourTime = (timeString: string, index: number) => {
   return `${hours}시`;
 };
 
+const extractSummary = (text: string, max = 3) => {
+  return text
+    .split('\n')
+    .filter((line) => line.trim().startsWith('- '))
+    .slice(0, max)
+    .map((line) => line.replace('- ', '').trim());
+};
+
 export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
@@ -118,6 +126,11 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       </div>
     );
   }
+
+  const clothesSummary = recommendation ? extractSummary(recommendation.clothesRecommendation) : [];
+  const suppliesSummary = recommendation
+    ? extractSummary(recommendation.suppliesRecommendation)
+    : [];
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen">
@@ -189,18 +202,28 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
                   <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
                     👔 옷차림 추천
                   </div>
-                  <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[700] }}>
-                    {recommendation.clothesRecommendation}
-                  </div>
+                  <ul
+                    className="list-disc pl-4 text-sm leading-relaxed"
+                    style={{ color: GRAY[700] }}
+                  >
+                    {clothesSummary.map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
 
                 <div>
                   <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
                     🎒 준비물 추천
                   </div>
-                  <div className="text-sm whitespace-pre-wrap" style={{ color: GRAY[700] }}>
-                    {recommendation.suppliesRecommendation}
-                  </div>
+                  <ul
+                    className="list-disc pl-4 text-sm leading-relaxed"
+                    style={{ color: GRAY[700] }}
+                  >
+                    {suppliesSummary.map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
               </>
             )}
