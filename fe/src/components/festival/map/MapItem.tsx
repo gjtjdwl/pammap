@@ -40,6 +40,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setSearchKeyword,
     searchResults,
     // [Added] Zone selection state
+    selectedZoneId,
     setSelectedZoneId,
     setZoneBooths,
   } = useMapStore();
@@ -115,18 +116,13 @@ export default function MapItem({ festivalId }: MapItemProps) {
     focusOnLoad: false,
   });
 
-  // [Added] Zone click handler
+  // zone 클릭 핸들러
   const handleZoneClick = useCallback(
     async (zoneId: number) => {
       if (!festivalId) return;
       try {
-        // 1. Fetch booths for the zone
-        // Note: fetchBooths expects string ID if existing API requires it, but here we have number.
-        // Checking boothApi.ts: fetchBooths(festivalId: string, zoneid?: string)
-        // We need to convert zoneId to string.
         const booths = await fetchBooths(festivalId, String(zoneId));
-
-        // 2. Transform to FacilityDataType
+        console.log(booths);
         const formattedBooths: FacilityDataType[] = (booths || []).map((booth) => ({
           id: booth.boothId,
           name: booth.boothName,
@@ -172,6 +168,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setSelectedPlace,
     setNavigation,
     onZoneClick: handleZoneClick,
+    selectedZoneId, // [Added] Pass selectedZoneId
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산

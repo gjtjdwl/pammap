@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, RefObject } from 'react';
+import { useEffect, RefObject, useRef } from 'react';
 import { ZoneDataType, FacilityDataType, SpotType } from '@/data/mapData';
 import { getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
 import { NavigationType } from '@/store/useMapStore';
@@ -25,6 +25,7 @@ interface UseInitializeMapProps {
   setSelectedPlace: (place: FacilityDataType | null) => void;
   setNavigation: (nav: NavigationType | null) => void;
   onZoneClick: (zoneId: number) => void;
+  selectedZoneId?: number | null; // [Added]
 }
 
 export default function useInitializeMap({
@@ -34,22 +35,32 @@ export default function useInitializeMap({
   setSelectedPlace,
   setNavigation,
   onZoneClick,
+  selectedZoneId, // [Added]
 }: UseInitializeMapProps) {
+  // 생성된 폴리곤 인스턴스를 관리하기 위한 Ref (zoneId -> Polygon)
+  const polygonsMapRef = useRef<Map<number, naver.maps.Polygon>>(new Map());
+
+  // (1) 지도 및 구역 데이터 초기화
   useEffect(() => {
     if (!map) return;
-    const createdPolygons: naver.maps.Polygon[] = [];
-    // (1) 구역(Polygon) 그리기
+
+    // cleanup을 위해 ref 캡처
+    const polygonsMap = polygonsMapRef.current;
+
+    // 기존 폴리곤 제거 (재생성 전 정리)
+    polygonsMap.forEach((polygon) => polygon.setMap(null));
+    polygonsMap.clear();
+
+    // 구역 그리기
     zones.forEach((zone, index) => {
-      // spotList가 비어있으면 스킵
       if (!zone.spotList || zone.spotList.length === 0) return;
 
-      // 좌표 정렬하는 로직
       const rawPoints = zone.spotList.map((c: SpotType) => ({
         lat: c.latitude,
         lng: c.longitude,
       }));
 
-      // 중심점을 구하고, 각도를 기준으로 반시계 방향 정렬
+      // 중심점 기준으로 정렬
       const centerPoint = rawPoints.reduce(
         (acc, curr) => ({ lat: acc.lat + curr.lat, lng: acc.lng + curr.lng }),
         { lat: 0, lng: 0 },
@@ -63,7 +74,6 @@ export default function useInitializeMap({
         return angleA - angleB;
       });
 
-      // 정렬된 좌표로 Path 생성
       const path = sortedPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng));
       const colorSet = POLYGON_COLORS[index % POLYGON_COLORS.length];
 
@@ -74,22 +84,29 @@ export default function useInitializeMap({
         fillOpacity: 0.4,
         strokeColor: colorSet.stroke,
         strokeWeight: 1,
-        clickable: true, // 클릭 가능하도록 설정
+        clickable: true,
       });
 
-      // 영역 클릭 시 이벤트 -> onZoneClick 호출
+      // 이벤트 리스너
       naver.maps.Event.addListener(polygon, 'click', () => {
         onZoneClick(zone.id);
       });
 
-      createdPolygons.push(polygon);
+      // Ref에 저장
+      polygonsMap.set(zone.id, polygon);
 
-      // 구역 중앙 텍스트 마커
+      // 구역 이름 라벨
       const coordsArray = zone.spotList.map((s) => [s.longitude, s.latitude] as [number, number]);
       const center = getPolygonCenter(coordsArray);
 
       if (center && labelMarkersRef.current) {
         const labelMarker = createTextMarker(map, center, zone.name);
+
+        // 텍스트 라벨 클릭 시에도 구역 클릭으로 처리
+        naver.maps.Event.addListener(labelMarker, 'click', () => {
+          onZoneClick(zone.id);
+        });
+
         labelMarkersRef.current.push(labelMarker);
       }
     });
@@ -98,14 +115,14 @@ export default function useInitializeMap({
       setSelectedPlace(null);
       setNavigation(null);
     });
-
     //정리(Clean-up) 함수
     return () => {
       // 1) 이벤트 리스너 제거
       naver.maps.Event.removeListener(mapClickListener);
 
       // 2) 생성된 폴리곤 지도에서 제거
-      createdPolygons.forEach((polygon) => polygon.setMap(null));
+      polygonsMap.forEach((polygon) => polygon.setMap(null));
+      polygonsMap.clear();
 
       // 3) 생성된 라벨 마커 지도에서 제거 및 ref 초기화
       if (labelMarkersRef.current) {
@@ -114,4 +131,19 @@ export default function useInitializeMap({
       }
     };
   }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation, onZoneClick]);
+
+  // (2) 선택된 구역 강조 (Highlight)
+  useEffect(() => {
+    polygonsMapRef.current.forEach((polygon, zoneId) => {
+      const isSelected = selectedZoneId === zoneId;
+
+      // 스타일 업데이트
+      polygon.setOptions({
+        fillOpacity: isSelected ? 0.8 : 0.4,
+        zIndex: isSelected ? 10 : 0,
+        strokeWeight: isSelected ? 3 : 1,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any);
+    });
+  }, [selectedZoneId]);
 }
