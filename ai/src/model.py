@@ -30,6 +30,7 @@ class RecommendationModel(BaseModel):
 
     clothes_recommendation: str
     supplies_recommendation: str
+    clothes_image_url: Optional[str] = None
 
 class ErrorModel(BaseModel):
     error_code: int
