@@ -19,9 +19,7 @@ public record BoothResponse(
 
                 @Schema(description = "운영 시작 시간", example = "11:30") String openTime,
 
-                @Schema(description = "운영 종료 시간", example = "17:30") String closeTime,
-
-                @Schema(description = "대기 팀 수", example = "9") Integer waitingTeams) {
+                @Schema(description = "운영 종료 시간", example = "17:30") String closeTime) {
         public static BoothResponse from(Booth booth) {
                 String openTime = booth.getBoothTimes().isEmpty() ? "미정"
                                 : booth.getBoothTimes().get(0).getStartDate().toLocalTime().toString();
@@ -36,7 +34,6 @@ public record BoothResponse(
                                 booth.getLongitude(),
                                 booth.getImageUrl(),
                                 openTime,
-                                closeTime,
-                                booth.getWaitingTeams());
+                                closeTime);
         }
 }
