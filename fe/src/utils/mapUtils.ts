@@ -237,13 +237,7 @@ export const moveMapToOffset = (
 
 // 카테고리 데이터
 export const CATEGORIES = [
-  { label: '부스', code: 'BOOTH', icon: '🎪' },
-  { label: '화장실', code: 'TOILET', icon: '🚻' },
   { label: '주차장', code: 'PARKING', icon: '🅿️' },
-  { label: '수유실', code: 'NURSING_ROOM', icon: '🍼' },
-  { label: '쉼터', code: 'REST_AREA', icon: '🪑' },
-  { label: '의무실', code: 'FIRST_AID', icon: '🏥' },
   { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
-  { label: '휠체어 대여소', code: 'WHEELCHAIR_RENTAL', icon: '🦽' },
   { label: '매표소', code: 'OTHERS', icon: '🛒' },
 ];
