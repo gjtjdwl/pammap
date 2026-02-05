@@ -94,13 +94,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
   useEffect(() => {
     if (map && zones.length > 0) {
       // zones[0]의 첫 번째 좌표 가져오기 (lat/latitude 방어코드 포함)
-      const firstSpot = zones[0].spotList?.[0] as SpotType;
+      const firstSpot = zones[2].spotList?.[2] as SpotType;
       if (firstSpot) {
         const lat = firstSpot.latitude;
         const lng = firstSpot.longitude;
 
-        // 내 위치가 아직 없는 경우에만 축제장으로 이동 (깜빡임 방지)
-        // 혹은 그냥 이동시켜놓고 GPS 잡히면 다시 이동하게 해도 됨
         map.setCenter(new naver.maps.LatLng(lat, lng));
       }
     }
