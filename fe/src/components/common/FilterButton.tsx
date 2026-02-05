@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import { GRAY } from '@/utils/colors';
 
 interface FilterButtonProps {
   label: string;
@@ -20,17 +21,18 @@ export default function FilterButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={[
-        'flex items-center gap-1 rounded-full border px-4 py-2 text-sm transition',
-        selected
-          ? 'border-blue-500 bg-blue-50 text-blue-600'
-          : 'border-gray-200 bg-white text-gray-700',
-      ].join(' ')}
+      className="flex items-center justify-center gap-2 rounded-full border bg-white px-4.5 py-2 text-sm transition"
+      style={{
+        borderColor: GRAY[100],
+        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
+        color: GRAY[700],
+      }}
     >
       <span>{label}</span>
       <ChevronDown
         size={16}
         strokeWidth={2.5}
+        color={GRAY[700]}
         className={['transition-transform', opened ? 'rotate-180' : 'rotate-0'].join(' ')}
       />
     </button>
