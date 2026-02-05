@@ -23,6 +23,9 @@ import { getPrograms } from '@/api/programApi';
 // 기준 날짜 (오늘)
 const baseDate = new Date();
 
+// 오늘의 프로그램 최대 표시 개수
+const MAX_TODAY_PROGRAMS = 10;
+
 // API 필터링을 위한 비교용 날짜 (KST 기준)
 const todayKey = `${baseDate.getFullYear()}-${(baseDate.getMonth() + 1)
   .toString()
@@ -233,7 +236,7 @@ export default function AdminMainPage() {
               오늘의 프로그램
             </Typography>
             <List dense>
-              {todayPrograms.map((program) => (
+              {todayPrograms.slice(0, MAX_TODAY_PROGRAMS).map((program) => (
                 <ListItem key={program.id}>
                   <ListItemIcon sx={{ minWidth: 36 }}>
                     <Clock size={18} color="#9ca3af" />
@@ -254,13 +257,15 @@ export default function AdminMainPage() {
               ))}
             </List>
 
-            <button
-              type="button"
-              onClick={() => router.push(`/admin/festival/${festivalId}/programs`)}
-              className="w-full mt-4 py-2 text-sm font-medium text-gray-500 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              전체 일정 보기
-            </button>
+            {todayPrograms.length > MAX_TODAY_PROGRAMS && (
+              <button
+                type="button"
+                onClick={() => router.push(`/admin/festival/${festivalId}/programs`)}
+                className="w-full mt-4 py-2 text-sm font-medium text-gray-500 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                전체 일정 보기
+              </button>
+            )}
           </Paper>
         </Grid>
 
