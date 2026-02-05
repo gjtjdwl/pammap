@@ -3,6 +3,7 @@ package com.ssafy.festival.booth.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+import com.ssafy.festival.festival.domain.Zone;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +30,9 @@ public class Booth {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "location_code", length = 100)
-    private String locationCode;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "zone_id")
+    private Zone zone;
 
     @Column(precision = 17, scale = 14, nullable = false)
     private BigDecimal latitude;

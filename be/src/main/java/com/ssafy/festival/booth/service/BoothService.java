@@ -26,13 +26,13 @@ public class BoothService {
     private final BoothItemRepository boothItemRepository;
 
     @Timed(value = "booth.list", description = "Booth list query time")
-    public List<BoothResponse> getBooths(Long festivalId, BoothCategory category) {
+    public List<BoothResponse> getBooths(Long festivalId, BoothCategory category, Long zoneId) {
         List<Booth> booths;
 
         if (category != null) {
-            booths = boothRepository.findByFestivalIdAndBoothCategoryWithTimes(festivalId, category);
+            booths = boothRepository.findByFestivalIdAndBoothCategoryAndZoneIdWithTimes(festivalId, category, zoneId);
         } else {
-            booths = boothRepository.findByFestivalIdWithTimes(festivalId);
+            booths = boothRepository.findByFestivalIdAndZoneIdWithTimes(festivalId, zoneId);
         }
 
         return booths.stream()

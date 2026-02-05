@@ -33,9 +33,10 @@ public class BoothController {
         @GetMapping("/{festivalId}/booths")
         public ResponseEntity<ApiResult<List<BoothResponse>>> getBooths(
                         @Parameter(description = "축제 ID", example = "1") @PathVariable Long festivalId,
-                        @Parameter(description = "부스 카테고리 (FOOD, EXPERIENCE, MARKET, ETC)", example = "FOOD") @RequestParam(required = false) BoothCategory category) {
+                        @Parameter(description = "부스 카테고리 (FOOD, EXPERIENCE, MARKET, ETC)", example = "FOOD") @RequestParam(required = false) BoothCategory category,
+                        @Parameter(description = "구역 ID", example = "1") @RequestParam(required = false) Long zoneId) {
 
-                List<BoothResponse> data = boothService.getBooths(festivalId, category);
+                List<BoothResponse> data = boothService.getBooths(festivalId, category, zoneId);
                 return ResponseEntity.ok()
                                 .body(ApiResult.success("부스 목록 조회 성공", data));
         }
