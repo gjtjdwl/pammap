@@ -60,7 +60,7 @@ export default function MapCategoryList() {
   return (
     <div className="absolute top-4 left-0 w-full z-[100]">
       <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient">
-        <div className="pl-[1px]"></div>
+        <div className="pl-[8px]"></div>
 
         {/* [하드코딩] 부스 버튼 (맨 앞) */}
         <button
