@@ -1,5 +1,8 @@
 'use client';
 
+import { useParams } from 'next/navigation';
+import type { FestivalProgramResponse } from '@/types/program';
+
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -15,48 +18,47 @@ import {
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, Map, CalendarDays, Store, Clock, ChevronRight } from 'lucide-react';
+import { getPrograms } from '@/api/programApi';
 
-// 관리 중인 특정 축제 정보 인터페이스
-interface MyFestivalStats {
-  id: string;
-  name: string;
-  activeNotices: number;
-  eventCount: number;
-  boothCount: number;
-}
+// 기준 날짜 (오늘)
+const baseDate = new Date();
 
-interface TodayProgram {
-  id: number;
-  time: string;
-  title: string;
-  location: string;
-}
+// API 필터링을 위한 비교용 날짜 (KST 기준)
+const todayKey = `${baseDate.getFullYear()}-${(baseDate.getMonth() + 1)
+  .toString()
+  .padStart(2, '0')}-${baseDate.getDate().toString().padStart(2, '0')}`;
+
+// 미연동 관리자 메인 대시보드 페이지
+const festivalSummary = {
+  name: '축제 관리 보드',
+  activeNotices: 5,
+  eventCount: 2,
+  boothCount: 15,
+};
 
 export default function AdminMainPage() {
+  // 축제 ID 가져오기
+  const params = useParams();
+  const festivalId = params.id as string;
+
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
-
-  // 현재 관리자가 담당하는 축제 정보 (데이터 예시)
-  const myFestival: MyFestivalStats = {
-    id: '1',
-    name: '진주남강유등축제',
-    activeNotices: 2,
-    eventCount: 15,
-    boothCount: 82,
-  };
-
-  // 오늘의 프로그램 데이터
-  const todayPrograms: TodayProgram[] = [
-    { id: 1, time: '18:00', title: '개막식 고유제', location: '진주성' },
-    { id: 2, time: '18:30', title: '읍·면·동 상징 등 거리행렬', location: '음악분수대' },
-    { id: 3, time: '19:30', title: '초혼점등', location: '망경동 특설무대' },
-    { id: 4, time: '20:00', title: '드론 라이트 쇼', location: '망경동 남강둔치' },
-    { id: 5, time: '20:00', title: '수상불꽃놀이', location: '진주남강' },
-  ];
+  const [todayPrograms, setTodayPrograms] = useState<FestivalProgramResponse[]>([]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!festivalId) return;
+
+    const fetchTodayPrograms = async () => {
+      const programs = await getPrograms(festivalId, todayKey);
+      setTodayPrograms(programs);
+    };
+
+    fetchTodayPrograms();
+  }, [festivalId]);
 
   if (!mounted) return null;
 
@@ -67,7 +69,7 @@ export default function AdminMainPage() {
       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
-          onClick={() => router.push(`/festival/${myFestival.id}`)}
+          onClick={() => router.push(`/festival/${festivalId}`)}
           className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
           사용자 페이지 바로가기
@@ -78,7 +80,7 @@ export default function AdminMainPage() {
 
       <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
         <Link
-          href={`/admin/festival/${myFestival.id}`}
+          href={`/admin/festival/${festivalId}`}
           className="hover:text-gray-600 transition-colors"
         >
           관리자센터
@@ -93,7 +95,7 @@ export default function AdminMainPage() {
 
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
-          {myFestival.name} 관리 보드
+          {festivalSummary.name} 관리 보드
         </Typography>
 
         <Typography variant="body1" color="text.secondary">
@@ -131,7 +133,7 @@ export default function AdminMainPage() {
                   서비스 공지
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {myFestival.activeNotices}건
+                  {festivalSummary.activeNotices}건
                 </Typography>
               </Box>
             </Stack>
@@ -165,7 +167,7 @@ export default function AdminMainPage() {
                   운영 프로그램
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {myFestival.eventCount}개
+                  {festivalSummary.eventCount}개
                 </Typography>
               </Box>
             </Stack>
@@ -199,7 +201,7 @@ export default function AdminMainPage() {
                   등록된 부스
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {myFestival.boothCount}개
+                  {festivalSummary.boothCount}개
                 </Typography>
               </Box>
             </Stack>
@@ -225,23 +227,14 @@ export default function AdminMainPage() {
             </Typography>
             <List dense>
               {todayPrograms.map((program) => (
-                <ListItem
-                  key={program.id}
-                  sx={{
-                    px: 0,
-                    py: 1.5,
-                    borderBottom: '1px solid',
-                    borderColor: 'grey.50',
-                    '&:last-child': { borderBottom: 0 },
-                  }}
-                >
+                <ListItem key={program.id}>
                   <ListItemIcon sx={{ minWidth: 36 }}>
                     <Clock size={18} color="#9ca3af" />
                   </ListItemIcon>
                   <ListItemText
                     primary={
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {program.time} {program.title}
+                        {program.startTime.slice(0, 5)} {program.title}
                       </Typography>
                     }
                     secondary={
@@ -253,9 +246,10 @@ export default function AdminMainPage() {
                 </ListItem>
               ))}
             </List>
+
             <button
               type="button"
-              onClick={() => router.push(`/admin/festival/${myFestival.id}/programs`)}
+              onClick={() => router.push(`/admin/festival/${festivalId}/programs`)}
               className="w-full mt-4 py-2 text-sm font-medium text-gray-500 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
             >
               전체 일정 보기
@@ -289,7 +283,7 @@ export default function AdminMainPage() {
                       boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
                     },
                   }}
-                  onClick={() => router.push(`/admin/festival/${myFestival.id}/notices`)}
+                  onClick={() => router.push(`/admin/festival/${festivalId}/notices`)}
                 >
                   <Bell size={32} color="#f59e0b" />
                   <Box>
@@ -322,7 +316,7 @@ export default function AdminMainPage() {
                       boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
                     },
                   }}
-                  onClick={() => router.push(`/admin/festival/${myFestival.id}/programs`)}
+                  onClick={() => router.push(`/admin/festival/${festivalId}/programs`)}
                 >
                   <CalendarDays size={32} color="#3b82f6" />
                   <Box>
@@ -355,7 +349,7 @@ export default function AdminMainPage() {
                       boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
                     },
                   }}
-                  onClick={() => router.push(`/admin/festival/${myFestival.id}/map`)}
+                  onClick={() => router.push(`/admin/festival/${festivalId}/map`)}
                 >
                   <Map size={32} color="#6366f1" />
                   <Box>
@@ -388,7 +382,7 @@ export default function AdminMainPage() {
                       boxShadow: '0 4px 20px -5px rgba(0,0,0,0.1)',
                     },
                   }}
-                  onClick={() => router.push(`/admin/festival/${myFestival.id}/booths`)}
+                  onClick={() => router.push(`/admin/festival/${festivalId}/booths`)}
                 >
                   <Store size={32} color="#10b981" />
                   <Box>
