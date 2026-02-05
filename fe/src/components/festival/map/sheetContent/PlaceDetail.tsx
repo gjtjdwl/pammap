@@ -2,8 +2,11 @@
 
 import { useMapStore } from '@/store/useMapStore';
 
+import useNavigation from '@/hooks/useNavigation';
+
 export default function PlaceDetail() {
   const { selectedPlace } = useMapStore();
+  const { navigateDirectly } = useNavigation();
 
   if (!selectedPlace) return null;
 
@@ -24,6 +27,15 @@ export default function PlaceDetail() {
             <span>09:00 - 18:00</span>
           </div>
         </div>
+      </div>
+
+      <div className="mt-auto pt-4 pb-safe-area-bottom">
+        <button
+          onClick={() => navigateDirectly(selectedPlace)}
+          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
+        >
+          길찾기
+        </button>
       </div>
     </div>
   );
