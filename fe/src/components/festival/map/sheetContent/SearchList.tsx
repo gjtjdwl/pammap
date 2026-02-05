@@ -40,8 +40,6 @@ export default function SearchList() {
         if (facilities.length > 0 && map) {
           moveMapToOffset(map, facilities[0].latitude, facilities[0].longitude);
         }
-
-        console.log(facilities);
         setSearchResults(facilities);
       } catch (error) {
         console.error('검색 실패:', error);
