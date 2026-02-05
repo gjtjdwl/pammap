@@ -185,8 +185,19 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
             style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
           >
             {isRecommendationLoading && (
-              <div className="text-sm" style={{ color: GRAY[600] }}>
-                추천 정보를 생성 중입니다.
+              <div className="text-sm animate-pulse" style={{ color: GRAY[600] }}>
+                추천 정보를 생성 중입니다
+                <span className="inline-flex">
+                  <span className="animate-pulse" style={{ animationDelay: '0ms' }}>
+                    .
+                  </span>
+                  <span className="animate-pulse" style={{ animationDelay: '200ms' }}>
+                    .
+                  </span>
+                  <span className="animate-pulse" style={{ animationDelay: '400ms' }}>
+                    .
+                  </span>
+                </span>
               </div>
             )}
 
