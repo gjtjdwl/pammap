@@ -1,5 +1,6 @@
 import base64
 import json
+import urllib.request
 from typing import List, Dict, Any, Union, Optional
 from .config import settings
 from .model import (
@@ -241,10 +242,11 @@ def perform_recommendation(request_data: WeatherRecommendationRequest) -> Union[
 
 축제의 성격(예: 걷기 많음, 야간 등)도 고려해주세요.
 
-응답은 반드시 아래 JSON 포맷으로만 작성해주세요:
+응답은 반드시 아래 JSON 포맷으로만 작성해주세요.
+각 항목은 **최대 3개의 불렛 포인트(-)**로 제한하여 가장 중요한 것만 핵심적으로 작성해주세요:
 {{
-    "clothes_recommendation": "여기에 구체적인 추천 내용을 작성",
-    "supplies_recommendation": "여기에 구체적인 준비물 목록을 작성"
+    "clothes_recommendation": "- 핵심 의상 1\n- 핵심 의상 2\n- 핵심 의상 3",
+    "supplies_recommendation": "- 핵심 준비물 1\n- 핵심 준비물 2\n- 핵심 준비물 3"
 }}
 """
 
@@ -286,6 +288,61 @@ def perform_recommendation(request_data: WeatherRecommendationRequest) -> Union[
                 data = json.loads(content)
             else:
                 return ErrorModel(error_code=500, error_message=f"JSON Parsing Error: {content}")
+        
+        # 이미지 생성 (urllib 사용 - 바이너리 응답 및 다양한 포맷 대응)
+        image_url = None
+        try:
+            clothes_desc = data.get("clothes_recommendation", "")
+            
+            # [TODO] 이미지 생성 기능 임시 비활성화 (나중에 다시 사용하려면 아래 'False and' 제거)
+            if False and clothes_desc and api_endpoint:
+                print("=== 추천 옷차림 이미지 생성 시작 ===")
+                # 단순히 추천 내용만 보내기보다 스타일을 지정해주는 것이 좋음
+                image_prompt = f"Fashion illustration representing the following outfit: {clothes_desc}"
+                
+                # URL 구성
+                target_url = api_endpoint.rstrip('/') + "/images/generations"
+                
+                # Payload
+                payload = {
+                    "model": "gpt-image-1.5",
+                    "prompt": image_prompt,
+                    "n": 1,
+                    "size": "1024x1024"
+                }
+                
+                # Request
+                req = urllib.request.Request(
+                    target_url,
+                    data=json.dumps(payload).encode('utf-8'),
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {api_key}"
+                    },
+                    method="POST"
+                )
+                
+                with urllib.request.urlopen(req) as res:
+                    # "무조건 이미지 바이너리"라고 하셨으므로 바로 읽어서 변환합니다.
+                    img_bytes = res.read()
+                    
+                    # Content-Type 가져오기 (없으면 png 가정)
+                    content_type = res.headers.get_content_type()
+                    if not content_type.startswith("image/"):
+                        content_type = "image/png"
+                        
+                    b64_str = base64.b64encode(img_bytes).decode('utf-8')
+                    image_url = f"data:{content_type};base64,{b64_str}"
+                    print("이미지 바이너리 수신 및 Base64 변환 완료")
+                            
+                print(f"이미지 생성 최종 URL 존재 여부: {bool(image_url)}")
+                
+        except Exception as img_e:
+            print(f"Warning: Image generation failed: {img_e}")
+            # 이미지 생성 실패는 전체 실패로 처리하지 않음 (선택 사항)
+            
+        # 데이터에 이미지 URL 추가
+        data["clothesImageUrl"] = image_url
         
         return RecommendationModel(**data)
 
