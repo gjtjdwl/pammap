@@ -13,6 +13,9 @@ export default function MapCategoryList() {
       setSelectedCategory(code);
       setSelectedPlace(null);
       setNavigation(null);
+      // [수정] 카테고리 선택 시 검색 모드 종료
+      const { setSearchKeyword } = useMapStore.getState(); // hook 내부에서 가져오거나 위에서 destructuring
+      setSearchKeyword('');
     }
   };
 
