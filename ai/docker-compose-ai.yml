@@ -1,4 +1,4 @@
-version: '3.8' # Docker Compose 버전
+version: '3.8'  # Docker Compose 버전
 services:
   festival-ai:
     image: yaongmeow/festival-ai:latest
@@ -11,3 +11,12 @@ services:
       - .env
     command: uvicorn main:app --host=0.0.0.0
     restart: always
+    networks:
+      - ai-net
+      - ubuntu_be-net
+
+networks:
+  ai-net:
+    driver: bridge
+  ubuntu_be-net:
+    external: true
