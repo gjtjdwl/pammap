@@ -511,7 +511,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
   return (
     <Box>
-      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
           onClick={() => router.push(`/festival/${festivalId}`)}
