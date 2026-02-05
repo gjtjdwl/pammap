@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { FestivalProgram } from '@/data/programsData';
+import { FestivalProgramResponse } from '@/types/program';
 import { Circle, CircleDashed, CircleCheck, ChevronDown } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
 
 import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
 interface ProgramsCardProps {
-  programs: FestivalProgram[];
+  programs: FestivalProgramResponse[];
   dateLabel: string;
 }
 
@@ -17,10 +17,16 @@ const timeToMinutes = (time: string) => {
 };
 
 // 남은 프로그램이 있는지 확인하는 함수
-const hasPrograms = (list: FestivalProgram[]) => list.length > 0;
+const hasPrograms = (list: FestivalProgramResponse[]) => list.length > 0;
 
 // 프로그램 리스트 컴포넌트
-function ProgramList({ programs, emptyText }: { programs: FestivalProgram[]; emptyText: string }) {
+function ProgramList({
+  programs,
+  emptyText,
+}: {
+  programs: FestivalProgramResponse[];
+  emptyText: string;
+}) {
   return !hasPrograms(programs) ? (
     <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
       {emptyText}
