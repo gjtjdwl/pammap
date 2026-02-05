@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, use } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
-  Button,
   TextField,
   Paper,
   Stack,
@@ -16,492 +15,438 @@ import {
   TableRow,
   IconButton,
   Chip,
-  Alert,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  FormControlLabel,
-  Switch,
-  CircularProgress,
   Card,
   CardContent,
   Grid,
+  CircularProgress,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import AddIcon from '@mui/icons-material/Add';
-import type { FestivalProgram, CreateProgramRequest } from '@/types/program';
-import {
-  fetchPrograms,
-  createProgram,
-  updateProgram,
-  deleteProgram,
-  analyzeTimeTable,
-  createProgramsBatch,
-} from '@/api/programApi';
-import { useRouter } from 'next/navigation';
+import { Trash2, Pencil, Upload, Plus, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import type {
+  FestivalProgramResponse,
+  OCRProgramResult,
+  CreateProgramRequest,
+} from '@/types/program';
+import { getPrograms, extractPrograms, createPrograms } from '@/api/programApi';
 
-interface AdminProgramPageProps {
-  params: Promise<{ id: string }>;
-}
-
-export default function AdminProgramPage({ params }: AdminProgramPageProps) {
-  const { id: festivalId } = use(params);
-
-  // 상태 관리
-  const [mounted, setMounted] = useState(false);
+export default function AdminProgramPage() {
+  const params = useParams();
+  const festivalId = params?.id as string;
   const router = useRouter();
-  const [programs, setPrograms] = useState<FestivalProgram[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [editingProgram, setEditingProgram] = useState<FestivalProgram | null>(null);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [openOCRDialog, setOpenOCRDialog] = useState(false);
+
+  const [mounted, setMounted] = useState(false);
+  const [programs, setPrograms] = useState<FestivalProgramResponse[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
+
+  // OCR 관련
   const [ocrLoading, setOcrLoading] = useState(false);
-  const [ocrResults, setOcrResults] = useState<Omit<FestivalProgram, 'id'>[]>([]);
+  const [ocrResults, setOcrResults] = useState<OCRProgramResult[]>([]);
+  const [openOCRDialog, setOpenOCRDialog] = useState(false);
+  const [ocrSaving, setOcrSaving] = useState(false);
 
-  // 폼 데이터
-  const [formData, setFormData] = useState<CreateProgramRequest>({
-    title: '',
-    description: null,
-    allDay: false,
-    date: new Date().toISOString().split('T')[0],
-    startTime: '10:00:00',
-    endTime: '11:00:00',
-    location: '',
-    status: 'UPCOMING',
-  });
+  // 등록 다이얼로그
+  const [openDialog, setOpenDialog] = useState(false);
 
-  // 하이드레이션 에러 방지
+  const fetchPrograms = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await getPrograms(festivalId, selectedDate);
+      setPrograms(data);
+    } finally {
+      setLoading(false);
+    }
+  }, [festivalId, selectedDate]);
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // 프로그램 목록 조회
-  const loadPrograms = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const data = await fetchPrograms(festivalId);
-      setPrograms(data);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : '프로그램을 불러오는 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      console.error('프로그램 조회 오류:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [festivalId]);
-
   useEffect(() => {
-    if (mounted) loadPrograms();
-  }, [mounted, loadPrograms]);
+    if (mounted && festivalId && selectedDate) {
+      fetchPrograms();
+    }
+  }, [mounted, festivalId, selectedDate, fetchPrograms]);
 
-  // OCR 파일 업로드
-  const handleOCRUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  // OCR 이미지 업로드 핸들러
+  const handleOCRUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
+    setOcrLoading(true);
     try {
-      setOcrLoading(true);
-      setError(null);
-
-      const result = await analyzeTimeTable(file);
-      setOcrResults(result.programs);
+      const results = await extractPrograms(festivalId, file);
+      setOcrResults(results);
       setOpenOCRDialog(true);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'OCR 분석 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      alert(errorMessage);
+    } catch (error) {
+      console.error('OCR 추출 실패:', error);
+      alert('이미지에서 프로그램을 추출하는 데 실패했습니다.');
     } finally {
       setOcrLoading(false);
+      e.target.value = '';
     }
   };
 
-  // OCR 결과 일괄 등록
-  const handleOCRBatchCreate = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  // OCR 결과 필드 수정 핸들러
+  const handleOCRFieldChange = (
+    index: number,
+    field: keyof OCRProgramResult,
+    value: string | boolean,
+  ) => {
+    setOcrResults((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
+  };
 
-      await createProgramsBatch(festivalId, ocrResults);
-      alert('타임테이블이 일괄 등록되었습니다.');
+  // OCR 결과 행 삭제
+  const handleRemoveOCRRow = (index: number) => {
+    setOcrResults((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // OCR 결과 저장
+  const handleSaveOCRResults = async () => {
+    if (ocrResults.length === 0) return;
+
+    setOcrSaving(true);
+    try {
+      const payload: CreateProgramRequest[] = ocrResults.map((item) => ({
+        title: item.name,
+        description: item.description || null,
+        allDay: item.allDay,
+        date: item.date,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        location: item.location,
+        status: 'UPCOMING' as const,
+      }));
+
+      await createPrograms(festivalId, payload);
       setOpenOCRDialog(false);
       setOcrResults([]);
-      await loadPrograms();
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : '일괄 등록 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      alert(errorMessage);
+      await fetchPrograms();
+    } catch (error) {
+      console.error('프로그램 저장 실패:', error);
+      alert('프로그램 저장에 실패했습니다.');
     } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // 수정 모드 시작
-  const handleEdit = (program: FestivalProgram) => {
-    setEditingProgram(program);
-    setFormData({
-      title: program.title,
-      description: program.description,
-      allDay: program.allDay,
-      date: program.date,
-      startTime: program.startTime,
-      endTime: program.endTime,
-      location: program.location,
-      status: program.status,
-    });
-    setOpenDialog(true);
-  };
-
-  // 새 프로그램 추가
-  const handleAdd = () => {
-    setEditingProgram(null);
-    setFormData({
-      title: '',
-      description: null,
-      allDay: false,
-      date: new Date().toISOString().split('T')[0],
-      startTime: '10:00:00',
-      endTime: '11:00:00',
-      location: '',
-      status: 'UPCOMING',
-    });
-    setOpenDialog(true);
-  };
-
-  // 프로그램 저장
-  const handleSave = async () => {
-    if (!formData.title.trim() || !formData.location.trim()) {
-      alert('제목과 장소를 입력해주세요.');
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      if (editingProgram) {
-        await updateProgram(festivalId, editingProgram.id, formData);
-        alert('프로그램이 수정되었습니다.');
-      } else {
-        await createProgram(festivalId, formData);
-        alert('프로그램이 등록되었습니다.');
-      }
-
-      setOpenDialog(false);
-      await loadPrograms();
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : '저장 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      alert(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // 프로그램 삭제
-  const handleDelete = async (programId: number) => {
-    if (!confirm('정말 삭제하시겠습니까?')) return;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-      await deleteProgram(festivalId, programId);
-      alert('삭제되었습니다.');
-      await loadPrograms();
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : '삭제 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      alert(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // 상태 칩 색상
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'UPCOMING':
-        return 'primary';
-      case 'ONGOING':
-        return 'success';
-      case 'COMPLETED':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  // 상태 한글 변환
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'UPCOMING':
-        return '예정';
-      case 'ONGOING':
-        return '진행중';
-      case 'COMPLETED':
-        return '종료';
-      default:
-        return status;
+      setOcrSaving(false);
     }
   };
 
   if (!mounted) return null;
 
   return (
-    <Box sx={{ pt: 2 }}>
-      {/* 사용자 페이지 바로가기 */}
+    <Box>
+      {/* 상단 버튼 섹션 */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={() => router.push(`/festival/${festivalId}`)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-          }}
+        <button
+          type="button"
+          onClick={() => router.push(`/festival/${festivalId}/programs`)}
+          className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-blue-500 border border-blue-500 rounded-md transition-colors duration-150 hover:bg-blue-50 focus:outline-none"
         >
-          사용자 페이지 확인하기
-        </Button>
+          사용자 페이지 바로가기
+        </button>
       </Box>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>
-        프로그램 타임테이블 관리
+
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-1 text-sm text-gray-400 mb-2">
+        <Link
+          href={`/admin/festival/${festivalId}`}
+          className="hover:text-gray-600 transition-colors"
+        >
+          관리자센터
+        </Link>
+        <ChevronRight size={14} />
+        <span className="text-gray-700 font-medium">프로그램 운영</span>
+      </nav>
+
+      <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+        프로그램 운영
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        축제 행사 일정 및 프로그램 타임테이블을 등록하고 관리합니다.
       </Typography>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
-
       {/* OCR 업로드 섹션 */}
-      <Card sx={{ mb: 4, bgcolor: '#f8fafc' }}>
+      <Card
+        sx={{
+          mb: 4,
+          bgcolor: '#f8fafc',
+          boxShadow: 'none',
+          border: '1px solid #e2e8f0',
+        }}
+      >
         <CardContent>
           <Stack direction="row" spacing={2} alignItems="center">
-            <UploadFileIcon sx={{ fontSize: 40, color: '#6366f1' }} />
+            <Upload size={40} color="#6366f1" />
             <Box sx={{ flex: 1 }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 타임테이블 이미지 업로드 (OCR)
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                타임테이블 이미지를 업로드하면 자동으로 프로그램 일정을 인식합니다
+                타임테이블 이미지를 업로드하면 자동으로 프로그램 일정을
+                인식합니다
               </Typography>
             </Box>
-            <Button
-              variant="contained"
-              component="label"
-              disabled={ocrLoading}
-              startIcon={ocrLoading ? <CircularProgress size={20} /> : <UploadFileIcon />}
-            >
+            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
+              {ocrLoading ? (
+                <CircularProgress size={18} sx={{ color: 'white' }} />
+              ) : (
+                <Upload size={18} />
+              )}
               {ocrLoading ? '분석 중...' : '이미지 업로드'}
-              <input type="file" hidden accept="image/*" onChange={handleOCRUpload} />
-            </Button>
+              <input
+                type="file"
+                hidden
+                accept="image/*"
+                onChange={handleOCRUpload}
+                disabled={ocrLoading}
+              />
+            </label>
           </Stack>
         </CardContent>
       </Card>
 
-      {/* 프로그램 목록 섹션 */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          등록된 프로그램 ({programs.length})
-        </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>
+      {/* 프로그램 목록 헤더 */}
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 2,
+        }}
+      >
+        <Stack direction="row" spacing={2} alignItems="center">
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            등록된 프로그램 ({programs.length})
+          </Typography>
+          <TextField
+            type="date"
+            size="small"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            sx={{ width: 180 }}
+          />
+        </Stack>
+        <button
+          type="button"
+          onClick={() => setOpenDialog(true)}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
+        >
+          <Plus size={18} />
           직접 등록
-        </Button>
+        </button>
       </Box>
 
-      <TableContainer component={Paper}>
+      {/* 테이블 섹션 */}
+      <TableContainer
+        component={Paper}
+        sx={{ boxShadow: 'none', border: '1px solid #e2e8f0' }}
+      >
         <Table>
           <TableHead sx={{ bgcolor: '#f8fafc' }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700 }}>상태</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>날짜</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>시간</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>제목</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>장소</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="right">
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+              >
+                상태
+              </TableCell>
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+              >
+                날짜
+              </TableCell>
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+              >
+                시간
+              </TableCell>
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+              >
+                제목
+              </TableCell>
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+              >
+                장소
+              </TableCell>
+              <TableCell
+                sx={{
+                  fontWeight: 600,
+                  color: '#9ca3af',
+                  fontSize: '0.75rem',
+                }}
+                align="center"
+              >
                 관리
               </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {programs.map((program) => (
-              <TableRow key={program.id} hover>
-                <TableCell>
-                  <Chip
-                    label={getStatusLabel(program.status)}
-                    color={getStatusColor(program.status)}
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell>{program.date}</TableCell>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  {program.allDay
-                    ? '종일'
-                    : `${program.startTime.slice(0, 5)} - ${program.endTime.slice(0, 5)}`}
-                </TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{program.title}</TableCell>
-                <TableCell>{program.location}</TableCell>
-                <TableCell align="right">
-                  <Stack direction="row" spacing={1} justifyContent="flex-end">
-                    <IconButton
-                      size="small"
-                      color="primary"
-                      onClick={() => handleEdit(program)}
-                      disabled={isLoading}
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={() => handleDelete(program.id)}
-                      disabled={isLoading}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </Stack>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                  <CircularProgress size={24} />
                 </TableCell>
               </TableRow>
-            ))}
-            {programs.length === 0 && (
+            ) : programs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                <TableCell
+                  colSpan={6}
+                  align="center"
+                  sx={{ py: 4, color: '#9ca3af' }}
+                >
                   등록된 프로그램이 없습니다.
                 </TableCell>
               </TableRow>
+            ) : (
+              programs.map((program) => (
+                <TableRow key={program.id} hover>
+                  <TableCell>
+                    <Chip
+                      label={
+                        program.status === 'UPCOMING'
+                          ? '예정'
+                          : program.status === 'ONGOING'
+                            ? '진행중'
+                            : '종료'
+                      }
+                      size="small"
+                      sx={
+                        program.status === 'ONGOING'
+                          ? {
+                              bgcolor: '#dbeafe',
+                              color: '#3b82f6',
+                              fontWeight: 600,
+                              fontSize: '0.75rem',
+                            }
+                          : program.status === 'COMPLETED'
+                            ? {
+                                bgcolor: '#f3f4f6',
+                                color: '#6b7280',
+                                fontWeight: 600,
+                                fontSize: '0.75rem',
+                              }
+                            : {
+                                bgcolor: '#f3f4f6',
+                                color: '#374151',
+                                fontWeight: 600,
+                                fontSize: '0.75rem',
+                              }
+                      }
+                    />
+                  </TableCell>
+                  <TableCell>{program.date}</TableCell>
+                  <TableCell>
+                    {program.allDay
+                      ? '종일'
+                      : `${program.startTime.slice(0, 5)} - ${program.endTime.slice(0, 5)}`}
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>
+                    {program.title}
+                  </TableCell>
+                  <TableCell>{program.location}</TableCell>
+                  <TableCell align="right">
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      justifyContent="flex-end"
+                    >
+                      <IconButton size="small" color="primary">
+                        <Pencil size={18} />
+                      </IconButton>
+                      <IconButton size="small" color="error">
+                        <Trash2 size={18} />
+                      </IconButton>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </Table>
       </TableContainer>
 
-      {/* OCR 결과 다이얼로그 */}
-      <Dialog open={openOCRDialog} onClose={() => setOpenOCRDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle>OCR 분석 결과 ({ocrResults.length}건)</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            분석된 프로그램 목록을 확인하고 일괄 등록하세요.
-          </Typography>
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>제목</TableCell>
-                  <TableCell>날짜</TableCell>
-                  <TableCell>시간</TableCell>
-                  <TableCell>장소</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {ocrResults.map((program, index) => (
-                  <TableRow key={index}>
-                    <TableCell>{program.title}</TableCell>
-                    <TableCell>{program.date}</TableCell>
-                    <TableCell>
-                      {program.startTime.slice(0, 5)} - {program.endTime.slice(0, 5)}
-                    </TableCell>
-                    <TableCell>{program.location}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenOCRDialog(false)}>취소</Button>
-          <Button variant="contained" onClick={handleOCRBatchCreate} disabled={isLoading}>
-            {isLoading ? '등록 중...' : '일괄 등록'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* 프로그램 등록/수정 다이얼로그 */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>{editingProgram ? '프로그램 수정' : '프로그램 등록'}</DialogTitle>
+      {/* 등록/수정 다이얼로그 */}
+      <Dialog
+        open={openDialog}
+        onClose={() => setOpenDialog(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>프로그램 등록</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
             <TextField
               label="제목"
               fullWidth
-              required
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              placeholder="프로그램 명을 입력하세요"
             />
-            <TextField
-              label="설명"
-              fullWidth
-              multiline
-              rows={2}
-              value={formData.description || ''}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value || null })}
-            />
+            <TextField label="설명" fullWidth multiline rows={2} />
             <TextField
               label="날짜"
               type="date"
               fullWidth
-              required
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
               InputLabelProps={{ shrink: true }}
             />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={formData.allDay}
-                  onChange={(e) => setFormData({ ...formData, allDay: e.target.checked })}
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" className="sr-only peer" />
+              <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500" />
+              <span className="ml-3 text-sm font-medium text-gray-700">
+                종일 진행
+              </span>
+            </label>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 6 }}>
+                <TextField
+                  label="시작 시간"
+                  type="time"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
                 />
-              }
-              label="종일"
-            />
-            {!formData.allDay && (
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 6 }}>
-                  <TextField
-                    label="시작 시간"
-                    type="time"
-                    fullWidth
-                    value={formData.startTime.slice(0, 5)}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startTime: `${e.target.value}:00` })
-                    }
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 6 }}>
-                  <TextField
-                    label="종료 시간"
-                    type="time"
-                    fullWidth
-                    value={formData.endTime.slice(0, 5)}
-                    onChange={(e) => setFormData({ ...formData, endTime: `${e.target.value}:00` })}
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
               </Grid>
-            )}
-            <TextField
-              label="장소"
-              fullWidth
-              required
-              value={formData.location}
-              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-            />
+              <Grid size={{ xs: 6 }}>
+                <TextField
+                  label="종료 시간"
+                  type="time"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                />
+              </Grid>
+            </Grid>
+            <TextField label="장소" fullWidth />
             <TextField
               label="상태"
               select
               fullWidth
-              value={formData.status}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  status: e.target.value as 'UPCOMING' | 'ONGOING' | 'COMPLETED',
-                })
-              }
               SelectProps={{ native: true }}
             >
               <option value="UPCOMING">예정</option>
@@ -510,15 +455,189 @@ export default function AdminProgramPage({ params }: AdminProgramPageProps) {
             </TextField>
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDialog(false)}>취소</Button>
-          <Button
-            variant="contained"
-            onClick={handleSave}
-            disabled={isLoading || !formData.title.trim() || !formData.location.trim()}
+        <DialogActions sx={{ p: 3 }}>
+          <button
+            type="button"
+            onClick={() => setOpenDialog(false)}
+            className="px-4 py-2 text-sm font-medium text-gray-700 rounded-lg transition-colors duration-150 hover:bg-gray-100 focus:outline-none"
           >
-            {isLoading ? '저장 중...' : editingProgram ? '수정' : '등록'}
-          </Button>
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenDialog(false)}
+            className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none"
+          >
+            저장하기
+          </button>
+        </DialogActions>
+      </Dialog>
+
+      {/* OCR 결과 확인/수정 다이얼로그 */}
+      <Dialog
+        open={openOCRDialog}
+        onClose={() => !ocrSaving && setOpenOCRDialog(false)}
+        maxWidth="lg"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          OCR 추출 결과 확인
+          <Typography variant="body2" color="text.secondary">
+            추출된 프로그램 정보를 확인하고 수정한 뒤 저장하세요.
+          </Typography>
+        </DialogTitle>
+        <DialogContent>
+          {ocrResults.length === 0 ? (
+            <Typography
+              color="text.secondary"
+              sx={{ py: 4, textAlign: 'center' }}
+            >
+              추출된 프로그램이 없습니다.
+            </Typography>
+          ) : (
+            <TableContainer sx={{ mt: 1 }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>
+                      프로그램명
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>
+                      날짜
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>
+                      시작
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>
+                      종료
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>
+                      장소
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 140 }}>
+                      설명
+                    </TableCell>
+                    <TableCell align="center" sx={{ fontWeight: 600 }}>
+                      삭제
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {ocrResults.map((item, idx) => (
+                    <TableRow key={idx}>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          value={item.name}
+                          onChange={(e) =>
+                            handleOCRFieldChange(idx, 'name', e.target.value)
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          type="date"
+                          fullWidth
+                          value={item.date}
+                          onChange={(e) =>
+                            handleOCRFieldChange(idx, 'date', e.target.value)
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          type="time"
+                          fullWidth
+                          value={item.startTime?.slice(0, 5)}
+                          onChange={(e) =>
+                            handleOCRFieldChange(
+                              idx,
+                              'startTime',
+                              e.target.value + ':00',
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          type="time"
+                          fullWidth
+                          value={item.endTime?.slice(0, 5)}
+                          onChange={(e) =>
+                            handleOCRFieldChange(
+                              idx,
+                              'endTime',
+                              e.target.value + ':00',
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          value={item.location}
+                          onChange={(e) =>
+                            handleOCRFieldChange(
+                              idx,
+                              'location',
+                              e.target.value,
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          value={item.description}
+                          onChange={(e) =>
+                            handleOCRFieldChange(
+                              idx,
+                              'description',
+                              e.target.value,
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell align="center">
+                        <IconButton
+                          size="small"
+                          color="error"
+                          onClick={() => handleRemoveOCRRow(idx)}
+                        >
+                          <Trash2 size={16} />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 3 }}>
+          <button
+            type="button"
+            onClick={() => setOpenOCRDialog(false)}
+            disabled={ocrSaving}
+            className="px-4 py-2 text-sm font-medium text-gray-700 rounded-lg transition-colors duration-150 hover:bg-gray-100 focus:outline-none"
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={handleSaveOCRResults}
+            disabled={ocrSaving || ocrResults.length === 0}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg transition-colors duration-150 hover:bg-blue-600 focus:outline-none disabled:opacity-50"
+          >
+            {ocrSaving && <CircularProgress size={16} sx={{ color: 'white' }} />}
+            {ocrSaving ? '저장 중...' : `${ocrResults.length}개 프로그램 저장`}
+          </button>
         </DialogActions>
       </Dialog>
     </Box>

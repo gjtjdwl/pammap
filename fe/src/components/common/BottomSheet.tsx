@@ -47,6 +47,10 @@ export default function BottomSheet({
       };
     }
   }, [isOpen]);
+
+  const currentSnapPoint =
+    typeof snap === 'number' ? snap : typeof snap === 'string' ? parseFloat(snap) : initialSnap;
+
   return (
     <Drawer.Root
       open={isOpen}
@@ -61,7 +65,7 @@ export default function BottomSheet({
     >
       <Drawer.Portal>
         <Drawer.Content
-          className="fixed bottom-0 left-0 right-0 z-[1000] flex flex-col bg-white rounded-t-[20px] shadow-[0_-5px_20px_rgba(0,0,0,0.1)] focus:outline-none"
+          className="fixed bottom-0 left-0 right-0 z-[1200] flex flex-col bg-white rounded-t-[20px] shadow-[0_-5px_20px_rgba(0,0,0,0.1)] focus:outline-none"
           style={{ height: '100vh', maxHeight: '96%', pointerEvents: 'auto' }}
         >
           {/* 접근성 타이틀 */}
@@ -74,7 +78,18 @@ export default function BottomSheet({
           </div>
 
           {/* 실제 컨텐츠가 들어갈 곳 */}
-          <div className="flex-1 overflow-y-auto px-4 pb-4 bg-white">{children}</div>
+          <div
+            className="flex-1 overflow-y-auto px-4 pb-4 bg-white"
+            style={{
+              // 전체 화면(1)이 아닐 때는, (현재 비율 * 100vh) - (핸들바 높이) 만큼만 높이를 잡습니다.
+              // 이렇게 하면 시트가 내려가 있어도 컨텐츠가 화면 밖으로 나가지 않습니다.
+              maxHeight:
+                currentSnapPoint === 1 ? '100%' : `calc(${currentSnapPoint * 100}vh - 30px)`,
+              transition: 'max-height 0.2s ease', // 높이 변경 시 부드럽게 전환
+            }}
+          >
+            {children}
+          </div>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

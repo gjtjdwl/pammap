@@ -2,8 +2,8 @@
 
 import { useEffect, RefObject } from 'react';
 import { ZoneDataType, FacilityDataType, SpotType } from '@/data/mapData';
-import { getMarkerContent, getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
-
+import { getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
+import { NavigationType } from '@/store/useMapStore';
 const POLYGON_COLORS = [
   { fill: '#FFCDD2', stroke: '#E57373' }, // 빨강 계열
   { fill: '#C8E6C9', stroke: '#81C784' }, // 초록 계열
@@ -23,7 +23,7 @@ interface UseInitializeMapProps {
   zones: ZoneDataType[];
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
   setSelectedPlace: (place: FacilityDataType | null) => void;
-  setRoutePath: (path: naver.maps.LatLng[] | null) => void;
+  setNavigation: (nav: NavigationType | null) => void;
 }
 
 export default function useInitializeMap({
@@ -31,7 +31,7 @@ export default function useInitializeMap({
   zones,
   labelMarkersRef,
   setSelectedPlace,
-  setRoutePath,
+  setNavigation,
 }: UseInitializeMapProps) {
   useEffect(() => {
     if (!map) return;
@@ -88,7 +88,7 @@ export default function useInitializeMap({
 
     const mapClickListener = naver.maps.Event.addListener(map, 'click', () => {
       setSelectedPlace(null);
-      setRoutePath(null);
+      setNavigation(null);
     });
 
     //정리(Clean-up) 함수
@@ -105,5 +105,5 @@ export default function useInitializeMap({
         labelMarkersRef.current = []; // 배열 비우기
       }
     };
-  }, [map, zones, setSelectedPlace, labelMarkersRef]);
+  }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation]);
 }
