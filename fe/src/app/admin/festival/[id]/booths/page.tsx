@@ -195,7 +195,7 @@ export default function AdminBoothPage({ params }: AdminBoothPageProps) {
   return (
     <Box>
       {/* 사용자 페이지 바로가기 */}
-      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
           onClick={() => router.push(`/festival/${festivalId}`)}
