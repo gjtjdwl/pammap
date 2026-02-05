@@ -1,8 +1,8 @@
 'use client';
 
 import { useMapStore } from '@/store/useMapStore';
-import { CATEGORIES, getDistance } from '@/utils/mapUtils';
-import { getRoute } from '@/api/tmapApi';
+import { CATEGORIES } from '@/utils/mapUtils';
+import useNavigation from '@/hooks/useNavigation';
 
 // 빠른 길찾기 버튼 설정
 const QUICK_BUTTONS = [
@@ -43,9 +43,8 @@ export default function MapCategoryList() {
     setSelectedPlace,
     setNavigation,
     setSearchKeyword,
-    facilities,
-    myLocation,
   } = useMapStore();
+  const { quickNavigate } = useNavigation();
 
   const handleCategoryClick = (code: string) => {
     if (selectedCategory === code) {
@@ -55,68 +54,6 @@ export default function MapCategoryList() {
       setSelectedPlace(null);
       setNavigation(null);
       setSearchKeyword('');
-    }
-  };
-
-  // 즉시 길찾기 핸들러
-  const handleQuickSearch = async (targetCategory: string) => {
-    // 1. 내 위치 확인
-    if (!myLocation) {
-      alert('현재 위치를 찾을 수 없어 길찾기를 할 수 없습니다.\n위치 권한을 확인해주세요.');
-      return;
-    }
-
-    // 2. 해당 카테고리 중 가장 가까운 시설 찾기
-    const targets = facilities.filter((f) => f.category === targetCategory);
-
-    if (targets.length === 0) {
-      alert('주변에 해당 시설이 없습니다.');
-      return;
-    }
-
-    // 거리순 정렬
-    const sortedTargets = targets.sort((a, b) => {
-      const distA = getDistance(myLocation.lat, myLocation.lng, a.latitude, a.longitude);
-      const distB = getDistance(myLocation.lat, myLocation.lng, b.latitude, b.longitude);
-      return distA - distB;
-    });
-
-    const nearestPlace = sortedTargets[0];
-
-    // 3. 경로 탐색 API 호출
-    try {
-      const data = await getRoute({
-        startX: myLocation.lng,
-        startY: myLocation.lat,
-        endX: nearestPlace.longitude,
-        endY: nearestPlace.latitude,
-        startName: '내위치',
-        endName: nearestPlace.name,
-      });
-
-      const path: naver.maps.LatLng[] = [];
-      data.features.forEach((feature: any) => {
-        if (feature.geometry.type === 'LineString') {
-          feature.geometry.coordinates.forEach((coord: [number, number]) => {
-            path.push(new naver.maps.LatLng(coord[1], coord[0]));
-          });
-        }
-      });
-
-      const totalDistance = data.features[0]?.properties?.totalDistance || 0;
-      const totalTime = data.features[0]?.properties?.totalTime || 0;
-
-      // 4. 상태 업데이트
-      // 줌 방지 위해 setState로 한 번에 처리
-      useMapStore.setState({
-        searchKeyword: '',
-        selectedCategory: null,
-        selectedPlace: nearestPlace,
-        navigation: { path, totalDistance, totalTime },
-      });
-    } catch (error) {
-      console.error(error);
-      alert('경로를 계산하는 중 오류가 발생했습니다.');
     }
   };
 
@@ -145,7 +82,7 @@ export default function MapCategoryList() {
         {QUICK_BUTTONS.map((btn) => (
           <button
             key={btn.category}
-            onClick={() => handleQuickSearch(btn.category)}
+            onClick={() => quickNavigate(btn.category)}
             className="shiny-btn relative flex-shrink-0 flex items-center gap-1 px-4 py-2 mr-1 rounded-full text-white shadow-lg font-bold text-sm whitespace-nowrap overflow-hidden active:scale-95 transition-transform"
             style={
               {
