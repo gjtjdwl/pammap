@@ -1,5 +1,5 @@
 import { useMapStore } from '@/store/useMapStore';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import BottomSheet from '@/components/common/BottomSheet';
 
@@ -7,6 +7,7 @@ import PlaceList from './sheetContent/PlaceList';
 import PlaceDetail from './sheetContent/PlaceDetail';
 import RouteNavigation from './sheetContent/NavigationDetail';
 import SearchList from './sheetContent/SearchList';
+import ZoneBoothList from './sheetContent/ZoneBoothList';
 
 export default function MapSideListBar() {
   const {
@@ -18,9 +19,9 @@ export default function MapSideListBar() {
     setNavigation,
     searchKeyword, // store에서 가져옴
     setSearchKeyword,
+    selectedZoneId,
+    setSelectedZoneId,
   } = useMapStore();
-
-  const [isOpen, setIsOpen] = useState(false);
 
   // 뷰 모드 결정 (Nav > Detail > List 순서)
   const viewMode = navigation
@@ -29,28 +30,37 @@ export default function MapSideListBar() {
       ? 'DETAIL'
       : searchKeyword
         ? 'SEARCH'
-        : selectedCategory
-          ? 'LIST'
-          : null;
+        : selectedZoneId // [Add] Zone Mode
+          ? 'ZONE'
+          : selectedCategory
+            ? 'LIST'
+            : null;
 
-  // 모드에 따라 시트 열림 상태 및 높이(snap) 조절
-  useEffect(() => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [prevViewMode, setPrevViewMode] = useState(viewMode);
+
+  // 모드가 바뀔 때마다 시트 열림 상태 동기화 (Render Phase Update)
+  // useEffect 대신 렌더링 도중 상태를 업데이트하여 cascading render 방지
+  if (viewMode !== prevViewMode) {
+    setPrevViewMode(viewMode);
     if (viewMode) {
       setIsOpen(true);
     } else {
       setIsOpen(false);
     }
-  }, [viewMode]);
+  }
 
   // 닫기 핸들러
   const handleClose = () => {
     setIsOpen(false);
+    // 애니메이션이 끝난 후 상태 초기화 (0.3초 딜레이)
     // 애니메이션이 끝난 후 상태 초기화 (0.3초 딜레이)
     setTimeout(() => {
       setSelectedPlace(null);
       setSelectedCategory(null);
       setNavigation(null);
       setSearchKeyword('');
+      setSelectedZoneId(null);
     }, 300);
   };
 
@@ -86,6 +96,7 @@ export default function MapSideListBar() {
         {viewMode === 'DETAIL' && <PlaceDetail />}
         {viewMode === 'LIST' && <PlaceList />}
         {viewMode === 'SEARCH' && <SearchList />}
+        {viewMode === 'ZONE' && <ZoneBoothList />}
       </div>
     </BottomSheet>
   );
