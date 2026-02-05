@@ -1,8 +1,14 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import type { FestivalProgramResponse } from '@/types/program';
+import { getFestivalById } from '@/api/festivalApi';
+import { getPrograms } from '@/api/programApi';
+import { fetchBooths } from '@/api/boothApi';
+import { fetchActiveNotices } from '@/api/noticeApi';
 
+import type { FestivalProgramResponse } from '@/types/program';
+import type { FestivalDetailResponse } from '@/types/festival';
+
+import { useParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import {
   Box,
@@ -18,9 +24,6 @@ import {
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, Map, CalendarDays, Store, Clock, ChevronRight } from 'lucide-react';
-import { getPrograms } from '@/api/programApi';
-import { fetchBooths } from '@/api/boothApi';
-import { fetchActiveNotices } from '@/api/noticeApi';
 
 // 기준 날짜 (오늘)
 const baseDate = new Date();
@@ -33,18 +36,13 @@ const todayKey = `${baseDate.getFullYear()}-${(baseDate.getMonth() + 1)
   .toString()
   .padStart(2, '0')}-${baseDate.getDate().toString().padStart(2, '0')}`;
 
-// 미연동 관리자 메인 대시보드 페이지
-const festivalSummary = {
-  name: '축제 관리 보드',
-  activeNotices: 5,
-  eventCount: 2,
-  boothCount: 15,
-};
-
 export default function AdminMainPage() {
   // 축제 ID 가져오기
   const params = useParams();
   const festivalId = params.id as string;
+
+  // 축제 정보 가져오기
+  const [festival, setFestival] = useState<FestivalDetailResponse | null>(null);
 
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -67,6 +65,10 @@ export default function AdminMainPage() {
     if (!festivalId) return;
 
     const fetchDashboardData = async () => {
+      // 축제 정보
+      const festivalData = await getFestivalById(festivalId);
+      setFestival(festivalData);
+
       // 오늘의 프로그램
       const today = await getPrograms(festivalId, todayKey);
       setTodayPrograms(today);
@@ -122,7 +124,7 @@ export default function AdminMainPage() {
 
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
-          {festivalSummary.name} 관리 보드
+          {festival?.name ?? '축제 관리 보드'} 관리 보드
         </Typography>
 
         <Typography variant="body1" color="text.secondary">
