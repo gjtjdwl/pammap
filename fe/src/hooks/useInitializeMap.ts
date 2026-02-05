@@ -24,6 +24,7 @@ interface UseInitializeMapProps {
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
   setSelectedPlace: (place: FacilityDataType | null) => void;
   setNavigation: (nav: NavigationType | null) => void;
+  onZoneClick: (zoneId: number) => void;
 }
 
 export default function useInitializeMap({
@@ -32,6 +33,7 @@ export default function useInitializeMap({
   labelMarkersRef,
   setSelectedPlace,
   setNavigation,
+  onZoneClick,
 }: UseInitializeMapProps) {
   useEffect(() => {
     if (!map) return;
@@ -72,6 +74,12 @@ export default function useInitializeMap({
         fillOpacity: 0.4,
         strokeColor: colorSet.stroke,
         strokeWeight: 1,
+        clickable: true, // 클릭 가능하도록 설정
+      });
+
+      // 영역 클릭 시 이벤트 -> onZoneClick 호출
+      naver.maps.Event.addListener(polygon, 'click', () => {
+        onZoneClick(zone.id);
       });
 
       createdPolygons.push(polygon);
@@ -105,5 +113,5 @@ export default function useInitializeMap({
         labelMarkersRef.current = []; // 배열 비우기
       }
     };
-  }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation]);
+  }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation, onZoneClick]);
 }
