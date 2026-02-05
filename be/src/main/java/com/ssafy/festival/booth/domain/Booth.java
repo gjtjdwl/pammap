@@ -44,8 +44,6 @@ public class Booth {
     @Enumerated(EnumType.STRING)
     private BoothCategory boothCategory;
 
-    private Integer waitingTeams;
-
     // 부스 운영 시간과의 1:N 관계 (조회용)
     @OneToMany(mappedBy = "booth")
     private List<BoothTime> boothTimes = new ArrayList<>();

@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { GRAY } from '@/utils/colors';
+import { ChevronDown } from 'lucide-react';
 import { getFestivalById } from '@/api/festivalApi';
-import { getWeatherNow, getWeatherForecast } from '@/api/weatherApi';
+import { getWeatherNow, getWeatherForecast, getWeatherRecommendation } from '@/api/weatherApi';
 
 // 날씨 카드 컴포넌트
 interface WeatherDetailCardProps {
@@ -19,7 +20,7 @@ function WeatherDetailCard({ icon, label, value, unit }: WeatherDetailCardProps)
       className="rounded-xl bg-white p-4 border"
       style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
     >
-      <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: GRAY[600] }}>
+      <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: GRAY[700] }}>
         <span>{icon}</span>
         <span className="font-medium">{label}</span>
       </div>
@@ -40,13 +41,6 @@ const formatTime = (timeString: string) => {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${year}-${month}-${day} ${hours}시 ${minutes}분`;
-};
-
-// 강수 확률에 따른 날씨 아이콘 반환 함수
-const getWeatherIconByPrecipitation = (precipitation: number) => {
-  if (precipitation < 30) return '☀️';
-  if (precipitation < 70) return '⛅';
-  return '🌧';
 };
 
 // 하늘 상태에 따른 아이콘 반환 함수
@@ -71,10 +65,22 @@ const formatHourTime = (timeString: string, index: number) => {
   return `${hours}시`;
 };
 
+const extractSummary = (text: string, max = 3) => {
+  return text
+    .split('\n')
+    .filter((line) => line.trim().startsWith('- '))
+    .slice(0, max)
+    .map((line) => line.replace('- ', '').trim());
+};
+
 export default function WeatherTab({ festivalId }: { festivalId: string }) {
   const [festival, setFestival] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
   const [forecast, setForecast] = useState<any>(null);
+
+  const [recommendation, setRecommendation] = useState<any>(null);
+  const [isRecommendationOpen, setIsRecommendationOpen] = useState(false);
+  const [isRecommendationLoading, setIsRecommendationLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -90,6 +96,24 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
     fetchData();
   }, [festivalId]);
 
+  // AI 추천 정보 불러오기
+  // 호출이 너무 오래 걸리기 때문에 사용자가 열었을 때 불러오도록 변경
+  const handleOpenRecommendation = async () => {
+    if (isRecommendationOpen) {
+      setIsRecommendationOpen(false);
+      return;
+    }
+
+    setIsRecommendationOpen(true);
+
+    if (recommendation) return;
+
+    setIsRecommendationLoading(true);
+    const data = await getWeatherRecommendation(festivalId);
+    setRecommendation(data);
+    setIsRecommendationLoading(false);
+  };
+
   if (!festival || !weatherData || !forecast) {
     return (
       <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen relative">
@@ -102,6 +126,11 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       </div>
     );
   }
+
+  const clothesSummary = recommendation ? extractSummary(recommendation.clothesRecommendation) : [];
+  const suppliesSummary = recommendation
+    ? extractSummary(recommendation.suppliesRecommendation)
+    : [];
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen">
@@ -130,9 +159,81 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
         />
       </div>
 
+      {/* AI 추천 정보 - 토글 */}
+      <div className="mb-6">
+        <button
+          onClick={handleOpenRecommendation}
+          className="w-full rounded-xl bg-white p-4 border transition-all"
+          style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+        >
+          <div className="flex items-center justify-between">
+            <div
+              className="flex items-center gap-2 text-sm font-semibold"
+              style={{ color: GRAY[700] }}
+            >
+              <span>🤖</span>
+              <span>AI가 추천하는 오늘의 옷차림 · 준비물</span>
+            </div>
+            <div
+              className="transition-transform"
+              style={{
+                transform: isRecommendationOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            >
+              <ChevronDown size={20} color={GRAY[700]} />
+            </div>
+          </div>
+        </button>
+
+        {isRecommendationOpen && (
+          <div
+            className="mt-2 rounded-xl bg-white p-4 border"
+            style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+          >
+            {isRecommendationLoading && (
+              <div className="text-sm" style={{ color: GRAY[600] }}>
+                추천 정보를 생성 중입니다.
+              </div>
+            )}
+
+            {!isRecommendationLoading && recommendation && (
+              <>
+                <div className="mb-4">
+                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
+                    👔 옷차림 추천
+                  </div>
+                  <ul
+                    className="list-disc pl-4 text-sm leading-relaxed"
+                    style={{ color: GRAY[700] }}
+                  >
+                    {clothesSummary.map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
+                    🎒 준비물 추천
+                  </div>
+                  <ul
+                    className="list-disc pl-4 text-sm leading-relaxed"
+                    style={{ color: GRAY[700] }}
+                  >
+                    {suppliesSummary.map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* 시간대별 예보 */}
       <div className="rounded-xl pl-1">
-        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[600] }}>
+        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[700] }}>
           시간별 날씨
         </div>
         <div

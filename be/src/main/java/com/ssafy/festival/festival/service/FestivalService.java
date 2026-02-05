@@ -124,7 +124,7 @@ public class FestivalService {
                                 .map(dto -> {
                                         Program.ProgramBuilder programBuilder = Program.builder()
                                                         .festival(festival)
-                                                        .name(dto.name())
+                                                        .name(dto.title())
                                                         .description(dto.description())
                                                         .allDay(dto.allDay())
                                                         .location(dto.location());

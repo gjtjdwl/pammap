@@ -142,7 +142,7 @@ export default function AdminProgramPage() {
   return (
     <Box>
       {/* 상단 버튼 섹션 */}
-      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
           onClick={() => router.push(`/festival/${festivalId}/programs`)}
@@ -459,7 +459,7 @@ export default function AdminProgramPage() {
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>제목</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>프로그램명</TableCell>
                     <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>날짜</TableCell>
                     <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>시작</TableCell>
                     <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>종료</TableCell>

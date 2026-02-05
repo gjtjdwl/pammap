@@ -1,11 +1,11 @@
-import { FestivalProgram } from '@/data/programsData';
+import { FestivalProgramResponse } from '@/types/program';
 import { MapPin } from 'lucide-react';
 import { STATUS_COLORS } from '@/utils/colors';
 
 const formatTime = (time: string) => time.slice(0, 5);
 
 interface ProgramsItemProps {
-  program: FestivalProgram;
+  program: FestivalProgramResponse;
 }
 
 export default function ProgramsItem({ program }: ProgramsItemProps) {
