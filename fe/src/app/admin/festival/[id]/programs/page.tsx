@@ -42,9 +42,7 @@ export default function AdminProgramPage() {
   const [mounted, setMounted] = useState(false);
   const [programs, setPrograms] = useState<FestivalProgramResponse[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
 
   // OCR 관련
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -144,7 +142,7 @@ export default function AdminProgramPage() {
   return (
     <Box>
       {/* 상단 버튼 섹션 */}
-      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
           onClick={() => router.push(`/festival/${festivalId}/programs`)}
@@ -190,8 +188,7 @@ export default function AdminProgramPage() {
                 타임테이블 이미지 업로드 (OCR)
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                타임테이블 이미지를 업로드하면 자동으로 프로그램 일정을
-                인식합니다
+                타임테이블 이미지를 업로드하면 자동으로 프로그램 일정을 인식합니다
               </Typography>
             </Box>
             <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
@@ -246,10 +243,7 @@ export default function AdminProgramPage() {
       </Box>
 
       {/* 테이블 섹션 */}
-      <TableContainer
-        component={Paper}
-        sx={{ boxShadow: 'none', border: '1px solid #e2e8f0' }}
-      >
+      <TableContainer component={Paper} sx={{ boxShadow: 'none', border: '1px solid #e2e8f0' }}>
         <Table>
           <TableHead sx={{ bgcolor: '#f8fafc' }}>
             <TableRow>
@@ -319,11 +313,7 @@ export default function AdminProgramPage() {
               </TableRow>
             ) : programs.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  align="center"
-                  sx={{ py: 4, color: '#9ca3af' }}
-                >
+                <TableCell colSpan={6} align="center" sx={{ py: 4, color: '#9ca3af' }}>
                   등록된 프로그램이 없습니다.
                 </TableCell>
               </TableRow>
@@ -370,16 +360,10 @@ export default function AdminProgramPage() {
                       ? '종일'
                       : `${program.startTime.slice(0, 5)} - ${program.endTime.slice(0, 5)}`}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>
-                    {program.title}
-                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{program.title}</TableCell>
                   <TableCell>{program.location}</TableCell>
                   <TableCell align="right">
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      justifyContent="flex-end"
-                    >
+                    <Stack direction="row" spacing={1} justifyContent="flex-end">
                       <IconButton size="small" color="primary">
                         <Pencil size={18} />
                       </IconButton>
@@ -396,33 +380,17 @@ export default function AdminProgramPage() {
       </TableContainer>
 
       {/* 등록/수정 다이얼로그 */}
-      <Dialog
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        maxWidth="sm"
-        fullWidth
-      >
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>프로그램 등록</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 2 }}>
-            <TextField
-              label="제목"
-              fullWidth
-              placeholder="프로그램 명을 입력하세요"
-            />
+            <TextField label="제목" fullWidth placeholder="프로그램 명을 입력하세요" />
             <TextField label="설명" fullWidth multiline rows={2} />
-            <TextField
-              label="날짜"
-              type="date"
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
+            <TextField label="날짜" type="date" fullWidth InputLabelProps={{ shrink: true }} />
             <label className="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" className="sr-only peer" />
               <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500" />
-              <span className="ml-3 text-sm font-medium text-gray-700">
-                종일 진행
-              </span>
+              <span className="ml-3 text-sm font-medium text-gray-700">종일 진행</span>
             </label>
             <Grid container spacing={2}>
               <Grid size={{ xs: 6 }}>
@@ -443,12 +411,7 @@ export default function AdminProgramPage() {
               </Grid>
             </Grid>
             <TextField label="장소" fullWidth />
-            <TextField
-              label="상태"
-              select
-              fullWidth
-              SelectProps={{ native: true }}
-            >
+            <TextField label="상태" select fullWidth SelectProps={{ native: true }}>
               <option value="UPCOMING">예정</option>
               <option value="ONGOING">진행중</option>
               <option value="COMPLETED">종료</option>
@@ -488,10 +451,7 @@ export default function AdminProgramPage() {
         </DialogTitle>
         <DialogContent>
           {ocrResults.length === 0 ? (
-            <Typography
-              color="text.secondary"
-              sx={{ py: 4, textAlign: 'center' }}
-            >
+            <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
               추출된 프로그램이 없습니다.
             </Typography>
           ) : (
@@ -499,24 +459,12 @@ export default function AdminProgramPage() {
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>
-                      프로그램명
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>
-                      날짜
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>
-                      시작
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>
-                      종료
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>
-                      장소
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 140 }}>
-                      설명
-                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>프로그램명</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>날짜</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>시작</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 100 }}>종료</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 120 }}>장소</TableCell>
+                    <TableCell sx={{ fontWeight: 600, minWidth: 140 }}>설명</TableCell>
                     <TableCell align="center" sx={{ fontWeight: 600 }}>
                       삭제
                     </TableCell>
@@ -530,9 +478,7 @@ export default function AdminProgramPage() {
                           size="small"
                           fullWidth
                           value={item.name}
-                          onChange={(e) =>
-                            handleOCRFieldChange(idx, 'name', e.target.value)
-                          }
+                          onChange={(e) => handleOCRFieldChange(idx, 'name', e.target.value)}
                         />
                       </TableCell>
                       <TableCell>
@@ -541,9 +487,7 @@ export default function AdminProgramPage() {
                           type="date"
                           fullWidth
                           value={item.date}
-                          onChange={(e) =>
-                            handleOCRFieldChange(idx, 'date', e.target.value)
-                          }
+                          onChange={(e) => handleOCRFieldChange(idx, 'date', e.target.value)}
                         />
                       </TableCell>
                       <TableCell>
@@ -553,11 +497,7 @@ export default function AdminProgramPage() {
                           fullWidth
                           value={item.startTime?.slice(0, 5)}
                           onChange={(e) =>
-                            handleOCRFieldChange(
-                              idx,
-                              'startTime',
-                              e.target.value + ':00',
-                            )
+                            handleOCRFieldChange(idx, 'startTime', e.target.value + ':00')
                           }
                         />
                       </TableCell>
@@ -568,11 +508,7 @@ export default function AdminProgramPage() {
                           fullWidth
                           value={item.endTime?.slice(0, 5)}
                           onChange={(e) =>
-                            handleOCRFieldChange(
-                              idx,
-                              'endTime',
-                              e.target.value + ':00',
-                            )
+                            handleOCRFieldChange(idx, 'endTime', e.target.value + ':00')
                           }
                         />
                       </TableCell>
@@ -581,13 +517,7 @@ export default function AdminProgramPage() {
                           size="small"
                           fullWidth
                           value={item.location}
-                          onChange={(e) =>
-                            handleOCRFieldChange(
-                              idx,
-                              'location',
-                              e.target.value,
-                            )
-                          }
+                          onChange={(e) => handleOCRFieldChange(idx, 'location', e.target.value)}
                         />
                       </TableCell>
                       <TableCell>
@@ -595,13 +525,7 @@ export default function AdminProgramPage() {
                           size="small"
                           fullWidth
                           value={item.description}
-                          onChange={(e) =>
-                            handleOCRFieldChange(
-                              idx,
-                              'description',
-                              e.target.value,
-                            )
-                          }
+                          onChange={(e) => handleOCRFieldChange(idx, 'description', e.target.value)}
                         />
                       </TableCell>
                       <TableCell align="center">
