@@ -6,11 +6,34 @@ import { getRoute } from '@/api/tmapApi';
 
 // 빠른 길찾기 버튼 설정
 const QUICK_BUTTONS = [
-  { label: '🏃화장실 급할 때', category: 'TOILET', color: 'bg-indigo-500' },
-  { label: '🚑응급상황', category: 'FIRST_AID', color: 'bg-red-500' },
-  { label: '🦽휠체어 대여소', category: 'WHEELCHAIR_RENTAL', color: 'bg-blue-500' },
-  { label: '🍼수유실', category: 'NURSING_ROOM', color: 'bg-blue-500' },
-  { label: '🪑쉼터', category: 'REST_AREA', color: 'bg-blue-500' },
+  {
+    label: '🏃화장실 급할 때',
+    category: 'TOILET',
+    // Tailwind Indigo-500 (#6366f1) / Indigo-700 (#4338ca)
+    theme: { bg: '#6366f1', border: '#4338ca' },
+  },
+  {
+    label: '🚑응급상황',
+    category: 'FIRST_AID',
+    // Tailwind Red-500 (#ef4444) / Red-700 (#b91c1c)
+    theme: { bg: '#ef4444', border: '#b91c1c' },
+  },
+  {
+    label: '🦽휠체어 대여소',
+    category: 'WHEELCHAIR_RENTAL',
+    // Tailwind Blue-500 (#3b82f6) / Blue-700 (#1d4ed8)
+    theme: { bg: '#3b82f6', border: '#1d4ed8' },
+  },
+  {
+    label: '🍼수유실',
+    category: 'NURSING_ROOM',
+    theme: { bg: '#ff81c0ff', border: '#be185d' },
+  },
+  {
+    label: '🪑쉼터',
+    category: 'REST_AREA',
+    theme: { bg: '#10b981', border: '#047857' },
+  },
 ];
 
 export default function MapCategoryList() {
@@ -123,16 +146,18 @@ export default function MapCategoryList() {
           <button
             key={btn.category}
             onClick={() => handleQuickSearch(btn.category)}
-            className={`relative flex-shrink-0 flex items-center gap-1 px-4 py-2 mr-1 rounded-full text-white shadow-lg font-bold text-sm whitespace-nowrap overflow-hidden active:scale-95 transition-transform ${btn.color || 'bg-blue-500'}`}
+            className="shiny-btn relative flex-shrink-0 flex items-center gap-1 px-4 py-2 mr-1 rounded-full text-white shadow-lg font-bold text-sm whitespace-nowrap overflow-hidden active:scale-95 transition-transform"
+            style={
+              {
+                '--btn-bg': btn.theme.bg,
+                '--btn-border': btn.theme.border,
+              } as React.CSSProperties
+            }
           >
-            {/* 배경 애니메이션 효과 (첫 번째 버튼만 적용하거나 선택적으로 적용 가능) */}
-            {btn.category === 'TOILET' && (
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-liquid" />
-            )}
-            <span className="relative z-10">{btn.label}</span>
+            {/* 텍스트 내용 */}
+            {btn.label}
           </button>
         ))}
-
         {CATEGORIES.map((cat) => (
           <button
             key={cat.code}
