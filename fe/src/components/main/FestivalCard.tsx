@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { TopFestival } from '@/types/topFestival';
 import { GRAY } from '@/utils/colors';
-import { Calendar, MapPin } from 'lucide-react';
+import { Calendar, MapPin, Image } from 'lucide-react';
 
 interface FestivalCardProps {
   festival: TopFestival;
@@ -24,15 +24,19 @@ export default function FestivalCard({ festival }: FestivalCardProps) {
       className="flex cursor-pointer rounded-xl bg-white p-4 border"
       style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
     >
-      {festival.imageUrl && (
-        <div className="mr-6 flex-shrink-0">
+      <div className="mr-6 flex-shrink-0">
+        {festival.imageUrl ? (
           <img
             src={`${IMAGE_BASE_URL}${festival.imageUrl}`}
             alt={festival.name}
             className="h-28 w-20 rounded-lg object-cover"
           />
-        </div>
-      )}
+        ) : (
+          <div className="h-28 w-20 rounded-lg bg-gray-50 flex items-center justify-center">
+            <Image className="h-8 w-8 text-gray-300" strokeWidth={1.5} aria-hidden="true" />
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-col gap-2.5 justify-center">
         <h3 className="text-sm font-bold">{festival.name}</h3>
