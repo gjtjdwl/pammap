@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useMapStore } from '@/store/useMapStore';
 import { getMarkerHtml } from '@/utils/mapUtils';
 
@@ -20,15 +20,45 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
 
   const markerRef = useRef<naver.maps.Marker | null>(null);
   const hasMovedRef = useRef(false);
-  const lastHeadingRef = useRef<number | null>(null); // 이전 각도 저장용
+  const lastHeadingRef = useRef<number | null>(null);
 
-  // 부드러운 회전을 위한 임계값 (이 값보다 적게 변하면 무시)
+  // 떨림 방지 임계값 & 90도 보정
   const HEADING_THRESHOLD = 3;
+  const COMPASS_OFFSET = 90;
 
+  // 1. 나침반 핸들러를 useCallback으로 분리 (useEffect 밖에서도 쓰기 위해)
+  const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
+    const iosEvent = event as DeviceOrientationEventiOS;
+
+    let compass = iosEvent.webkitCompassHeading ?? (event.alpha ? 360 - event.alpha : null);
+
+    if (compass !== null) {
+      let screenAngle = 0;
+      if (typeof window !== 'undefined' && window.screen?.orientation) {
+        screenAngle = window.screen.orientation.angle || 0;
+      } else if (typeof window.orientation === 'number') {
+        screenAngle = window.orientation as number;
+      }
+
+      let finalHeading = (compass + screenAngle + COMPASS_OFFSET) % 360;
+      if (finalHeading < 0) finalHeading += 360;
+
+      if (lastHeadingRef.current !== null) {
+        const diff = Math.abs(finalHeading - lastHeadingRef.current);
+        if (diff < HEADING_THRESHOLD || diff > 360 - HEADING_THRESHOLD) {
+          return;
+        }
+      }
+
+      lastHeadingRef.current = finalHeading;
+      setHeading(finalHeading);
+    }
+  }, []);
+
+  // 2. 초기화 및 GPS 추적
   useEffect(() => {
     if (!map || typeof window === 'undefined' || !navigator.geolocation) return;
 
-    // 1. 내 위치 마커 생성
     if (!markerRef.current) {
       markerRef.current = new naver.maps.Marker({
         map: map,
@@ -44,62 +74,28 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
 
     const marker = markerRef.current;
 
-    // 2. 위치 추적 시작 (GPS)
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
         const { latitude: lat, longitude: lng } = position.coords;
-        // const { heading: motionHeading } = position.coords; // [수정] GPS 헤딩 사용 중지
-
         const newPos = new naver.maps.LatLng(lat, lng);
 
         setMyLocation({ lat, lng });
         marker.setPosition(newPos);
         marker.setVisible(true);
 
-        // focusOnLoad가 true이고, 아직 이동한 적이 없다면 내 위치로 이동
         if (focusOnLoad && !hasMovedRef.current) {
           map.morph(newPos, 500);
           hasMovedRef.current = true;
         }
       },
-      (err) => console.warn('GPS 권한이 거부되었거나 오류가 발생했습니다:', err),
+      (err) => console.warn('GPS Error:', err),
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 },
     );
 
-    // 3. 방향(나침반) 추적 핸들러
-    const handleOrientation = (event: DeviceOrientationEvent) => {
-      const iosEvent = event as DeviceOrientationEventiOS;
-
-      // iOS webkitCompassHeading 우선 사용, 없으면 alpha 사용
-      let compass = iosEvent.webkitCompassHeading ?? (event.alpha ? 360 - event.alpha : null);
-
-      if (compass !== null) {
-        // 노이즈 필터링 로직 추가
-        if (lastHeadingRef.current !== null) {
-          const diff = Math.abs(compass - lastHeadingRef.current);
-
-          // 360도 경계 처리 (예: 359도 -> 1도로 갈 때 차이는 358도지만 실제로는 2도 움직임)
-          // 작은 변화(HEADING_THRESHOLD 미만)는 무시하여 떨림 방지
-          if (diff < HEADING_THRESHOLD || diff > 360 - HEADING_THRESHOLD) {
-            return;
-          }
-        }
-
-        // 유효한 변화일 때만 업데이트
-        lastHeadingRef.current = compass;
-        setHeading(compass);
-      }
-    };
-
-    // iOS 13+ 권한 요청 처리
+    // [중요] 안드로이드/PC는 즉시 리스너 등록, iOS는 대기
     const DeviceEvent = DeviceOrientationEvent as unknown as DeviceOrientationEventiOS;
-    if (typeof DeviceEvent.requestPermission === 'function') {
-      DeviceEvent.requestPermission().then((response) => {
-        if (response === 'granted') {
-          window.addEventListener('deviceorientation', handleOrientation, true);
-        }
-      });
-    } else {
+    // requestPermission이 '없는' 기기(안드로이드, PC)만 자동 등록
+    if (typeof DeviceEvent.requestPermission !== 'function') {
       window.addEventListener('deviceorientation', handleOrientation, true);
     }
 
@@ -109,16 +105,11 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
       if (markerRef.current) markerRef.current.setMap(null);
       markerRef.current = null;
     };
-  }, [map, setMyLocation, focusOnLoad]);
+  }, [map, setMyLocation, focusOnLoad, handleOrientation]);
 
-  // 방향 변경 시 마커 업데이트 (useEffect 분리 유지)
+  // 3. 마커 회전 업데이트
   useEffect(() => {
     if (markerRef.current && heading !== null) {
-      // getMarkerHtml 내부의 CSS transition이 작동하려면
-      // DOM이 완전히 교체되는 것보다 스타일만 바뀌는 게 좋지만,
-      // Naver Maps API 특성상 setIcon 호출이 불가피하므로
-      // 위에서 적용한 Threshold(임계값)로 호출 빈도를 줄이는 것이 핵심입니다.
-
       markerRef.current.setIcon({
         content: getMarkerHtml(heading),
         anchor: new naver.maps.Point(20, 20),
@@ -126,7 +117,24 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
     }
   }, [heading]);
 
+  // 4. [핵심] 버튼 클릭 시 iOS 권한 요청 함수 실행
   const moveToMyLocation = () => {
+    // iOS 권한 요청 로직
+    const DeviceEvent = DeviceOrientationEvent as unknown as DeviceOrientationEventiOS;
+    if (typeof DeviceEvent.requestPermission === 'function') {
+      DeviceEvent.requestPermission()
+        .then((response) => {
+          if (response === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation, true);
+            // alert('나침반 권한이 허용되었습니다.'); // 필요 시 주석 해제
+          } else {
+            alert('나침반 권한이 거부되었습니다. 설정에서 권한을 확인해주세요.');
+          }
+        })
+        .catch(console.error);
+    }
+
+    // 지도 이동 로직
     if (myLocation && map) {
       map.morph(new naver.maps.LatLng(myLocation.lat, myLocation.lng), 18);
     } else {
