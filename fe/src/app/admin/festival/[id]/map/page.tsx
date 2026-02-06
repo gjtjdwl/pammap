@@ -1,25 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback, use } from 'react';
-import {
-  Box,
-  Grid,
-  Typography,
-  Paper,
-  Stack,
-  TextField,
-  Stepper,
-  Step,
-  StepLabel,
-  Slider,
-} from '@mui/material';
+import { Box, Grid, Typography, Paper, Stack } from '@mui/material';
 import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ChevronRight,
   Upload,
-  Save,
   Trash2,
   ArrowRight,
   ArrowLeft,
@@ -27,6 +15,8 @@ import {
   Plus,
   MapPin,
   RotateCcw,
+  Check,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { ImagePoint, MapPoint } from '@/types/adminMap';
 import api from '@/api/axios';
@@ -37,6 +27,7 @@ interface Zone {
   id: string;
   name: string;
   description: string;
+  color: string;
   imagePoints: ImagePoint[];
   mapPoints: MapPoint[];
 }
@@ -212,7 +203,9 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mapPointCountRef = useRef(0);
   const markersRef = useRef<naver.maps.Marker[]>([]);
-  const zonePolygonsRef = useRef<naver.maps.Polygon[]>([]);
+  const zonePolygonsRef = useRef<Map<string, naver.maps.Polygon>>(new Map());
+  const drawingPolylineRef = useRef<naver.maps.Polyline | null>(null);
+  const drawingMarkersRef = useRef<naver.maps.Marker[]>([]);
   const naverScriptLoaded = useRef(false);
   const savedZonePolygonsRef = useRef<Map<number, naver.maps.Polygon>>(new Map());
   const modeRef = useRef<'list' | 'editor'>('list');
@@ -250,6 +243,58 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   useEffect(() => {
     drawingPointsRef.current = drawingPoints;
   }, [drawingPoints]);
+
+  // 지도 위 드로잉 폴리라인/마커 실시간 동기화
+  useEffect(() => {
+    if (!mapRef.current || activeStep !== 1) return;
+    const map = mapRef.current;
+
+    // 드로잉 포인트를 지도 좌표로 변환
+    const mapPoints = drawingPoints
+      .map((p) => computeImageToMap(p, referenceImagePoints, referenceMapPoints))
+      .filter((p): p is MapPoint => p !== null);
+
+    // 폴리라인 업데이트
+    if (mapPoints.length >= 2) {
+      const path = mapPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng));
+      if (drawingPolylineRef.current) {
+        drawingPolylineRef.current.setPath(path);
+      } else {
+        drawingPolylineRef.current = new naver.maps.Polyline({
+          map,
+          path,
+          strokeColor: '#6366f1',
+          strokeWeight: 2,
+          strokeStyle: 'shortdash',
+          strokeOpacity: 0.8,
+        });
+      }
+    } else if (drawingPolylineRef.current) {
+      drawingPolylineRef.current.setMap(null);
+      drawingPolylineRef.current = null;
+    }
+
+    // 마커 업데이트 (점 개수 동기화)
+    // 기존 마커 제거
+    drawingMarkersRef.current.forEach((m) => m.setMap(null));
+    drawingMarkersRef.current = [];
+
+    mapPoints.forEach((p) => {
+      const marker = new naver.maps.Marker({
+        position: new naver.maps.LatLng(p.lat, p.lng),
+        map,
+        icon: {
+          content: `<div style="width:10px;height:10px;background:#6366f1;border:2px solid white;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></div>`,
+          anchor: new naver.maps.Point(5, 5),
+        },
+      });
+      drawingMarkersRef.current.push(marker);
+    });
+
+    return () => {
+      // cleanup은 drawingPoints 변경 시 자동으로 재실행
+    };
+  }, [drawingPoints, activeStep, referenceImagePoints, referenceMapPoints]);
 
   useEffect(() => {
     zonesRef.current = zones;
@@ -308,6 +353,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         fillOpacity: 0.2,
         strokeColor: color,
         strokeWeight: 1.5,
+        clickable: false,
       });
 
       savedZonePolygonsRef.current.set(zone.id, polygon);
@@ -410,13 +456,17 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
       const imagePoints = [...drawingPointsRef.current];
       const mapPoints = imagePoints
-        .map((p) => computeImageToMap(p, referenceImagePointsRef.current, referenceMapPointsRef.current))
+        .map((p) =>
+          computeImageToMap(p, referenceImagePointsRef.current, referenceMapPointsRef.current),
+        )
         .filter((p): p is MapPoint => p !== null);
 
+      const zoneColor = ZONE_COLORS[zonesRef.current.length % ZONE_COLORS.length];
       const newZone: Zone = {
         id: `zone-${Date.now()}`,
         name: `존 ${zonesRef.current.length + 1}`,
         description: '',
+        color: zoneColor,
         imagePoints,
         mapPoints,
       };
@@ -425,16 +475,24 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       setDrawingPoints([]);
       setSelectedZoneId(newZone.id);
 
+      // 드로잉 폴리라인/마커 정리
+      if (drawingPolylineRef.current) {
+        drawingPolylineRef.current.setMap(null);
+        drawingPolylineRef.current = null;
+      }
+      drawingMarkersRef.current.forEach((m) => m.setMap(null));
+      drawingMarkersRef.current = [];
+
       if (mapRef.current && newZone.mapPoints.length >= 3) {
         const polygon = new naver.maps.Polygon({
           map: mapRef.current,
           paths: [newZone.mapPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng))],
-          fillColor: '#22c55e',
+          fillColor: zoneColor,
           fillOpacity: 0.3,
-          strokeColor: '#22c55e',
+          strokeColor: zoneColor,
           strokeWeight: 2,
         });
-        zonePolygonsRef.current.push(polygon);
+        zonePolygonsRef.current.set(newZone.id, polygon);
       }
     });
   }, []);
@@ -546,6 +604,8 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     const overlay = new naver.maps.GroundOverlay(tempCanvas.toDataURL(), bounds, {
       opacity: overlayOpacity / 100,
       map: mapRef.current,
+      // Make the overlay non-clickable so map receives click/rightclick events
+      clickable: false,
     });
     overlayRef.current = overlay;
   }, [
@@ -604,11 +664,11 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
           if (i > 0) ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle =
-          zone.id === selectedZoneId ? 'rgba(59, 130, 246, 0.4)' : 'rgba(34, 197, 94, 0.3)';
+        const zColor = zone.color || '#22c55e';
+        ctx.fillStyle = zone.id === selectedZoneId ? zColor + '66' : zColor + '4D';
         ctx.fill();
-        ctx.strokeStyle = zone.id === selectedZoneId ? '#3b82f6' : '#22c55e';
-        ctx.lineWidth = 2 / scale;
+        ctx.strokeStyle = zone.id === selectedZoneId ? zColor : zColor;
+        ctx.lineWidth = zone.id === selectedZoneId ? 3 / scale : 2 / scale;
         ctx.stroke();
 
         const centerX = zone.imagePoints.reduce((sum, p) => sum + p.x, 0) / zone.imagePoints.length;
@@ -784,10 +844,12 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     e.preventDefault();
     if (activeStep !== 1 || drawingPoints.length < 3) return;
 
+    const zoneColor = ZONE_COLORS[zones.length % ZONE_COLORS.length];
     const newZone: Zone = {
       id: `zone-${Date.now()}`,
       name: `존 ${zones.length + 1}`,
       description: '',
+      color: zoneColor,
       imagePoints: [...drawingPoints],
       mapPoints: drawingPoints
         .map((p) => transformImageToMap(p))
@@ -798,30 +860,55 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     setDrawingPoints([]);
     setSelectedZoneId(newZone.id);
 
+    // 드로잉 폴리라인/마커 정리
+    if (drawingPolylineRef.current) {
+      drawingPolylineRef.current.setMap(null);
+      drawingPolylineRef.current = null;
+    }
+    drawingMarkersRef.current.forEach((m) => m.setMap(null));
+    drawingMarkersRef.current = [];
+
     if (mapRef.current && newZone.mapPoints.length >= 3) {
       const polygon = new naver.maps.Polygon({
         map: mapRef.current,
         paths: [newZone.mapPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng))],
-        fillColor: '#22c55e',
+        fillColor: zoneColor,
         fillOpacity: 0.3,
-        strokeColor: '#22c55e',
+        strokeColor: zoneColor,
         strokeWeight: 2,
+        clickable: false,
       });
-      zonePolygonsRef.current.push(polygon);
+      zonePolygonsRef.current.set(newZone.id, polygon);
     }
   };
 
   const updateZone = (id: string, updates: Partial<Zone>) => {
-    setZones((prev) => prev.map((z) => (z.id === id ? { ...z, ...updates } : z)));
+    setZones((prev) => {
+      const next = prev.map((z) => (z.id === id ? { ...z, ...updates } : z));
+
+      if (updates.color) {
+        const poly = zonePolygonsRef.current.get(id);
+        if (poly) {
+          try {
+            poly.setOptions({ fillColor: updates.color, strokeColor: updates.color });
+          } catch (e) {
+            console.error('폴리곤 색상 업데이트 실패', e);
+          }
+        }
+      }
+
+      return next;
+    });
   };
 
   const deleteZone = (id: string) => {
     const index = zones.findIndex((z) => z.id === id);
     if (index !== -1) {
       setZones((prev) => prev.filter((z) => z.id !== id));
-      if (zonePolygonsRef.current[index]) {
-        zonePolygonsRef.current[index].setMap(null);
-        zonePolygonsRef.current.splice(index, 1);
+      const poly = zonePolygonsRef.current.get(id);
+      if (poly) {
+        poly.setMap(null);
+        zonePolygonsRef.current.delete(id);
       }
     }
     if (selectedZoneId === id) setSelectedZoneId(null);
@@ -902,7 +989,13 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
     zonePolygonsRef.current.forEach((p) => p.setMap(null));
-    zonePolygonsRef.current = [];
+    zonePolygonsRef.current.clear();
+    if (drawingPolylineRef.current) {
+      drawingPolylineRef.current.setMap(null);
+      drawingPolylineRef.current = null;
+    }
+    drawingMarkersRef.current.forEach((m) => m.setMap(null));
+    drawingMarkersRef.current = [];
     if (overlayRef.current) {
       overlayRef.current.setMap(null);
       overlayRef.current = null;
@@ -1017,30 +1110,41 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       {/* ==================== EDITOR 모드: Stepper + 컨트롤 바 ==================== */}
       {mode === 'editor' && (
         <>
-          <Box sx={{ mt: 3, mb: 3, mx: 20 }}>
-            <Stepper activeStep={activeStep}>
-              {STEPS.map((label) => (
-                <Step key={label}>
-                  <StepLabel>{label}</StepLabel>
-                </Step>
-              ))}
-            </Stepper>
-          </Box>
+          {/* Custom Stepper */}
+          <div className="flex items-center justify-center gap-0 my-6">
+            {STEPS.map((label, index) => (
+              <React.Fragment key={label}>
+                {index > 0 && (
+                  <div
+                    className={`h-0.5 w-16 mx-2 rounded-full transition-colors ${index <= activeStep ? 'bg-blue-500' : 'bg-gray-200'}`}
+                  />
+                )}
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                      index < activeStep
+                        ? 'bg-blue-500 text-white'
+                        : index === activeStep
+                          ? 'bg-blue-500 text-white ring-4 ring-blue-100'
+                          : 'bg-gray-200 text-gray-500'
+                    }`}
+                  >
+                    {index < activeStep ? <Check size={16} /> : index + 1}
+                  </div>
+                  <span
+                    className={`text-sm font-medium ${index <= activeStep ? 'text-gray-900' : 'text-gray-400'}`}
+                  >
+                    {label}
+                  </span>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
 
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              mb: 2,
-              p: 2,
-              bgcolor: 'grey.50',
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* Control Bar */}
+          <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-200 shadow-sm mb-4">
+            {/* 1. 왼쪽 그룹: 뒤로가기 및 초기화 버튼 */}
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1048,7 +1152,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                   setMode('list');
                   setSaveResult(null);
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <ArrowLeft size={16} />
                 목록으로
@@ -1058,7 +1162,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 <button
                   type="button"
                   onClick={handleResetReference}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-500 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <RotateCcw size={14} />
                   기준점 초기화
@@ -1075,30 +1179,57 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                     }
                     setActiveStep(0);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-500 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <ArrowLeft size={14} />
                   이전 단계
                 </button>
               )}
+            </div>
 
+            {/* 2. 오른쪽 그룹: 상태 정보 + 다음/저장 버튼 (여기에 합침) */}
+            <div className="flex items-center gap-3">
+              {/* 저장 결과 메시지 */}
               {saveResult && (
-                <Typography
-                  variant="body2"
-                  sx={{ color: saveResult.success ? 'success.main' : 'error.main' }}
+                <span
+                  className={`text-sm font-medium ${saveResult.success ? 'text-green-600' : 'text-red-500'}`}
                 >
                   {saveResult.message}
-                </Typography>
+                </span>
               )}
-            </Box>
 
-            <Box sx={{ display: 'flex', gap: 2 }}>
+              {/* 기준점 카운터 정보 */}
+              {activeStep === 0 && (
+                <div className="flex items-center bg-gray-100 rounded-lg p-1 text-xs font-medium">
+                  <span className="px-2.5 py-1 rounded-md text-gray-400">기준점</span>
+                  <span
+                    className={`px-2.5 py-1 rounded-md ${referenceImagePoints.length >= 3 ? 'bg-green-100 text-green-700' : 'text-gray-500'}`}
+                  >
+                    약도 {referenceImagePoints.length}개
+                  </span>
+                  <span className="text-gray-300 mx-1">|</span>
+                  <span
+                    className={`px-2.5 py-1 rounded-md ${referenceMapPoints.length >= 3 ? 'bg-green-100 text-green-700' : 'text-gray-500'}`}
+                  >
+                    지도 {referenceMapPoints.length}개
+                  </span>
+                </div>
+              )}
+
+              {/* 존 카운터 정보 */}
+              {activeStep === 1 && zones.length > 0 && (
+                <span className="bg-blue-100 text-blue-700 text-xs px-2.5 py-1 rounded-full font-bold">
+                  존 {zones.length}개
+                </span>
+              )}
+
+              {/* 실행 버튼 (다음/저장) */}
               {activeStep === 0 && (
                 <button
                   type="button"
                   onClick={handleNextStep}
                   disabled={!canProceed}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                 >
                   다음 단계
                   <ArrowRight size={16} />
@@ -1109,20 +1240,20 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                   type="button"
                   onClick={handleSaveZones}
                   disabled={zones.length === 0 || isSaving}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                 >
                   {isSaving ? '저장 중...' : '구역 등록하기'}
                 </button>
               )}
-            </Box>
-          </Box>
+            </div>
+          </div>
         </>
       )}
 
-      {/* ==================== 공통 Grid 레이아웃 ==================== */}
+      {/* ==================== Grid 레이아웃 ==================== */}
       <Grid container spacing={3}>
         {/* 왼쪽 패널 */}
-        <Grid size={{ xs: 12, md: 4 }}>
+        <Grid size={{ xs: 12, md: mode === 'editor' ? 5 : 4 }}>
           {/* LIST 모드: 존 목록 */}
           {mode === 'list' && (
             <Paper
@@ -1251,121 +1382,80 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
           {/* EDITOR 모드: 약도 이미지 캔버스 */}
           {mode === 'editor' && (
-            <Paper
-              elevation={0}
-              sx={{
-                p: 3,
-                height: '600px',
-                display: 'flex',
-                flexDirection: 'column',
-                borderRadius: 2,
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-transparent rounded-lg cursor-pointer transition-colors duration-150 hover:bg-blue-600 focus:outline-none">
-                  <Upload size={18} />
+            <div className="flex flex-col h-[600px] bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors border border-blue-200">
+                  <Upload size={16} />
                   약도 업로드
                   <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                 </label>
-                <Typography variant="body2" color="text.secondary">
-                  {activeStep === 0
-                    ? `기준점: 이미지 ${referenceImagePoints.length}개 / 지도 ${referenceMapPoints.length}개`
-                    : `존: ${zones.length}개`}
-                </Typography>
-              </Stack>
+              </div>
 
-              <Box
-                sx={{
-                  flex: 1,
-                  bgcolor: '#f5f5f5',
-                  overflow: 'hidden',
-                  border: '1px solid #ddd',
-                  borderRadius: 1,
-                  position: 'relative',
-                }}
-              >
+              {/* Canvas Area */}
+              <div className="flex-1 relative bg-gray-100 overflow-hidden">
                 {uploadedImage ? (
-                  <canvas
-                    ref={canvasRef}
-                    onMouseDown={handleCanvasMouseDown}
-                    onContextMenu={handleCanvasRightClick}
-                    style={{ display: 'block', cursor: 'crosshair', width: '100%', height: '100%' }}
-                  />
+                  <>
+                    <canvas
+                      ref={canvasRef}
+                      onMouseDown={handleCanvasMouseDown}
+                      onContextMenu={handleCanvasRightClick}
+                      style={{
+                        display: 'block',
+                        cursor: 'crosshair',
+                        width: '100%',
+                        height: '100%',
+                      }}
+                    />
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs px-4 py-2 rounded-full backdrop-blur-sm pointer-events-none shadow-lg">
+                      {activeStep === 0 && '클릭: 기준점 찍기 · 드래그: 이동 · 스크롤: 확대/축소'}
+                      {activeStep === 1 && '클릭: 구역 점 추가 · 우클릭: 구역 완성 · 드래그: 이동'}
+                    </div>
+                  </>
                 ) : (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      textAlign: 'center',
-                      color: 'text.secondary',
-                    }}
-                  >
-                    <Upload size={48} style={{ margin: '0 auto 8px', opacity: 0.3 }} />
-                    <Typography variant="body2">약도 이미지를 업로드하세요</Typography>
-                  </Box>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="text-center p-8 border-2 border-dashed border-gray-300 rounded-2xl bg-white/50">
+                      <ImageIcon size={48} className="mx-auto mb-3 text-gray-300" />
+                      <p className="font-medium text-gray-500">축제 약도 이미지를 업로드하세요</p>
+                      <p className="text-xs text-gray-400 mt-1">PNG, JPG 지원</p>
+                    </div>
+                  </div>
                 )}
-              </Box>
-
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-                {activeStep === 0
-                  ? '클릭: 점 찍기 / 드래그: 이동 / 스크롤: 확대·축소 (최소 3쌍, 개수 동일)'
-                  : '클릭(약도/지도): 폴리곤 점 추가 / 우클릭: 폴리곤 완성 / 드래그: 이동 / 스크롤: 확대·축소'}
-              </Typography>
-            </Paper>
+              </div>
+            </div>
           )}
         </Grid>
 
         {/* 오른쪽 패널: 지도 (항상 렌더링) */}
-        <Grid size={{ xs: 12, md: 8 }}>
+        <Grid size={{ xs: 12, md: mode === 'editor' ? 7 : 8 }}>
           <Paper
             elevation={0}
             sx={{
-              p: 3,
-              minHeight: mode === 'editor' ? '600px' : '400px',
-              display: 'flex',
-              flexDirection: 'column',
-              borderRadius: 2,
+              position: 'relative',
+              borderRadius: 3,
               border: '1px solid',
               borderColor: 'divider',
+              overflow: 'hidden',
+              ...(mode === 'editor'
+                ? { height: '600px', p: 0 }
+                : { p: 3, minHeight: '400px', display: 'flex', flexDirection: 'column' }),
             }}
           >
-            {/* 검색바 (editor 모드에서만) */}
-            {mode === 'editor' && (
-              <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                <TextField
-                  size="small"
-                  fullWidth
-                  placeholder='예: "강원", "서울" 또는 "37.5, 127.0"'
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSearch();
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handleSearch}
-                  className="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
-                >
-                  <Search size={18} />
-                </button>
-              </Stack>
-            )}
-
+            {/* Map container - always rendered */}
             <Box
-              sx={{
-                flex: 1,
-                minHeight: '350px',
-                borderRadius: 1,
-                overflow: 'hidden',
-                border: '1px solid #ddd',
-                mb: 1,
-                position: 'relative',
-              }}
+              sx={
+                mode === 'editor'
+                  ? { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }
+                  : {
+                      flex: 1,
+                      minHeight: '350px',
+                      borderRadius: 1,
+                      overflow: 'hidden',
+                      border: '1px solid #ddd',
+                      mb: 1,
+                      position: 'relative',
+                    }
+              }
             >
               <div
                 ref={mapElementRef}
@@ -1373,74 +1463,133 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
               />
             </Box>
 
-            {/* 오버레이 불투명도 (Editor Step 2) */}
-            {mode === 'editor' && activeStep === 1 && overlayRef.current && (
-              <Box sx={{ mb: 1 }}>
-                <Typography variant="caption" color="text.secondary">
-                  약도 오버레이 불투명도: {overlayOpacity}%
-                </Typography>
-                <Slider
-                  size="small"
-                  value={overlayOpacity}
-                  onChange={(_, value) => setOverlayOpacity(value as number)}
-                  min={0}
-                  max={100}
-                  sx={{ py: 0.5 }}
-                />
-              </Box>
-            )}
-
-            {/* Editor Step 2: 등록 중인 존 목록 */}
-            {mode === 'editor' && activeStep === 1 && zones.length > 0 && (
-              <Box sx={{ maxHeight: '120px', overflow: 'auto' }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-                  등록할 존
-                </Typography>
-                <Stack spacing={1}>
-                  {zones.map((zone) => (
-                    <Box
-                      key={zone.id}
-                      sx={{
-                        p: 1,
-                        border: '1px solid',
-                        borderColor: selectedZoneId === zone.id ? 'primary.main' : 'divider',
-                        borderRadius: 1,
-                        bgcolor: selectedZoneId === zone.id ? 'primary.50' : 'transparent',
-                        cursor: 'pointer',
+            {/* Editor mode: floating panels */}
+            {mode === 'editor' && (
+              <>
+                {/* Floating search bar */}
+                <div className="absolute top-3 left-3 right-3 z-10">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      className="flex-1 px-3 py-2 text-sm bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                      placeholder='예: "강원", "서울" 또는 "37.5, 127.0"'
+                      value={searchQuery}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setSearchQuery(e.target.value)
+                      }
+                      onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                        if (e.key === 'Enter') handleSearch();
                       }}
-                      onClick={() => setSelectedZoneId(zone.id)}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSearch}
+                      className="px-3 py-2 bg-blue-500 text-white rounded-lg shadow-sm hover:bg-blue-600 transition-colors"
                     >
-                      <Stack direction="row" alignItems="center" spacing={1}>
-                        <TextField
-                          size="small"
-                          value={zone.name}
-                          onChange={(e) => updateZone(zone.id, { name: e.target.value })}
-                          onClick={(e) => e.stopPropagation()}
-                          sx={{ flex: 1 }}
-                        />
-                        <TextField
-                          size="small"
-                          placeholder="설명"
-                          value={zone.description}
-                          onChange={(e) => updateZone(zone.id, { description: e.target.value })}
-                          onClick={(e) => e.stopPropagation()}
-                          sx={{ flex: 1 }}
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteZone(zone.id);
-                          }}
-                          className="p-1 text-red-500 hover:bg-red-50 rounded"
+                      <Search size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Floating overlay control (Step 2) */}
+                {activeStep === 1 && overlayRef.current && (
+                  <div className="absolute top-16 right-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-3 w-52">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-gray-600">약도 오버레이</span>
+                      <span className="text-xs text-gray-400 font-medium">{overlayOpacity}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={overlayOpacity}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setOverlayOpacity(parseInt(e.target.value))
+                      }
+                      className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                    />
+                  </div>
+                )}
+
+                {/* Floating zone list (Step 2) */}
+                {activeStep === 1 && zones.length > 0 && (
+                  <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-3 max-h-48 overflow-auto">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-sm font-semibold text-gray-700">등록할 존</h4>
+                      <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">
+                        {zones.length}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {zones.map((zone) => (
+                        <div
+                          key={zone.id}
+                          onClick={() => setSelectedZoneId(zone.id)}
+                          className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${
+                            selectedZoneId === zone.id
+                              ? 'border-blue-400 bg-blue-50/80'
+                              : 'border-gray-100 hover:bg-gray-50'
+                          }`}
                         >
-                          <Trash2 size={16} />
-                        </button>
-                      </Stack>
-                    </Box>
-                  ))}
-                </Stack>
-              </Box>
+                          {/* 색상 선택 */}
+                          <div className="relative flex-shrink-0">
+                            <button
+                              type="button"
+                              className="w-7 h-7 rounded-full border-2 border-white shadow-sm hover:scale-110 transition-transform"
+                              style={{ backgroundColor: zone.color || '#22c55e' }}
+                              onClick={(e: React.MouseEvent) => {
+                                e.stopPropagation();
+                                const input = e.currentTarget
+                                  .nextElementSibling as HTMLInputElement;
+                                input?.click();
+                              }}
+                              title="색상 변경"
+                            />
+                            <input
+                              type="color"
+                              value={zone.color || '#22c55e'}
+                              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                updateZone(zone.id, { color: e.target.value })
+                              }
+                              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                              className="absolute inset-0 w-0 h-0 opacity-0 pointer-events-none"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            value={zone.name}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                              updateZone(zone.id, { name: e.target.value })
+                            }
+                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            className="flex-1 min-w-0 text-sm px-2 py-1 border border-gray-200 rounded-md focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white/80"
+                          />
+                          <input
+                            type="text"
+                            placeholder="설명"
+                            value={zone.description}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                              updateZone(zone.id, { description: e.target.value })
+                            }
+                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            className="flex-1 min-w-0 text-sm px-2 py-1 border border-gray-200 rounded-md focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white/80"
+                          />
+                          <button
+                            type="button"
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation();
+                              deleteZone(zone.id);
+                            }}
+                            className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded flex-shrink-0"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </Paper>
         </Grid>
