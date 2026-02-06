@@ -14,6 +14,7 @@ import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
 import SearchBar from '@/components/common/SearchBar';
+import { useCallback } from 'react';
 interface MapItemProps {
   festivalId: string;
 }
@@ -34,10 +35,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     facilities,
     setFacilities,
     setNavigation,
-    navigation, // [Added] navigation state
+    navigation,
     searchKeyword,
     setSearchKeyword,
     searchResults,
+    // Zone selection state
+    selectedZoneId,
+    setSelectedZoneId,
+    setZoneBooths,
+    zoneBooths,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -111,6 +117,50 @@ export default function MapItem({ festivalId }: MapItemProps) {
     focusOnLoad: false,
   });
 
+  // zone 클릭 핸들러
+  const handleZoneClick = useCallback(
+    async (zoneId: number) => {
+      if (!festivalId) return;
+      try {
+        const booths = await fetchBooths(festivalId, String(zoneId));
+
+        const formattedBooths: FacilityDataType[] = (booths || []).map((booth) => ({
+          id: booth.boothId,
+          name: booth.boothName,
+          category: 'BOOTH',
+          content: booth.description,
+          latitude: booth.latitude,
+          longitude: booth.longitude,
+          startTime: booth.openTime,
+          endTime: booth.closeTime,
+          startDate: '',
+          endDate: '',
+        }));
+
+        // 3. Update Store
+        setZoneBooths(formattedBooths);
+        setSelectedZoneId(zoneId);
+
+        // 4. Reset other views
+        setSelectedCategory(null);
+        setSelectedPlace(null);
+        setNavigation(null);
+        setSearchKeyword('');
+      } catch (error) {
+        console.error('Zone booth fetch failed:', error);
+      }
+    },
+    [
+      festivalId,
+      setZoneBooths,
+      setSelectedZoneId,
+      setSelectedCategory,
+      setSelectedPlace,
+      setNavigation,
+      setSearchKeyword,
+    ],
+  );
+
   // 초기 데이터 렌더링 - 커스텀 훅 사용
   useInitializeMap({
     map,
@@ -118,6 +168,8 @@ export default function MapItem({ festivalId }: MapItemProps) {
     labelMarkersRef,
     setSelectedPlace,
     setNavigation,
+    onZoneClick: handleZoneClick,
+    selectedZoneId,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
@@ -138,6 +190,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
       return results;
     }
 
+    // Zone 선택 시 zoneBooths 표시
+    if (selectedZoneId && zoneBooths.length > 0) {
+      return zoneBooths;
+    }
+
     // 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
     let filtered = selectedCategory
       ? facilities.filter((f) => f.category === selectedCategory)
@@ -155,7 +212,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     }
 
     return filtered;
-  }, [selectedCategory, facilities, selectedPlace, searchKeyword, searchResults]);
+  }, [
+    selectedCategory,
+    facilities,
+    selectedPlace,
+    searchKeyword,
+    searchResults,
+    selectedZoneId,
+    zoneBooths,
+  ]);
 
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
@@ -195,7 +260,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     if (selectedPlace && !navigation) {
       moveMapToOffset(map, selectedPlace.latitude, selectedPlace.longitude);
     }
-  }, [selectedPlace, map, navigation]);
+  }, [selectedPlace, map, navigation, markersRef]);
 
   useDrawRoute();
 
@@ -206,6 +271,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       setSelectedPlace(null);
       setNavigation(null);
       setSearchKeyword(keyword);
+      setSelectedZoneId(null); // Reset zone selection on search
     } else {
       setSearchKeyword('');
     }
@@ -220,7 +286,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       />
 
       <div className="relative w-full h-full">
-        {/* [추가] 검색바: 최상단 배치 (z-index 높게) */}
+        {/* 검색바: 최상단 배치 (z-index 높게) */}
         <div className="absolute top-4 left-4 right-4 z-[1100]">
           <div className="bg-white rounded-full shadow-md">
             {/* 기존 SearchBar 컴포넌트 재사용 */}

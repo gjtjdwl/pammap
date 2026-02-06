@@ -43,6 +43,7 @@ export default function MapCategoryList() {
     setSelectedPlace,
     setNavigation,
     setSearchKeyword,
+    setSelectedZoneId,
   } = useMapStore();
   const { quickNavigate } = useNavigation();
 
@@ -54,6 +55,7 @@ export default function MapCategoryList() {
       setSelectedPlace(null);
       setNavigation(null);
       setSearchKeyword('');
+      setSelectedZoneId(null);
     }
   };
 
@@ -62,7 +64,7 @@ export default function MapCategoryList() {
       <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient">
         <div className="pl-[8px]"></div>
 
-        {/* [하드코딩] 부스 버튼 (맨 앞) */}
+        {/* 부스 버튼 (맨 앞) */}
         <button
           onClick={() => handleCategoryClick('BOOTH')}
           className={`
