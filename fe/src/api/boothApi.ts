@@ -8,10 +8,10 @@ import type {
 
 // [부스 관련 API] 공통 인스턴스(api)를 사용합니다.
 
-export const fetchBooths = async (festivalId: string, zoneid?: string): Promise<Booth[]> => {
+export const fetchBooths = async (festivalId: string, zoneId?: string): Promise<Booth[]> => {
   try {
     const res = await api.get<BoothListResponse>(`festivals/${festivalId}/booths`, {
-      params: { zoneid },
+      params: { zoneId },
     });
     return res.data.data || [];
   } catch (error) {
