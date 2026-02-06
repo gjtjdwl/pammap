@@ -256,15 +256,15 @@ export default function HomePage() {
               style={{ color: GRAY[900] }}
             >
               {isNearbyMode ? (
-                <LocateFixed className="w-5 h-5 text-orange-600" />
+                <LocateFixed className="w-5 h-5 text-red-700" />
               ) : (
-                <TrendingUp className="w-5 h-5 text-orange-600" />
+                <TrendingUp className="w-5 h-5 text-red-600" />
               )}
-              {isNearbyMode ? '내 주변 축제 추천' : '지금 주목받는 전국 축제 추천'}
+              {isNearbyMode ? '주변에서 즐기는 축제' : '지금 주목받는 전국 축제 추천'}
             </h2>
             <p className="text-sm font-medium" style={{ color: GRAY[600] }}>
               {isNearbyMode
-                ? '현재 위치 기준 가까운 축제'
+                ? '현재 사용자의 위치 기준 가까운 축제 추천'
                 : '문화체육관광부 제공 방문객 수 기준 선정'}
             </p>
           </div>
