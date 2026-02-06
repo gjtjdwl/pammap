@@ -269,7 +269,11 @@ export default function HomePage() {
             </p>
           </div>
 
-          <TopFestivalList festivals={topFestivals} loading={topLoading} />
+          <TopFestivalList
+            festivals={topFestivals}
+            loading={topLoading}
+            showDistance={isNearbyMode}
+          />
         </>
       )}
     </main>
