@@ -6,9 +6,14 @@ import FestivalCard from '@/components/main/FestivalCard';
 interface TopFestivalListProps {
   festivals: TopFestival[];
   loading: boolean;
+  showDistance?: boolean;
 }
 
-export default function TopFestivalList({ festivals, loading }: TopFestivalListProps) {
+export default function TopFestivalList({
+  festivals,
+  loading,
+  showDistance,
+}: TopFestivalListProps) {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 min-h-[calc(100vh-250px)]">
@@ -21,7 +26,7 @@ export default function TopFestivalList({ festivals, loading }: TopFestivalListP
   return (
     <div className="flex flex-col gap-3">
       {festivals.map((festival) => (
-        <FestivalCard key={festival.id} festival={festival} />
+        <FestivalCard key={festival.id} festival={festival} showDistance={showDistance} />
       ))}
     </div>
   );
