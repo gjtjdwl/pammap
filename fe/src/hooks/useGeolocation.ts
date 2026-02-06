@@ -22,15 +22,24 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
   const hasMovedRef = useRef(false);
   const lastHeadingRef = useRef<number | null>(null);
 
-  // 떨림 방지 임계값 & 90도 보정
+  // 플랫폼별 나침반 보정값
   const HEADING_THRESHOLD = 3;
-  const COMPASS_OFFSET = 90;
+  const IOS_OFFSET = 0;
+  const ANDROID_OFFSET = 90;
 
-  // 1. 나침반 핸들러를 useCallback으로 분리 (useEffect 밖에서도 쓰기 위해)
+  // 1. 나침반 핸들러
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
     const iosEvent = event as DeviceOrientationEventiOS;
+    let compass = null;
+    let offset = 0;
 
-    let compass = iosEvent.webkitCompassHeading ?? (event.alpha ? 360 - event.alpha : null);
+    if (iosEvent.webkitCompassHeading !== undefined && iosEvent.webkitCompassHeading !== null) {
+      compass = iosEvent.webkitCompassHeading;
+      offset = IOS_OFFSET;
+    } else if (event.alpha !== null) {
+      compass = 360 - event.alpha;
+      offset = ANDROID_OFFSET;
+    }
 
     if (compass !== null) {
       let screenAngle = 0;
@@ -40,7 +49,7 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
         screenAngle = window.orientation as number;
       }
 
-      let finalHeading = (compass + screenAngle + COMPASS_OFFSET) % 360;
+      let finalHeading = (compass + screenAngle + offset) % 360;
       if (finalHeading < 0) finalHeading += 360;
 
       if (lastHeadingRef.current !== null) {
@@ -55,7 +64,7 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
     }
   }, []);
 
-  // 2. 초기화 및 GPS 추적
+  // 2. 초기화 및 이벤트 등록
   useEffect(() => {
     if (!map || typeof window === 'undefined' || !navigator.geolocation) return;
 
@@ -92,22 +101,38 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 },
     );
 
-    // [중요] 안드로이드/PC는 즉시 리스너 등록, iOS는 대기
-    const DeviceEvent = DeviceOrientationEvent as unknown as DeviceOrientationEventiOS;
-    // requestPermission이 '없는' 기기(안드로이드, PC)만 자동 등록
-    if (typeof DeviceEvent.requestPermission !== 'function') {
-      window.addEventListener('deviceorientation', handleOrientation, true);
+    // [수정 1] window as any로 캐스팅하여 타입 오류 방지
+    if ('ondeviceorientationabsolute' in (window as any)) {
+      window.addEventListener(
+        'deviceorientationabsolute',
+        handleOrientation as EventListener,
+        true,
+      );
+    } else {
+      const DeviceEvent = DeviceOrientationEvent as unknown as DeviceOrientationEventiOS;
+      if (typeof DeviceEvent.requestPermission !== 'function') {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
     }
 
     return () => {
       navigator.geolocation.clearWatch(watchId);
-      window.removeEventListener('deviceorientation', handleOrientation, true);
+      // [수정 2] window as any 캐스팅
+      if ('ondeviceorientationabsolute' in (window as any)) {
+        window.removeEventListener(
+          'deviceorientationabsolute',
+          handleOrientation as EventListener,
+          true,
+        );
+      } else {
+        window.removeEventListener('deviceorientation', handleOrientation, true);
+      }
       if (markerRef.current) markerRef.current.setMap(null);
       markerRef.current = null;
     };
   }, [map, setMyLocation, focusOnLoad, handleOrientation]);
 
-  // 3. 마커 회전 업데이트
+  // 3. 마커 업데이트
   useEffect(() => {
     if (markerRef.current && heading !== null) {
       markerRef.current.setIcon({
@@ -117,28 +142,37 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
     }
   }, [heading]);
 
-  // 4. [핵심] 버튼 클릭 시 iOS 권한 요청 함수 실행
+  // 4. 버튼 클릭 시 권한 요청 및 이동
   const moveToMyLocation = () => {
-    // iOS 권한 요청 로직
     const DeviceEvent = DeviceOrientationEvent as unknown as DeviceOrientationEventiOS;
+
     if (typeof DeviceEvent.requestPermission === 'function') {
       DeviceEvent.requestPermission()
         .then((response) => {
           if (response === 'granted') {
             window.addEventListener('deviceorientation', handleOrientation, true);
-            // alert('나침반 권한이 허용되었습니다.'); // 필요 시 주석 해제
           } else {
-            alert('나침반 권한이 거부되었습니다. 설정에서 권한을 확인해주세요.');
+            alert('나침반 권한이 필요합니다.');
           }
         })
         .catch(console.error);
+    } else {
+      // [수정 3] window as any 캐스팅
+      if ('ondeviceorientationabsolute' in (window as any)) {
+        window.addEventListener(
+          'deviceorientationabsolute',
+          handleOrientation as EventListener,
+          true,
+        );
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
     }
 
-    // 지도 이동 로직
     if (myLocation && map) {
       map.morph(new naver.maps.LatLng(myLocation.lat, myLocation.lng), 18);
     } else {
-      alert('현재 위치 정보를 가져오는 중입니다. 잠시만 기다려주세요.');
+      alert('위치 정보를 불러오는 중입니다.');
     }
   };
 
