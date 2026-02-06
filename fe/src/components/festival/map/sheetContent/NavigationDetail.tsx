@@ -9,10 +9,6 @@ export default function NavigationDetail() {
 
   if (!selectedPlace || !navigation) return null;
 
-  const handleEndNavigation = () => {
-    setNavigation(null);
-  };
-
   return (
     // [수정] justify-center 제거 -> justify-start (위쪽 정렬)
     // h-full 제거 또는 유연하게 변경
@@ -56,14 +52,6 @@ export default function NavigationDetail() {
       </div>
 
       {/* 3. 안내 종료 버튼 (스크롤을 내려야 보이거나, 더 펼쳤을 때 보임) */}
-      <div className="mt-2">
-        <button
-          onClick={handleEndNavigation}
-          className="w-full bg-red-50 text-red-600 font-bold py-3 rounded-xl hover:bg-red-100 transition text-sm"
-        >
-          안내 종료
-        </button>
-      </div>
     </div>
   );
 }

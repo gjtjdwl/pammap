@@ -26,6 +26,7 @@ interface UseInitializeMapProps {
   setNavigation: (nav: NavigationType | null) => void;
   onZoneClick: (zoneId: number) => void;
   selectedZoneId?: number | null;
+  setSearchKeyword: (keyword: string) => void;
 }
 
 export default function useInitializeMap({
@@ -36,6 +37,7 @@ export default function useInitializeMap({
   setNavigation,
   onZoneClick,
   selectedZoneId,
+  setSearchKeyword,
 }: UseInitializeMapProps) {
   // 생성된 폴리곤 인스턴스를 관리하기 위한 Ref (zoneId -> Polygon)
   const polygonsMapRef = useRef<Map<number, naver.maps.Polygon>>(new Map());
@@ -114,6 +116,7 @@ export default function useInitializeMap({
     const mapClickListener = naver.maps.Event.addListener(map, 'click', () => {
       setSelectedPlace(null);
       setNavigation(null);
+      setSearchKeyword('');
     });
     //정리(Clean-up) 함수
     return () => {
@@ -130,7 +133,7 @@ export default function useInitializeMap({
         labelMarkersRef.current = []; // 배열 비우기
       }
     };
-  }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation, onZoneClick]);
+  }, [map, zones, setSelectedPlace, labelMarkersRef, setNavigation, onZoneClick, setSearchKeyword]);
 
   // (2) 선택된 구역 강조 (Highlight)
   useEffect(() => {
