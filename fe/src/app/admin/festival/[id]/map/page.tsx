@@ -353,7 +353,12 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         fillOpacity: 0.2,
         strokeColor: color,
         strokeWeight: 1.5,
-        clickable: false,
+        clickable: true,
+      });
+
+      // 폴리곤 클릭 이벤트 리스너 추가
+      naver.maps.Event.addListener(polygon, 'click', () => {
+        handleSelectSavedZone(zone.id);
       });
 
       savedZonePolygonsRef.current.set(zone.id, polygon);
@@ -886,11 +891,21 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     setZones((prev) => {
       const next = prev.map((z) => (z.id === id ? { ...z, ...updates } : z));
 
-      if (updates.color) {
+      // 색상이 변경된 경우 폴리곤 UI 업데이트
+      if (updates.color && typeof updates.color === 'string') {
         const poly = zonePolygonsRef.current.get(id);
+        // 수정된 코드 블록
         if (poly) {
           try {
-            poly.setOptions({ fillColor: updates.color, strokeColor: updates.color });
+            console.log('Updating polygon color to', updates.color);
+
+            // 객체 전체를 PolygonOptions로 캐스팅하여 전달
+            const newOptions: any = {
+              fillColor: updates.color,
+              strokeColor: updates.color,
+            };
+
+            poly.setOptions(newOptions);
           } catch (e) {
             console.error('폴리곤 색상 업데이트 실패', e);
           }
@@ -958,6 +973,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       const requestBody = zones.map((zone) => ({
         name: zone.name,
         description: zone.description,
+        color: zone.color,
         spots: zone.mapPoints.map((p) => ({ latitude: p.lat, longitude: p.lng })),
       }));
       await api.post(`/festivals/${festivalId}/map/zones`, requestBody);
