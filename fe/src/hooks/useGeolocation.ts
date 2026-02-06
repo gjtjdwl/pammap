@@ -21,11 +21,14 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
   const markerRef = useRef<naver.maps.Marker | null>(null);
   const hasMovedRef = useRef(false);
   const lastHeadingRef = useRef<number | null>(null);
+  const lastLocationRef = useRef<{ lat: number; lng: number } | null>(null);
 
   // 플랫폼별 나침반 보정값
   const HEADING_THRESHOLD = 3;
   const IOS_OFFSET = 0;
   const ANDROID_OFFSET = 5;
+  // 위치 이동 거리 임계값
+  const LOCATION_DISTANCE_THRESHOLD = 5;
 
   // 1. 나침반 핸들러
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
@@ -65,6 +68,7 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
   }, []);
 
   // 2. 초기화 및 이벤트 등록
+  // 2. 초기화 및 이벤트 등록
   useEffect(() => {
     if (!map || typeof window === 'undefined' || !navigator.geolocation) return;
 
@@ -86,6 +90,24 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
         const { latitude: lat, longitude: lng } = position.coords;
+
+        // [수정] 거리 임계값 체크 로직 추가
+        if (lastLocationRef.current) {
+          const dist = getDistance(
+            lastLocationRef.current.lat,
+            lastLocationRef.current.lng,
+            lat,
+            lng,
+          );
+          // 이전 위치와 현재 위치 차이가 임계값보다 작으면 업데이트 스킵
+          if (dist < LOCATION_DISTANCE_THRESHOLD) {
+            return;
+          }
+        }
+
+        // 유효한 이동으로 판단되면 위치 업데이트 및 ref 갱신
+        lastLocationRef.current = { lat, lng };
+
         const newPos = new naver.maps.LatLng(lat, lng);
 
         setMyLocation({ lat, lng });
