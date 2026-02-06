@@ -1,6 +1,7 @@
 package com.ssafy.festival.notice.dto;
 
 import com.ssafy.festival.notice.domain.EmergencyNotice;
+import com.ssafy.festival.notice.domain.EmergencyNoticeType;
 
 import java.time.LocalDateTime;
 
@@ -15,7 +16,8 @@ public record EmergencyNoticeResponse(
         @Schema(description = "활성화 여부", example = "true") Boolean isActive,
         @Schema(description = "만료 일시", example = "2026-10-05T18:00:00") LocalDateTime expiredAt,
         @Schema(description = "생성 일시", example = "2026-10-01T10:00:00") LocalDateTime createdAt,
-        @Schema(description = "수정 일시", example = "2026-10-01T10:00:00") LocalDateTime updatedAt) {
+        @Schema(description = "수정 일시", example = "2026-10-01T10:00:00") LocalDateTime updatedAt,
+        @Schema(description = "공지 타입", example = "NOTICE") EmergencyNoticeType type) {
     public static EmergencyNoticeResponse from(EmergencyNotice entity) {
         return new EmergencyNoticeResponse(
                 entity.getId(),
@@ -26,6 +28,7 @@ public record EmergencyNoticeResponse(
                 entity.getIsActive(),
                 entity.getExpiredAt(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt());
+                entity.getUpdatedAt(),
+                entity.getType());
     }
 }

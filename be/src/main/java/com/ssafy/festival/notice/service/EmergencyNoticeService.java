@@ -52,7 +52,7 @@ public class EmergencyNoticeService {
         EmergencyNotice notice = emergencyNoticeRepository.findById(noticeId)
                 .orElseThrow(() -> new CustomException(com.ssafy.festival.global.exception.ErrorCode.NOTICE_NOT_FOUND));
 
-        notice.update(request.title(), request.content(), request.isActive(), request.expiredAt());
+        notice.update(request.title(), request.content(), request.isActive(), request.expiredAt(), request.type());
     }
 
     @Transactional
