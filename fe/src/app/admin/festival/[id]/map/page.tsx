@@ -183,6 +183,17 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     fetchSavedZones();
   }, [fetchSavedZones]);
 
+  // --- 점들을 중심 기준 각도순으로 정렬 (나비 모양 방지) ---
+  const sortSpotsByAngle = (spots: { latitude: number; longitude: number }[]) => {
+    const cx = spots.reduce((s, p) => s + p.longitude, 0) / spots.length;
+    const cy = spots.reduce((s, p) => s + p.latitude, 0) / spots.length;
+    return [...spots].sort(
+      (a, b) =>
+        Math.atan2(a.latitude - cy, a.longitude - cx) -
+        Math.atan2(b.latitude - cy, b.longitude - cx),
+    );
+  };
+
   // --- list 모드: 저장된 존 폴리곤 표시 + 지도 자동 이동 ---
   useEffect(() => {
     if (!mapReady || !mapRef.current || mode !== 'list') return;
@@ -199,7 +210,8 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       if (!zone.spotList || zone.spotList.length < 3) return;
 
       const color = ZONE_COLORS[index % ZONE_COLORS.length];
-      const path = zone.spotList.map((spot) => {
+      const sortedSpots = sortSpotsByAngle(zone.spotList);
+      const path = sortedSpots.map((spot) => {
         const latlng = new naver.maps.LatLng(spot.latitude, spot.longitude);
         allLatLngs.push(latlng);
         return latlng;
