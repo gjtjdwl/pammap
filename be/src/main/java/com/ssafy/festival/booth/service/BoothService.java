@@ -27,6 +27,11 @@ public class BoothService {
 
     @Timed(value = "booth.list", description = "Booth list query time")
     public List<BoothResponse> getBooths(Long festivalId, BoothCategory category, Long zoneId) {
+
+        if (zoneId == null) {
+            return List.of();
+        }
+
         List<Booth> booths;
 
         if (category != null) {
