@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, Search } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
 
@@ -11,6 +11,8 @@ interface SearchBarProps {
   showBackButton?: boolean;
   // 뒤로 가기 버튼 클릭 시 동작
   onBack?: () => void;
+  // 외부 값 제어
+  value?: string;
 }
 
 export default function SearchBar({
@@ -18,8 +20,16 @@ export default function SearchBar({
   onSearch,
   showBackButton = false,
   onBack,
+  value,
 }: SearchBarProps) {
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(value || '');
+
+  // 외부 value가 변경되면 내부 keyword도 업데이트
+  useEffect(() => {
+    if (value !== undefined) {
+      setKeyword(value);
+    }
+  }, [value]);
 
   const handleSearch = () => {
     onSearch(keyword.trim());
