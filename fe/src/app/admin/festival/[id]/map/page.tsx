@@ -902,7 +902,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       {/* ==================== 공통 Grid 레이아웃 ==================== */}
       <Grid container spacing={3}>
         {/* 왼쪽 패널 */}
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 4 }}>
           {/* LIST 모드: 존 목록 */}
           {mode === 'list' && (
             <Paper
@@ -1093,7 +1093,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
         </Grid>
 
         {/* 오른쪽 패널: 지도 (항상 렌더링) */}
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Paper
             elevation={0}
             sx={{
