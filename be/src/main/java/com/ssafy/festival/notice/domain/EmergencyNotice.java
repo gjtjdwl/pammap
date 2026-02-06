@@ -48,18 +48,24 @@ public class EmergencyNotice {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EmergencyNoticeType type = EmergencyNoticeType.ETC;
+
     @Builder
     public EmergencyNotice(Long festivalId, Long writerId, String title, String content, Boolean isActive,
-            LocalDateTime expiredAt) {
+            LocalDateTime expiredAt, EmergencyNoticeType type) {
         this.festivalId = festivalId;
         this.writerId = writerId;
         this.title = title;
         this.content = content;
         this.isActive = isActive != null ? isActive : true;
         this.expiredAt = expiredAt;
+        this.type = type != null ? type : EmergencyNoticeType.ETC;
     }
 
-    public void update(String title, String content, Boolean isActive, LocalDateTime expiredAt) {
+    public void update(String title, String content, Boolean isActive, LocalDateTime expiredAt,
+            EmergencyNoticeType type) {
         if (title != null)
             this.title = title;
         if (content != null)
@@ -68,5 +74,7 @@ public class EmergencyNotice {
             this.isActive = isActive;
         if (expiredAt != null)
             this.expiredAt = expiredAt;
+        if (type != null)
+            this.type = type;
     }
 }
