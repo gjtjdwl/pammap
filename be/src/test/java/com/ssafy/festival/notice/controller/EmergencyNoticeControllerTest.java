@@ -1,6 +1,7 @@
 package com.ssafy.festival.notice.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.festival.notice.domain.EmergencyNotice;
 import com.ssafy.festival.notice.dto.EmergencyNoticeCreateRequest;
 import com.ssafy.festival.notice.dto.EmergencyNoticeUpdateRequest;
 import com.ssafy.festival.notice.dto.EmergencyNoticeResponse;
@@ -50,7 +51,8 @@ class EmergencyNoticeControllerTest {
                                     "content": "Test Content",
                                     "isActive": true,
                                     "writerId": 1,
-                                    "expiredAt": "2026-12-31T23:59:59"
+                                    "expiredAt": "2026-12-31T23:59:59",
+                                    "type": "NOTICE"
                                 }
                                 """;
 
@@ -73,7 +75,7 @@ class EmergencyNoticeControllerTest {
                 // given
                 Long festivalId = 1L;
                 EmergencyNoticeResponse response = EmergencyNoticeResponse.from(
-                                com.ssafy.festival.notice.domain.EmergencyNotice.builder()
+                                EmergencyNotice.builder()
                                                 .festivalId(festivalId)
                                                 .title("Test")
                                                 .content("Content")
@@ -97,7 +99,7 @@ class EmergencyNoticeControllerTest {
                 // given
                 Long festivalId = 1L;
                 EmergencyNoticeResponse response = EmergencyNoticeResponse.from(
-                                com.ssafy.festival.notice.domain.EmergencyNotice.builder()
+                                EmergencyNotice.builder()
                                                 .festivalId(festivalId)
                                                 .title("Active Notice")
                                                 .content("Active Content")
@@ -126,7 +128,8 @@ class EmergencyNoticeControllerTest {
                                 {
                                     "title": "Updated Title",
                                     "content": "Updated Content",
-                                    "isActive": false
+                                    "isActive": false,
+                                    "type": "NOTICE"
                                 }
                                 """;
 

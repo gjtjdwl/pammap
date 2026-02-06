@@ -3,6 +3,8 @@ package com.ssafy.festival.notice.dto;
 import com.ssafy.festival.notice.domain.EmergencyNotice;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import com.ssafy.festival.notice.domain.EmergencyNoticeType;
+
 import java.time.LocalDateTime;
 
 public record EmergencyNoticeCreateRequest(
@@ -14,7 +16,9 @@ public record EmergencyNoticeCreateRequest(
 
         @Schema(description = "공지 만료 일시", example = "2026-12-31T23:59:59") LocalDateTime expiredAt,
 
-        @Schema(description = "작성자 ID", example = "1") Long writerId) {
+        @Schema(description = "작성자 ID", example = "1") Long writerId,
+
+        @Schema(description = "공지 타입", example = "NOTICE") EmergencyNoticeType type) {
     public EmergencyNotice toEntity(Long festivalId) {
         return EmergencyNotice.builder()
                 .festivalId(festivalId)
@@ -23,6 +27,7 @@ public record EmergencyNoticeCreateRequest(
                 .content(content)
                 .isActive(isActive)
                 .expiredAt(expiredAt)
+                .type(type)
                 .build();
     }
 }
