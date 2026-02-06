@@ -27,12 +27,12 @@ const QUICK_BUTTONS = [
   {
     label: '🍼수유실',
     category: 'NURSING_ROOM',
-    theme: { bg: '#ff81c0ff', border: '#be185d' },
+    theme: { bg: 'rgb(255, 166, 0)', border: '#ab9700' },
   },
   {
     label: '🪑쉼터',
     category: 'REST_AREA',
-    theme: { bg: '#10b981', border: '#047857' },
+    theme: { bg: '#00bc7d', border: '#047857' },
   },
 ];
 
