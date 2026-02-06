@@ -20,7 +20,7 @@ pipeline {
                     docker build \
                         --build-arg NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_ID} \
                         --build-arg NEXT_PUBLIC_API_BASE_URL=${API_URL} \
-                        --build-arg NEXT_PUBLIC_TMAP_APP_KEY=${TMAP_KEY}
+                        --build-arg NEXT_PUBLIC_TMAP_APP_KEY=${TMAP_KEY} \
                         -t ${DOCKER_IMAGE_NAME}:latest .
                     """
                 }
