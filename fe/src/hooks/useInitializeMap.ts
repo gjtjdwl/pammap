@@ -25,7 +25,7 @@ interface UseInitializeMapProps {
   setSelectedPlace: (place: FacilityDataType | null) => void;
   setNavigation: (nav: NavigationType | null) => void;
   onZoneClick: (zoneId: number) => void;
-  selectedZoneId?: number | null; // [Added]
+  selectedZoneId?: number | null;
 }
 
 export default function useInitializeMap({
@@ -35,7 +35,7 @@ export default function useInitializeMap({
   setSelectedPlace,
   setNavigation,
   onZoneClick,
-  selectedZoneId, // [Added]
+  selectedZoneId,
 }: UseInitializeMapProps) {
   // 생성된 폴리곤 인스턴스를 관리하기 위한 Ref (zoneId -> Polygon)
   const polygonsMapRef = useRef<Map<number, naver.maps.Polygon>>(new Map());

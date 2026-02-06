@@ -11,6 +11,7 @@ export default function useNavigation() {
     setNavigation,
     setSearchKeyword,
     setSelectedCategory,
+    setSelectedZoneId,
   } = useMapStore();
 
   const quickNavigate = async (targetCategory: string) => {
@@ -27,10 +28,7 @@ export default function useNavigation() {
       return;
     }
 
-    // =========================================================
-    // [개선된 로직 시작]
     // 1단계: 직선 거리 기준으로 상위 후보군 선정
-    // =========================================================
     const sortedByLine = targets
       .map((place) => ({
         place,
@@ -39,9 +37,7 @@ export default function useNavigation() {
       .sort((a, b) => a.lineDist - b.lineDist)
       .slice(0, 2); // 상위 N개만 추출
 
-    // =========================================================
     // 2단계: 후보군(3개)에 대해서만 실제 도보 경로 계산 (병렬 처리)
-    // =========================================================
     try {
       const candidates = await Promise.all(
         sortedByLine.map(async (item) => {
@@ -91,13 +87,12 @@ export default function useNavigation() {
         return;
       }
 
-      // =========================================================
       // 3단계: 진짜 가장 가까운 곳으로 안내 시작
-      // =========================================================
       const winner = validCandidates[0];
 
       setSearchKeyword('');
       setSelectedCategory(null);
+      setSelectedZoneId(null);
       setSelectedPlace(winner.place);
       setNavigation({
         path: winner.path,
@@ -110,7 +105,7 @@ export default function useNavigation() {
     }
   };
 
-  // [추가] 특정 장소로 바로 길찾기
+  // 특정 장소로 바로 길찾기
   const navigateDirectly = async (place: FacilityDataType) => {
     if (!myLocation) {
       alert('현재 위치를 찾을 수 없어 길찾기를 할 수 없습니다.\n위치 권한을 확인해주세요.');

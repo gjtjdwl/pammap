@@ -35,14 +35,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     facilities,
     setFacilities,
     setNavigation,
-    navigation, // [Added] navigation state
+    navigation,
     searchKeyword,
     setSearchKeyword,
     searchResults,
-    // [Added] Zone selection state
+    // Zone selection state
     selectedZoneId,
     setSelectedZoneId,
     setZoneBooths,
+    zoneBooths,
   } = useMapStore();
 
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
@@ -122,7 +123,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       if (!festivalId) return;
       try {
         const booths = await fetchBooths(festivalId, String(zoneId));
-        console.log(booths);
+
         const formattedBooths: FacilityDataType[] = (booths || []).map((booth) => ({
           id: booth.boothId,
           name: booth.boothName,
@@ -168,7 +169,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     setSelectedPlace,
     setNavigation,
     onZoneClick: handleZoneClick,
-    selectedZoneId, // [Added] Pass selectedZoneId
+    selectedZoneId,
   });
 
   // 카테고리에 따라 보여줄 마커 데이터 계산
@@ -189,6 +190,11 @@ export default function MapItem({ festivalId }: MapItemProps) {
       return results;
     }
 
+    // Zone 선택 시 zoneBooths 표시
+    if (selectedZoneId && zoneBooths.length > 0) {
+      return zoneBooths;
+    }
+
     // 기본 필터링: 선택된 카테고리가 있으면 해당 카테고리 시설만
     let filtered = selectedCategory
       ? facilities.filter((f) => f.category === selectedCategory)
@@ -206,7 +212,15 @@ export default function MapItem({ festivalId }: MapItemProps) {
     }
 
     return filtered;
-  }, [selectedCategory, facilities, selectedPlace, searchKeyword, searchResults]);
+  }, [
+    selectedCategory,
+    facilities,
+    selectedPlace,
+    searchKeyword,
+    searchResults,
+    selectedZoneId,
+    zoneBooths,
+  ]);
 
   // 필터링된 데이터만 전달
   const markersRef = useDrawMarker({
@@ -272,7 +286,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       />
 
       <div className="relative w-full h-full">
-        {/* [추가] 검색바: 최상단 배치 (z-index 높게) */}
+        {/* 검색바: 최상단 배치 (z-index 높게) */}
         <div className="absolute top-4 left-4 right-4 z-[1100]">
           <div className="bg-white rounded-full shadow-md">
             {/* 기존 SearchBar 컴포넌트 재사용 */}
