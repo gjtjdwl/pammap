@@ -28,7 +28,7 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
   const IOS_OFFSET = 0;
   const ANDROID_OFFSET = 5;
   // 위치 이동 거리 임계값
-  const LOCATION_DISTANCE_THRESHOLD = 5;
+  const LOCATION_DISTANCE_THRESHOLD = 2;
 
   // 1. 나침반 핸들러
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
