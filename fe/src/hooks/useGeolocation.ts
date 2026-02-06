@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useMapStore } from '@/store/useMapStore';
-import { getMarkerHtml } from '@/utils/mapUtils';
+import { getDistance, getMarkerHtml } from '@/utils/mapUtils';
 
 interface DeviceOrientationEventiOS extends DeviceOrientationEvent {
   webkitCompassHeading?: number;
