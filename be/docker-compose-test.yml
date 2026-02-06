@@ -9,7 +9,7 @@ services:
       - "8079:8080"
     restart: always
     env_file:
-      - ./.env
+      - ../.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

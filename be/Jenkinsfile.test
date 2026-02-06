@@ -35,7 +35,7 @@ pipeline {
                     sshagent(credentials: ['ssafy_server']) {
                         sh '''
                             ssh -o StrictHostKeyChecking=no ubuntu@$SSAFY_SERVER "
-                                cd /home/ubuntu &&
+                                cd /home/ubuntu/test &&
                                 sudo docker compose -f docker-compose-test.yml down &&
                                 sudo docker compose -f docker-compose-test.yml pull &&
                                 sudo docker compose -f docker-compose-test.yml up -d
