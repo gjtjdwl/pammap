@@ -964,7 +964,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
   const handleSaveZones = async () => {
     if (zones.length === 0) {
-      setSaveResult({ success: false, message: '등록할 존이 없습니다.' });
+      setSaveResult({ success: false, message: '등록할 구역이 없습니다.' });
       return;
     }
     setIsSaving(true);
@@ -1531,7 +1531,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 {activeStep === 1 && zones.length > 0 && (
                   <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-3 max-h-48 overflow-auto">
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="text-sm font-semibold text-gray-700">등록할 존</h4>
+                      <h4 className="text-sm font-semibold text-gray-700">등록할 구역</h4>
                       <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">
                         {zones.length}
                       </span>
