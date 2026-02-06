@@ -3,15 +3,16 @@
 import { useRouter } from 'next/navigation';
 import { TopFestival } from '@/types/topFestival';
 import { GRAY } from '@/utils/colors';
-import { Calendar, MapPin, Image } from 'lucide-react';
+import { Calendar, MapPin, Image, Car } from 'lucide-react';
 
 interface FestivalCardProps {
   festival: TopFestival;
+  showDistance?: boolean;
 }
 
 const IMAGE_BASE_URL = 'https://minio.festival.yaongmeow.com';
 
-export default function FestivalCard({ festival }: FestivalCardProps) {
+export default function FestivalCard({ festival, showDistance }: FestivalCardProps) {
   const router = useRouter();
 
   const handleClick = () => {
@@ -58,6 +59,16 @@ export default function FestivalCard({ festival }: FestivalCardProps) {
           </div>
           <div className="flex-1">{festival.address}</div>
         </div>
+
+        {showDistance && festival.distance !== null && (
+          <div className="text-xs text-gray-600 flex items-start gap-2">
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <Car className="w-3.5 h-3.5 text-gray-700" />
+              <span className="font-semibold text-gray-700">거리</span>
+            </div>
+            <div className="flex-1">{festival.distance.toFixed(1)}km</div>
+          </div>
+        )}
       </div>
     </div>
   );
