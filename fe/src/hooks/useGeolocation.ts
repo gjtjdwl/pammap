@@ -25,7 +25,7 @@ export default function useGeolocation({ map, focusOnLoad = false }: UseGeolocat
   // 플랫폼별 나침반 보정값
   const HEADING_THRESHOLD = 3;
   const IOS_OFFSET = 0;
-  const ANDROID_OFFSET = 0;
+  const ANDROID_OFFSET = 5;
 
   // 1. 나침반 핸들러
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
