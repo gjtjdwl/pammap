@@ -101,6 +101,72 @@ const ZONE_COLORS = [
   '#f97316',
 ];
 
+// --- 좌표 변환 유틸 (순수 함수) ---
+function computeImageToMap(
+  imagePoint: ImagePoint,
+  srcPts: ImagePoint[],
+  dstPts: MapPoint[],
+): MapPoint | null {
+  if (srcPts.length < 3 || dstPts.length < 3) return null;
+  const x = imagePoint.x,
+    y = imagePoint.y;
+  const x1 = srcPts[0].x,
+    y1 = srcPts[0].y;
+  const x2 = srcPts[1].x,
+    y2 = srcPts[1].y;
+  const x3 = srcPts[2].x,
+    y3 = srcPts[2].y;
+  const lat1 = dstPts[0].lat,
+    lng1 = dstPts[0].lng;
+  const lat2 = dstPts[1].lat,
+    lng2 = dstPts[1].lng;
+  const lat3 = dstPts[2].lat,
+    lng3 = dstPts[2].lng;
+  const det = (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+  if (Math.abs(det) < 1e-10) return null;
+  const a = ((lat1 - lat3) * (y2 - y3) - (lat2 - lat3) * (y1 - y3)) / det;
+  const b = ((x1 - x3) * (lat2 - lat3) - (x2 - x3) * (lat1 - lat3)) / det;
+  const c = lat3 - a * x3 - b * y3;
+  const d = ((lng1 - lng3) * (y2 - y3) - (lng2 - lng3) * (y1 - y3)) / det;
+  const e = ((x1 - x3) * (lng2 - lng3) - (x2 - x3) * (lng1 - lng3)) / det;
+  const f = lng3 - d * x3 - e * y3;
+  return { lat: a * x + b * y + c, lng: d * x + e * y + f };
+}
+
+function computeMapToImage(
+  mapPoint: MapPoint,
+  srcPts: ImagePoint[],
+  dstPts: MapPoint[],
+): ImagePoint | null {
+  if (srcPts.length < 3 || dstPts.length < 3) return null;
+  const x1 = srcPts[0].x,
+    y1 = srcPts[0].y;
+  const x2 = srcPts[1].x,
+    y2 = srcPts[1].y;
+  const x3 = srcPts[2].x,
+    y3 = srcPts[2].y;
+  const lat1 = dstPts[0].lat,
+    lng1 = dstPts[0].lng;
+  const lat2 = dstPts[1].lat,
+    lng2 = dstPts[1].lng;
+  const lat3 = dstPts[2].lat,
+    lng3 = dstPts[2].lng;
+  const det = (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+  if (Math.abs(det) < 1e-10) return null;
+  const a = ((lat1 - lat3) * (y2 - y3) - (lat2 - lat3) * (y1 - y3)) / det;
+  const b = ((x1 - x3) * (lat2 - lat3) - (x2 - x3) * (lat1 - lat3)) / det;
+  const c = lat3 - a * x3 - b * y3;
+  const d = ((lng1 - lng3) * (y2 - y3) - (lng2 - lng3) * (y1 - y3)) / det;
+  const ee = ((x1 - x3) * (lng2 - lng3) - (x2 - x3) * (lng1 - lng3)) / det;
+  const f = lng3 - d * x3 - ee * y3;
+  // 역변환: lat, lng → x, y
+  const affineDet = a * ee - b * d;
+  if (Math.abs(affineDet) < 1e-10) return null;
+  const imgX = (ee * (mapPoint.lat - c) - b * (mapPoint.lng - f)) / affineDet;
+  const imgY = (a * (mapPoint.lng - f) - d * (mapPoint.lat - c)) / affineDet;
+  return { x: imgX, y: imgY };
+}
+
 export default function MapEditorPage({ params }: MapEditorPageProps) {
   const { id: festivalId } = use(params);
   const router = useRouter();
@@ -151,6 +217,20 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   const savedZonePolygonsRef = useRef<Map<number, naver.maps.Polygon>>(new Map());
   const modeRef = useRef<'list' | 'editor'>('list');
 
+  // Canvas zoom/pan
+  const canvasTransformRef = useRef({ scale: 1, offsetX: 0, offsetY: 0 });
+  const isPanningRef = useRef(false);
+  const panStartRef = useRef({ x: 0, y: 0 });
+  const panStartTransformRef = useRef({ scale: 1, offsetX: 0, offsetY: 0 });
+  const mouseMovedRef = useRef(false);
+
+  // Ref 동기화 (이벤트 리스너 클로저에서 최신 값 접근용)
+  const referenceImagePointsRef = useRef<ImagePoint[]>([]);
+  const referenceMapPointsRef = useRef<MapPoint[]>([]);
+  const drawingPointsRef = useRef<ImagePoint[]>([]);
+  const zonesRef = useRef<Zone[]>([]);
+  const redrawCanvasRef = useRef<() => void>(() => {});
+
   useEffect(() => {
     activeStepRef.current = activeStep;
   }, [activeStep]);
@@ -158,6 +238,22 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
+
+  useEffect(() => {
+    referenceImagePointsRef.current = referenceImagePoints;
+  }, [referenceImagePoints]);
+
+  useEffect(() => {
+    referenceMapPointsRef.current = referenceMapPoints;
+  }, [referenceMapPoints]);
+
+  useEffect(() => {
+    drawingPointsRef.current = drawingPoints;
+  }, [drawingPoints]);
+
+  useEffect(() => {
+    zonesRef.current = zones;
+  }, [zones]);
 
   useEffect(() => {
     const timer = setTimeout(() => setMounted(true), 0);
@@ -255,37 +351,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
   // --- 좌표 변환 ---
   const transformImageToMap = useCallback(
     (imagePoint: ImagePoint): MapPoint | null => {
-      if (referenceImagePoints.length < 3 || referenceMapPoints.length < 3) return null;
-
-      const srcPts = referenceImagePoints;
-      const dstPts = referenceMapPoints;
-      const x = imagePoint.x;
-      const y = imagePoint.y;
-
-      const x1 = srcPts[0].x,
-        y1 = srcPts[0].y;
-      const x2 = srcPts[1].x,
-        y2 = srcPts[1].y;
-      const x3 = srcPts[2].x,
-        y3 = srcPts[2].y;
-      const lat1 = dstPts[0].lat,
-        lng1 = dstPts[0].lng;
-      const lat2 = dstPts[1].lat,
-        lng2 = dstPts[1].lng;
-      const lat3 = dstPts[2].lat,
-        lng3 = dstPts[2].lng;
-
-      const det = (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
-      if (Math.abs(det) < 1e-10) return null;
-
-      const a = ((lat1 - lat3) * (y2 - y3) - (lat2 - lat3) * (y1 - y3)) / det;
-      const b = ((x1 - x3) * (lat2 - lat3) - (x2 - x3) * (lat1 - lat3)) / det;
-      const c = lat3 - a * x3 - b * y3;
-      const d = ((lng1 - lng3) * (y2 - y3) - (lng2 - lng3) * (y1 - y3)) / det;
-      const e = ((x1 - x3) * (lng2 - lng3) - (x2 - x3) * (lng1 - lng3)) / det;
-      const f = lng3 - d * x3 - e * y3;
-
-      return { lat: a * x + b * y + c, lng: d * x + e * y + f };
+      return computeImageToMap(imagePoint, referenceImagePoints, referenceMapPoints);
     },
     [referenceImagePoints, referenceMapPoints],
   );
@@ -303,23 +369,73 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     setMapReady(true);
 
     naver.maps.Event.addListener(initialMap, 'click', (e: naver.maps.PointerEvent) => {
-      if (modeRef.current !== 'editor' || activeStepRef.current !== 0) return;
+      if (modeRef.current !== 'editor') return;
 
       const coord = e.coord;
-      mapPointCountRef.current += 1;
-      const markerNumber = mapPointCountRef.current;
 
-      setReferenceMapPoints((prev) => [...prev, { lat: coord.y, lng: coord.x }]);
+      if (activeStepRef.current === 0) {
+        // Step 1: 기준점 매핑
+        mapPointCountRef.current += 1;
+        const markerNumber = mapPointCountRef.current;
 
-      const marker = new naver.maps.Marker({
-        position: coord,
-        map: initialMap,
-        icon: {
-          content: `<div style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);">${markerNumber}</div>`,
-          anchor: new naver.maps.Point(12, 12),
-        },
-      });
-      markersRef.current.push(marker);
+        setReferenceMapPoints((prev) => [...prev, { lat: coord.y, lng: coord.x }]);
+
+        const marker = new naver.maps.Marker({
+          position: coord,
+          map: initialMap,
+          icon: {
+            content: `<div style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);">${markerNumber}</div>`,
+            anchor: new naver.maps.Point(12, 12),
+          },
+        });
+        markersRef.current.push(marker);
+      } else if (activeStepRef.current === 1) {
+        // Step 2: 지도 클릭으로 폴리곤 점 추가 (역변환으로 이미지 좌표 계산)
+        const mapPoint: MapPoint = { lat: coord.y, lng: coord.x };
+        const imagePoint = computeMapToImage(
+          mapPoint,
+          referenceImagePointsRef.current,
+          referenceMapPointsRef.current,
+        );
+        if (imagePoint) {
+          setDrawingPoints((prev) => [...prev, imagePoint]);
+        }
+      }
+    });
+
+    // 지도 우클릭: Step 2에서 폴리곤 완성
+    naver.maps.Event.addListener(initialMap, 'rightclick', () => {
+      if (modeRef.current !== 'editor' || activeStepRef.current !== 1) return;
+      if (drawingPointsRef.current.length < 3) return;
+
+      const imagePoints = [...drawingPointsRef.current];
+      const mapPoints = imagePoints
+        .map((p) => computeImageToMap(p, referenceImagePointsRef.current, referenceMapPointsRef.current))
+        .filter((p): p is MapPoint => p !== null);
+
+      const newZone: Zone = {
+        id: `zone-${Date.now()}`,
+        name: `존 ${zonesRef.current.length + 1}`,
+        description: '',
+        imagePoints,
+        mapPoints,
+      };
+
+      setZones((prev) => [...prev, newZone]);
+      setDrawingPoints([]);
+      setSelectedZoneId(newZone.id);
+
+      if (mapRef.current && newZone.mapPoints.length >= 3) {
+        const polygon = new naver.maps.Polygon({
+          map: mapRef.current,
+          paths: [newZone.mapPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng))],
+          fillColor: '#22c55e',
+          fillOpacity: 0.3,
+          strokeColor: '#22c55e',
+          strokeWeight: 2,
+        });
+        zonePolygonsRef.current.push(polygon);
+      }
     });
   }, []);
 
@@ -403,9 +519,9 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
     const corners = [
       { x: 0, y: 0 },
-      { x: canvas.width, y: 0 },
-      { x: canvas.width, y: canvas.height },
-      { x: 0, y: canvas.height },
+      { x: uploadedImage.width, y: 0 },
+      { x: uploadedImage.width, y: uploadedImage.height },
+      { x: 0, y: uploadedImage.height },
     ];
 
     const mapCorners = corners
@@ -452,20 +568,27 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || !uploadedImage) return;
 
+    const { scale, offsetX, offsetY } = canvasTransformRef.current;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(uploadedImage, 0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // 이미지를 원본 크기로 그리고 transform이 처리
+    ctx.drawImage(uploadedImage, 0, 0, uploadedImage.width, uploadedImage.height);
 
     if (activeStep === 0) {
       referenceImagePoints.forEach((p, i) => {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 8 / scale, 0, Math.PI * 2);
         ctx.fillStyle = '#ef4444';
         ctx.fill();
         ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 / scale;
         ctx.stroke();
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = `bold ${12 / scale}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText((i + 1).toString(), p.x, p.y);
@@ -485,13 +608,13 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
           zone.id === selectedZoneId ? 'rgba(59, 130, 246, 0.4)' : 'rgba(34, 197, 94, 0.3)';
         ctx.fill();
         ctx.strokeStyle = zone.id === selectedZoneId ? '#3b82f6' : '#22c55e';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 / scale;
         ctx.stroke();
 
         const centerX = zone.imagePoints.reduce((sum, p) => sum + p.x, 0) / zone.imagePoints.length;
         const centerY = zone.imagePoints.reduce((sum, p) => sum + p.y, 0) / zone.imagePoints.length;
         ctx.fillStyle = '#000';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = `bold ${14 / scale}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillText(zone.name, centerX, centerY);
       });
@@ -503,34 +626,85 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
           if (i > 0) ctx.lineTo(p.x, p.y);
         });
         ctx.strokeStyle = '#6366f1';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 / scale;
         ctx.stroke();
         drawingPoints.forEach((p) => {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 5 / scale, 0, Math.PI * 2);
           ctx.fillStyle = '#6366f1';
           ctx.fill();
           ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1 / scale;
           ctx.stroke();
         });
       }
     }
+
+    ctx.restore();
   }, [uploadedImage, activeStep, referenceImagePoints, zones, drawingPoints, selectedZoneId]);
 
-  // 이미지 변경 시 캔버스 크기 설정 (리렌더 후 canvas가 DOM에 존재할 때 실행)
+  // redrawCanvas ref 동기화 (이벤트 핸들러에서 최신 버전 사용)
+  useEffect(() => {
+    redrawCanvasRef.current = redrawCanvas;
+  }, [redrawCanvas]);
+
+  // 이미지 변경 시 캔버스 크기 설정 + fit-to-container
   useEffect(() => {
     if (!uploadedImage || !canvasRef.current) return;
     const canvas = canvasRef.current;
-    const containerWidth = canvas.parentElement?.clientWidth || 600;
-    const displayWidth = Math.min(containerWidth, uploadedImage.width);
-    canvas.width = displayWidth;
-    canvas.height = (uploadedImage.height / uploadedImage.width) * displayWidth;
+    const container = canvas.parentElement;
+    if (!container) return;
+
+    const containerWidth = container.clientWidth;
+    const containerHeight = container.clientHeight || 400;
+
+    canvas.width = containerWidth;
+    canvas.height = containerHeight;
+
+    // 이미지를 컨테이너에 맞추는 초기 스케일 계산
+    const scaleX = containerWidth / uploadedImage.width;
+    const scaleY = containerHeight / uploadedImage.height;
+    const fitScale = Math.min(scaleX, scaleY);
+
+    canvasTransformRef.current = {
+      scale: fitScale,
+      offsetX: (containerWidth - uploadedImage.width * fitScale) / 2,
+      offsetY: (containerHeight - uploadedImage.height * fitScale) / 2,
+    };
+
     redrawCanvas();
   }, [uploadedImage, redrawCanvas]);
 
   useEffect(() => {
     redrawCanvas();
   }, [redrawCanvas]);
+
+  // 캔버스 휠 줌 (passive: false 필요)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !uploadedImage) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const t = canvasTransformRef.current;
+      const zoomFactor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const newScale = Math.max(0.05, Math.min(20, t.scale * zoomFactor));
+
+      // 마우스 위치를 중심으로 줌
+      const newOffsetX = mouseX - (mouseX - t.offsetX) * (newScale / t.scale);
+      const newOffsetY = mouseY - (mouseY - t.offsetY) * (newScale / t.scale);
+
+      canvasTransformRef.current = { scale: newScale, offsetX: newOffsetX, offsetY: newOffsetY };
+      redrawCanvasRef.current();
+    };
+
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, [uploadedImage]);
 
   // --- 핸들러 ---
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -547,19 +721,64 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
     reader.readAsDataURL(file);
   };
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  // 캔버스 마우스 이벤트: 드래그=팬, 클릭=점 찍기
+  const handleCanvasMouseDown = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return; // 좌클릭만
+    e.preventDefault();
 
-    if (activeStep === 0) {
-      setReferenceImagePoints((prev) => [...prev, { x, y }]);
-    } else if (activeStep === 1) {
-      setDrawingPoints((prev) => [...prev, { x, y }]);
-    }
-  };
+    isPanningRef.current = true;
+    mouseMovedRef.current = false;
+    panStartRef.current = { x: e.clientX, y: e.clientY };
+    panStartTransformRef.current = { ...canvasTransformRef.current };
+
+    const canvas = canvasRef.current;
+    if (canvas) canvas.style.cursor = 'grabbing';
+
+    const handleMouseMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - panStartRef.current.x;
+      const dy = ev.clientY - panStartRef.current.y;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        mouseMovedRef.current = true;
+      }
+      if (mouseMovedRef.current) {
+        canvasTransformRef.current = {
+          ...panStartTransformRef.current,
+          offsetX: panStartTransformRef.current.offsetX + dx,
+          offsetY: panStartTransformRef.current.offsetY + dy,
+        };
+        redrawCanvasRef.current();
+      }
+    };
+
+    const handleMouseUp = (ev: MouseEvent) => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      isPanningRef.current = false;
+
+      const cvs = canvasRef.current;
+      if (cvs) cvs.style.cursor = 'crosshair';
+
+      // 드래그 없이 클릭한 경우 → 점 찍기
+      if (!mouseMovedRef.current && ev.button === 0) {
+        if (!cvs) return;
+        const rect = cvs.getBoundingClientRect();
+        const canvasX = ev.clientX - rect.left;
+        const canvasY = ev.clientY - rect.top;
+        const t = canvasTransformRef.current;
+        const x = (canvasX - t.offsetX) / t.scale;
+        const y = (canvasY - t.offsetY) / t.scale;
+
+        if (activeStepRef.current === 0) {
+          setReferenceImagePoints((prev) => [...prev, { x, y }]);
+        } else if (activeStepRef.current === 1) {
+          setDrawingPoints((prev) => [...prev, { x, y }]);
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+  }, []);
 
   const handleCanvasRightClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     e.preventDefault();
@@ -688,6 +907,7 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
       overlayRef.current.setMap(null);
       overlayRef.current = null;
     }
+    canvasTransformRef.current = { scale: 1, offsetX: 0, offsetY: 0 };
   };
 
   const startEditor = () => {
@@ -1060,23 +1280,30 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
                 sx={{
                   flex: 1,
                   bgcolor: '#f5f5f5',
-                  overflow: 'auto',
+                  overflow: 'hidden',
                   border: '1px solid #ddd',
                   borderRadius: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  position: 'relative',
                 }}
               >
                 {uploadedImage ? (
                   <canvas
                     ref={canvasRef}
-                    onClick={handleCanvasClick}
+                    onMouseDown={handleCanvasMouseDown}
                     onContextMenu={handleCanvasRightClick}
-                    style={{ display: 'block', cursor: 'crosshair' }}
+                    style={{ display: 'block', cursor: 'crosshair', width: '100%', height: '100%' }}
                   />
                 ) : (
-                  <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      textAlign: 'center',
+                      color: 'text.secondary',
+                    }}
+                  >
                     <Upload size={48} style={{ margin: '0 auto 8px', opacity: 0.3 }} />
                     <Typography variant="body2">약도 이미지를 업로드하세요</Typography>
                   </Box>
@@ -1085,8 +1312,8 @@ export default function MapEditorPage({ params }: MapEditorPageProps) {
 
               <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
                 {activeStep === 0
-                  ? '이미지 위 클릭 → 지도 위 같은 위치 클릭 (최소 3쌍, 개수 동일)'
-                  : '좌클릭: 폴리곤 점 추가 / 우클릭: 폴리곤 완성'}
+                  ? '클릭: 점 찍기 / 드래그: 이동 / 스크롤: 확대·축소 (최소 3쌍, 개수 동일)'
+                  : '클릭(약도/지도): 폴리곤 점 추가 / 우클릭: 폴리곤 완성 / 드래그: 이동 / 스크롤: 확대·축소'}
               </Typography>
             </Paper>
           )}
