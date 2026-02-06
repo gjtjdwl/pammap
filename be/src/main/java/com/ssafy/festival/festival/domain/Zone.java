@@ -20,15 +20,17 @@ public class Zone {
 
     private String name;
     private String description;
+    private String color;
 
     @OneToMany(mappedBy = "zone", cascade = CascadeType.ALL, orphanRemoval = true)
     List<Spot> spots = new ArrayList<>();
 
     @Builder
-    public Zone(Festival festival, String name, String description) {
+    public Zone(Festival festival, String name, String description, String color) {
         this.festival = festival;
         this.name = name;
         this.description = description;
+        this.color = (color != null) ? color : "#00bc2a";
     }
 
     public void addSpot(Spot spot) {

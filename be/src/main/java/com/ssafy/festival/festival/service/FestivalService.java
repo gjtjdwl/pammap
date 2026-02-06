@@ -170,6 +170,7 @@ public class FestivalService {
                                                         .festival(festival)
                                                         .name(req.name())
                                                         .description(req.description())
+                                                        .color(req.color())
                                                         .build();
 
                                         req.spots().stream()
