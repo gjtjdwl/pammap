@@ -33,7 +33,7 @@ export default function FestivalBottomNav() {
   if (!id) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white shadow-t">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white shadow-[0_-7px_15px_-1px_rgba(0,0,0,0.04)]">
       <ul className="flex justify-around items-center py-2">
         {NAV_ITEMS.map(({ key, label, icon: Icon, getHref, isMain }) => {
           const href = getHref(id);
