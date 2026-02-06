@@ -30,7 +30,7 @@ public class Zone {
         this.festival = festival;
         this.name = name;
         this.description = description;
-        this.color = color;
+        this.color = (color != null) ? color : "#00bc2a";
     }
 
     public void addSpot(Spot spot) {
