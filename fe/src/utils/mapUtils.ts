@@ -120,7 +120,7 @@ export const createTextMarker = (
                     font-size: 13px; font-weight: 800; color: #1e3a8a; 
                     white-space: nowrap;
                     transform: translate(-50%, -50%);
-                    pointer-events: none;
+                    cursor: pointer;
                 ">
                     ${name}
                 </div>
@@ -128,7 +128,7 @@ export const createTextMarker = (
       size: new naver.maps.Size(0, 0),
       anchor: new naver.maps.Point(0, 0),
     },
-    clickable: false,
+    clickable: true,
   });
 };
 
