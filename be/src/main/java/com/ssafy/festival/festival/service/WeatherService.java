@@ -12,6 +12,7 @@ import com.ssafy.festival.global.exception.CustomException;
 import com.ssafy.festival.global.exception.ErrorCode;
 import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -27,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WeatherService {
@@ -281,6 +283,7 @@ public class WeatherService {
         return result;
     }
 
+    @Timed(value = "festival.weather.recommendation", description = "Time taken to fetch festival weather recommendation")
     public WeatherRecommendationResponse getFestivalWeatherRecommendation(
             Long festivalId,
             LocalDateTime requestTime) {
