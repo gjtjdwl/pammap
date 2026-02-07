@@ -3,6 +3,7 @@ package com.ssafy.festival.booth.repository;
 import com.ssafy.festival.booth.domain.Booth;
 import com.ssafy.festival.booth.domain.BoothCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,4 +27,9 @@ public interface BoothRepository extends JpaRepository<Booth, Long>, BoothReposi
         @Query("SELECT b FROM Booth b LEFT JOIN FETCH b.boothTimes WHERE b.id = :boothId AND b.festivalId = :festivalId")
         Optional<Booth> findByIdAndFestivalIdWithTimes(@Param("boothId") Long boothId,
                         @Param("festivalId") Long festivalId);
+
+        // Zone 삭제 시 연결된 부스의 zone을 null로 설정
+        @Modifying
+        @Query("UPDATE Booth b SET b.zone = null WHERE b.zone.id = :zoneId")
+        void clearZoneFromBooths(@Param("zoneId") Long zoneId);
 }

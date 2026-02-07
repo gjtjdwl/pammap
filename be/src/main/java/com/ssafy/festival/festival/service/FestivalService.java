@@ -34,6 +34,7 @@ public class FestivalService {
         private final ProgramRepository programRepository;
         private final ZoneRepository zoneRepository;
         private final FacilityRepository facilityRepository;
+        private final com.ssafy.festival.booth.repository.BoothRepository boothRepository;
 
         @Timed(value = "festival.list", description = "Time taken to fetch festival list")
         public List<FestivalResponse> getFestivalList(ProvinceType province) {
@@ -217,6 +218,9 @@ public class FestivalService {
                                         .filter(z -> z.getId().equals(r.zoneId()))
                                         .findFirst()
                                         .orElseThrow(() -> new CustomException(ErrorCode.ZONE_NOT_FOUND));
+
+                        // Zone 삭제 전 연결된 부스의 zone을 null로 설정
+                        boothRepository.clearZoneFromBooths(zone.getId());
 
                         festival.getZones().remove(zone);
                 }
