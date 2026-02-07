@@ -50,8 +50,13 @@ public class BoothRepositoryImpl implements BoothRepositoryCustom {
         if (keyword == null || keyword.isEmpty())
             return null;
 
-        return booth.boothName.contains(keyword)
-                .or(booth.description.contains(keyword))
-                .or(boothItem.itemName.contains(keyword));
+        BooleanExpression nameOrDesc = booth.boothName.contains(keyword)
+                .or(booth.description.contains(keyword));
+
+        // boothItem이 null일 수 있으므로 null 체크 추가
+        BooleanExpression itemNameMatch = boothItem.itemName.isNotNull()
+                .and(boothItem.itemName.contains(keyword));
+
+        return nameOrDesc.or(itemNameMatch);
     }
 }
