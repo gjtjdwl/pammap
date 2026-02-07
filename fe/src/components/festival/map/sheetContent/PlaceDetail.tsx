@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useMapStore } from '@/store/useMapStore';
-import { fetchBooth } from '@/api/boothApi';
+import { fetchBooth, fetchBoothItem } from '@/api/boothApi'; // fetchBoothItem 추가
 import useNavigation from '@/hooks/useNavigation';
-import { Booth } from '@/types/booth';
+import { Booth, BoothItem } from '@/types/booth'; // BoothItem 추가
+
+const IMAGE_BASE_URL = 'https://minio.festival.yaongmeow.com';
 
 interface PlaceDetailProps {
   onExpand?: () => void;
@@ -15,14 +17,19 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
   const { selectedPlace } = useMapStore();
   const { navigateDirectly } = useNavigation();
   const [boothDetail, setBoothDetail] = useState<Booth | null>(null);
+  const [boothItems, setBoothItems] = useState<BoothItem[]>([]);
 
   useEffect(() => {
     const loadBoothDetail = async () => {
       if (selectedPlace?.id && festivalId) {
-        // selectedPlace가 부스(BOOTH)인 경우에만 fetch하도록 조건 추가 가능
-        // 현재는 상세화면이 부스 위주라 가정하고 호출
-        const data = await fetchBooth(festivalId, Number(selectedPlace.id));
-        setBoothDetail(data);
+        // 병렬로 요청하여 상세 정보와 아이템 목록을 모두 가져옴
+        const [detailData, itemsData] = await Promise.all([
+          fetchBooth(festivalId, Number(selectedPlace.id)),
+          fetchBoothItem(festivalId, Number(selectedPlace.id)),
+        ]);
+
+        setBoothDetail(detailData);
+        setBoothItems(itemsData || []);
       }
     };
 
@@ -83,6 +90,38 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
             <span>{timeString}</span>
           </div>
         </div>
+
+        {/* 판매 물품 목록 */}
+        {boothItems.length > 0 && (
+          <div className="pt-2">
+            <h3 className="font-bold text-lg mb-3">판매 메뉴</h3>
+            <div className="flex flex-col gap-3">
+              {boothItems.map((item) => (
+                <div
+                  key={item.itemId}
+                  className="flex gap-3 p-3 border border-gray-100 rounded-xl bg-gray-50/50"
+                >
+                  {item.imageUrl && (
+                    <img
+                      src={`${IMAGE_BASE_URL}${item.imageUrl}`}
+                      alt={item.itemName}
+                      className="w-20 h-20 object-cover rounded-lg flex-shrink-0 bg-gray-200"
+                    />
+                  )}
+                  <div className="flex flex-col justify-center">
+                    <div className="font-bold text-gray-900">{item.itemName}</div>
+                    <div className="text-xs text-gray-500 line-clamp-2 mb-1">
+                      {item.itemDescription}
+                    </div>
+                    <div className="font-semibold text-blue-600">
+                      {item.price.toLocaleString()}원
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
