@@ -37,17 +37,6 @@ export default function BottomSheet({
     }
   };
 
-  // 열릴 때마다 스냅 위치 초기화 (선택사항)
-  useEffect(() => {
-    if (isOpen) {
-      if (!isControlled) {
-        setInternalSnap(initialSnap);
-      } else if (onSnapChange) {
-        onSnapChange(initialSnap);
-      }
-    }
-  }, [isOpen, initialSnap, isControlled, onSnapChange]);
-
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
