@@ -5,7 +5,11 @@ import { fetchBooth } from '@/api/boothApi';
 import useNavigation from '@/hooks/useNavigation';
 import { Booth } from '@/types/booth';
 
-export default function PlaceDetail() {
+interface PlaceDetailProps {
+  onExpand?: () => void;
+}
+
+export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
   const params = useParams();
   const festivalId = params?.id as string;
   const { selectedPlace } = useMapStore();
@@ -53,7 +57,6 @@ export default function PlaceDetail() {
         <p className="text-gray-600 text-sm">{description}</p>
 
         {/* 버튼 영역 (길찾기 + 더보기) */}
-        {/* 버튼 영역 (길찾기 + 더보기) */}
         <div className="flex gap-2.5">
           <button
             onClick={() => navigateDirectly(selectedPlace)}
@@ -64,8 +67,10 @@ export default function PlaceDetail() {
           <button
             className="flex-1 bg-white border border-blue-100 hover:bg-blue-50 text-blue-600 font-bold py-2.5 rounded-full shadow-sm transition flex items-center justify-center gap-1.5 text-sm"
             onClick={() => {
-              // TODO: 더보기 상세 페이지 이동 등 구현
-              console.log('출발 클릭');
+              // 더보기 버튼 클릭 시 바텀시트 확장
+              if (onExpand) {
+                onExpand();
+              }
             }}
           >
             자세히

@@ -70,12 +70,27 @@ export default function MapSideListBar() {
     return 0.5; // 그 외: 중간
   };
 
+  const [snap, setSnap] = useState<number | string | null>(getInitialSnap());
+
+  // viewMode가 변경될 때 snap 상태 초기화
+  if (viewMode !== prevViewMode) {
+    setPrevViewMode(viewMode);
+    setSnap(getInitialSnap()); // 모드 변경 시 초기 스냅값으로 리셋
+    if (viewMode) {
+      setIsOpen(true);
+    } else {
+      setIsOpen(false);
+    }
+  }
+
   return (
     <BottomSheet
       isOpen={isOpen}
       onClose={handleClose}
       snapPoints={[0.25, 0.5, 1]}
       initialSnap={getInitialSnap()}
+      snap={snap}
+      onSnapChange={setSnap}
       // 모드가 바뀔 때마다 시트 상태를 재설정하기 위해 key 사용
       key={viewMode}
     >
@@ -93,7 +108,7 @@ export default function MapSideListBar() {
 
         {/* 조건부 렌더링 */}
         {viewMode === 'NAV' && <RouteNavigation />}
-        {viewMode === 'DETAIL' && <PlaceDetail />}
+        {viewMode === 'DETAIL' && <PlaceDetail onExpand={() => setSnap(1)} />}
         {viewMode === 'LIST' && <PlaceList />}
         {viewMode === 'SEARCH' && <SearchList />}
         {viewMode === 'ZONE' && <ZoneBoothList />}
