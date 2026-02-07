@@ -57,26 +57,11 @@ export default function useInitializeMap({
     zones.forEach((zone, index) => {
       if (!zone.spotList || zone.spotList.length === 0) return;
 
-      const rawPoints = zone.spotList.map((c: SpotType) => ({
-        lat: c.latitude,
-        lng: c.longitude,
-      }));
-
-      // 중심점 기준으로 정렬
-      const centerPoint = rawPoints.reduce(
-        (acc, curr) => ({ lat: acc.lat + curr.lat, lng: acc.lng + curr.lng }),
-        { lat: 0, lng: 0 },
+      // 좌표 순서를 그대로 사용 (사용자가 찍은 순서 유지)
+      // 각도 정렬은 오목 다각형에서 모양을 깨뜨림
+      const path = zone.spotList.map(
+        (c: SpotType) => new naver.maps.LatLng(c.latitude, c.longitude),
       );
-      centerPoint.lat /= rawPoints.length;
-      centerPoint.lng /= rawPoints.length;
-
-      const sortedPoints = [...rawPoints].sort((a, b) => {
-        const angleA = Math.atan2(a.lat - centerPoint.lat, a.lng - centerPoint.lng);
-        const angleB = Math.atan2(b.lat - centerPoint.lat, b.lng - centerPoint.lng);
-        return angleA - angleB;
-      });
-
-      const path = sortedPoints.map((p) => new naver.maps.LatLng(p.lat, p.lng));
       const colorSet = POLYGON_COLORS[index % POLYGON_COLORS.length];
 
       const polygon = new naver.maps.Polygon({
