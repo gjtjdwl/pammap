@@ -11,6 +11,15 @@ export interface Booth {
   waitingTeams: number;
 }
 
+export interface BoothItem {
+  itemId: number;
+  itemName: string;
+  itemDescription: string;
+  price: number;
+  imageUrl: string;
+  status: string;
+}
+
 export interface BoothListResponse {
   status: string;
   message: string;
