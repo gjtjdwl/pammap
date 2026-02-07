@@ -7,6 +7,8 @@ interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
+  snap?: number | string | null;
+  onSnapChange?: (snap: number | string | null) => void;
   snapPoints?: number[]; // [0.25, 0.5, 1] 등 커스텀 가능하게
   initialSnap?: number; // 열릴 때 초기 높이
   title?: string; // 접근성용 타이틀
@@ -19,15 +21,32 @@ export default function BottomSheet({
   snapPoints = [0.25, 0.5, 1],
   initialSnap = 0.5,
   title = '상세 정보',
+  snap: controlledSnap,
+  onSnapChange,
 }: BottomSheetProps) {
-  const [snap, setSnap] = useState<number | string | null>(initialSnap);
+  const [internalSnap, setInternalSnap] = useState<number | string | null>(initialSnap);
+
+  const isControlled = controlledSnap !== undefined;
+  const snap = isControlled ? controlledSnap : internalSnap;
+  const setSnap = (newSnap: number | string | null) => {
+    if (onSnapChange) {
+      onSnapChange(newSnap);
+    }
+    if (!isControlled) {
+      setInternalSnap(newSnap);
+    }
+  };
 
   // 열릴 때마다 스냅 위치 초기화 (선택사항)
   useEffect(() => {
     if (isOpen) {
-      setSnap(initialSnap);
+      if (!isControlled) {
+        setInternalSnap(initialSnap);
+      } else if (onSnapChange) {
+        onSnapChange(initialSnap);
+      }
     }
-  }, [isOpen, initialSnap]);
+  }, [isOpen, initialSnap, isControlled, onSnapChange]);
 
   useEffect(() => {
     if (isOpen) {
