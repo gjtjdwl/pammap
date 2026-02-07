@@ -38,7 +38,8 @@ public class WeatherService {
     private final AiProperties aiProperties;
 
     // 위경도 -> 기상청 격자 좌표 변환
-    private WeatherGrid convertToGrid(BigDecimal latitude, BigDecimal longitude) {
+    @Timed(value = "festival.weather.coord", description = "Time taken to convert coordinates to weather grid")
+    public WeatherGrid convertToGrid(BigDecimal latitude, BigDecimal longitude) {
         double lat = latitude.doubleValue();
         double lon = longitude.doubleValue();
 
@@ -163,62 +164,20 @@ public class WeatherService {
                 Double.parseDouble(valueMap.get("WSD")));
     }
 
-    // 단기 예보
-    @Timed(value = "festival.weather.forecast", description = "Time taken to fetch future festival weather")
-    public List<WeatherForecastResponse> getFutureFestivalWeather(
-            Long festivalId,
-            LocalDateTime requestTime) {
-        Festival festival = festivalRepository.findById(festivalId)
-                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
-
-        WeatherGrid grid = convertToGrid(
-                festival.getLatitude(),
-                festival.getLongitude());
-
-        int nx = grid.x();
-        int ny = grid.y();
-
-        // ===============================
-        // 단기예보 base_time 계산
-        // ===============================
-
-        int[] VILAGE_BASE_HOURS = { 2, 5, 8, 11, 14, 17, 20, 23 };
-
-        LocalDateTime vilageBase = null;
-
-        for (int i = VILAGE_BASE_HOURS.length - 1; i >= 0; i--) {
-            LocalDateTime candidate = requestTime
-                    .withHour(VILAGE_BASE_HOURS[i])
-                    .withMinute(0)
-                    .withSecond(0)
-                    .withNano(0);
-
-            if (!candidate.isAfter(requestTime)) {
-                vilageBase = candidate;
-                break;
-            }
-        }
-
-        // 자정 이전(00~01시) 처리
-        if (vilageBase == null) {
-            vilageBase = requestTime.minusDays(1)
-                    .withHour(23)
-                    .withMinute(0)
-                    .withSecond(0)
-                    .withNano(0);
-        }
-
-        String vilageBaseDate = vilageBase.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String vilageBaseTime = vilageBase.format(DateTimeFormatter.ofPattern("HHmm"));
-
+    @Timed(value = "festival.weather.forecast.api", description = "Time taken to call weather forecast API")
+    public List<Map<String, Object>> callWeatherForecastApi(
+            int nx,
+            int ny,
+            String baseDate,
+            String baseTime) {
         String url = UriComponentsBuilder
                 .fromHttpUrl(weatherProperties.getBaseUrl() + "/getVilageFcst")
                 .queryParam("serviceKey", weatherProperties.getApiKey())
                 .queryParam("numOfRows", 500)
                 .queryParam("pageNo", 1)
                 .queryParam("dataType", "JSON")
-                .queryParam("base_date", vilageBaseDate)
-                .queryParam("base_time", vilageBaseTime)
+                .queryParam("base_date", baseDate)
+                .queryParam("base_time", baseTime)
                 .queryParam("nx", nx)
                 .queryParam("ny", ny)
                 .build()
@@ -231,8 +190,13 @@ public class WeatherService {
 
         List<Map<String, Object>> items = (List<Map<String, Object>>) ((Map<String, Object>) body.get("items"))
                 .get("item");
+        return items;
+    }
 
-        // 시간별 category 맵 구성
+    @Timed(value = "festival.weather.forecast.parse", description = "Time taken to parse weather forecast data")
+    public List<WeatherForecastResponse> parseWeatherForecastItems(
+            List<Map<String, Object>> items,
+            LocalDateTime requestTime) {
         Map<LocalDateTime, Map<String, String>> forecastMap = new HashMap<>();
 
         for (Map<String, Object> item : items) {
@@ -281,6 +245,59 @@ public class WeatherService {
                     Double.parseDouble(valueMap.get("WSD"))));
         }
         return result;
+    }
+
+    // 단기 예보
+    @Timed(value = "festival.weather.forecast", description = "Time taken to fetch future festival weather")
+    public List<WeatherForecastResponse> getFutureFestivalWeather(
+            Long festivalId,
+            LocalDateTime requestTime) {
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FESTIVAL_NOT_FOUND));
+
+        WeatherGrid grid = convertToGrid(
+                festival.getLatitude(),
+                festival.getLongitude());
+
+        int nx = grid.x();
+        int ny = grid.y();
+
+        // ===============================
+        // 단기예보 base_time 계산
+        // ===============================
+
+        int[] VILAGE_BASE_HOURS = { 2, 5, 8, 11, 14, 17, 20, 23 };
+
+        LocalDateTime vilageBase = null;
+
+        for (int i = VILAGE_BASE_HOURS.length - 1; i >= 0; i--) {
+            LocalDateTime candidate = requestTime
+                    .withHour(VILAGE_BASE_HOURS[i])
+                    .withMinute(0)
+                    .withSecond(0)
+                    .withNano(0);
+
+            if (!candidate.isAfter(requestTime)) {
+                vilageBase = candidate;
+                break;
+            }
+        }
+
+        // 자정 이전(00~01시) 처리
+        if (vilageBase == null) {
+            vilageBase = requestTime.minusDays(1)
+                    .withHour(23)
+                    .withMinute(0)
+                    .withSecond(0)
+                    .withNano(0);
+        }
+
+        String vilageBaseDate = vilageBase.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String vilageBaseTime = vilageBase.format(DateTimeFormatter.ofPattern("HHmm"));
+
+        List<Map<String, Object>> items = callWeatherForecastApi(nx, ny, vilageBaseDate, vilageBaseTime);
+
+        return parseWeatherForecastItems(items, requestTime);
     }
 
     @Timed(value = "festival.weather.recommendation", description = "Time taken to fetch festival weather recommendation")
