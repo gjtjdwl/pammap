@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, Eye, EyeOff, Send, ChevronLeft } from 'lucide-react';
-import { NOTICE_TYPES, NoticeType, NoticeTypeConfig } from '@/types/notice';
+import { NOTICE_TYPES, NoticeTypeConfig } from '@/types/notice';
 
 interface NoticeCreateModalProps {
   isOpen: boolean;
@@ -48,9 +48,6 @@ export default function NoticeCreateModal({
 
   const getGeneratedTitle = (): string => {
     if (!selectedType) return '';
-    if (selectedType.type === 'NOTICE' || selectedType.type === 'ETC') {
-      return selectedType.titleTemplate + (fieldValues.title || '');
-    }
     return selectedType.titleTemplate;
   };
 
@@ -164,7 +161,20 @@ export default function NoticeCreateModal({
                     {field.label}
                     {field.required && <span className="text-red-500 ml-0.5">*</span>}
                   </label>
-                  {field.key === 'content' ? (
+                  {field.inputType === 'select' && field.options ? (
+                    <select
+                      value={fieldValues[field.key] || ''}
+                      onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                      className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-base bg-white"
+                    >
+                      <option value="">{field.placeholder}</option>
+                      {field.options.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : field.key === 'content' ? (
                     <textarea
                       value={fieldValues[field.key] || ''}
                       onChange={(e) => handleFieldChange(field.key, e.target.value)}
@@ -173,7 +183,7 @@ export default function NoticeCreateModal({
                     />
                   ) : (
                     <input
-                      type={field.key === 'age' ? 'number' : 'text'}
+                      type={field.inputType === 'number' ? 'number' : 'text'}
                       value={fieldValues[field.key] || ''}
                       onChange={(e) => handleFieldChange(field.key, e.target.value)}
                       className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-base"
