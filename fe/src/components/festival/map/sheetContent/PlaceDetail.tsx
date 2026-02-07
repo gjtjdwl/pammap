@@ -52,13 +52,25 @@ export default function PlaceDetail() {
       <div className="space-y-4">
         <p className="text-gray-600 text-sm">{description}</p>
 
-        {/* 길찾기 버튼 (구분선 위로 이동) */}
-        <button
-          onClick={() => navigateDirectly(selectedPlace)}
-          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
-        >
-          길찾기
-        </button>
+        {/* 버튼 영역 (길찾기 + 더보기) */}
+        {/* 버튼 영역 (길찾기 + 더보기) */}
+        <div className="flex gap-2.5">
+          <button
+            onClick={() => navigateDirectly(selectedPlace)}
+            className="flex-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 rounded-full shadow-md transition flex items-center justify-center gap-1.5 text-sm"
+          >
+            길찾기
+          </button>
+          <button
+            className="flex-1 bg-white border border-blue-100 hover:bg-blue-50 text-blue-600 font-bold py-2.5 rounded-full shadow-sm transition flex items-center justify-center gap-1.5 text-sm"
+            onClick={() => {
+              // TODO: 더보기 상세 페이지 이동 등 구현
+              console.log('출발 클릭');
+            }}
+          >
+            자세히
+          </button>
+        </div>
 
         <div className="py-4 border-t border-gray-100">
           <div className="flex items-center text-sm text-gray-600 mb-2">
