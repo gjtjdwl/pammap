@@ -6,7 +6,7 @@ import com.ssafy.festival.global.common.enums.CacheType;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCache;
-import org.springframework.cache.caffeine.CaffeineCacheManager;
+
 import org.springframework.cache.support.SimpleCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,19 +15,28 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-
 @Configuration
+@EnableCaching
 public class CacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager manager = new CaffeineCacheManager();
+        SimpleCacheManager cacheManager = new SimpleCacheManager();
 
-        manager.setCaffeine(
-                Caffeine.newBuilder()
-                        .expireAfter(new HourlyExpiry<>())
-        );
+        List<CaffeineCache> caches = Arrays.asList(
+                new CaffeineCache(
+                        "festivalWeather",
+                        Caffeine.newBuilder()
+                                .expireAfter(new HourlyExpiry<>())
+                                .build()),
+                new CaffeineCache(
+                        "festivalList",
+                        Caffeine.newBuilder()
+                                .expireAfterWrite(60, TimeUnit.SECONDS)
+                                .maximumSize(1000)
+                                .build()));
 
-        return manager;
+        cacheManager.setCaches(caches);
+        return cacheManager;
     }
 }

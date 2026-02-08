@@ -2,7 +2,7 @@ package com.ssafy.festival.festival.service;
 
 import com.querydsl.core.Tuple;
 import com.ssafy.festival.ai.dto.AiProgramDto;
-import com.ssafy.festival.config.WeatherProperties;
+
 import com.ssafy.festival.festival.domain.*;
 import com.ssafy.festival.festival.domain.enums.*;
 import com.ssafy.festival.festival.dto.*;
@@ -12,15 +12,13 @@ import com.ssafy.festival.global.exception.ErrorCode;
 import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -35,8 +33,9 @@ public class FestivalService {
         private final ZoneRepository zoneRepository;
         private final FacilityRepository facilityRepository;
 
+        @Cacheable(value = "festivalList", key = "#province.name()", unless = "#result.isEmpty()")
         @Timed(value = "festival.list", description = "Time taken to fetch festival list")
-        public List<FestivalResponse> getFestivalList(ProvinceType province) {
+        public List<FestivalResponse> getFestivals(ProvinceType province) {
                 List<Festival> festivalList = festivalRepository.findByProvince(province);
                 return festivalList.stream()
                                 .map(FestivalResponse::from)

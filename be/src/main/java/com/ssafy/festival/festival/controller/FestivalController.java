@@ -6,7 +6,7 @@ import com.ssafy.festival.festival.dto.*;
 import com.ssafy.festival.festival.domain.enums.FacilityCategory;
 import com.ssafy.festival.festival.domain.enums.ProvinceType;
 import com.ssafy.festival.festival.service.FestivalService;
-import com.ssafy.festival.festival.service.WeatherService;
+
 import com.ssafy.festival.global.common.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,8 +23,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 
 @Tag(name = "축제 API", description = "축제 정보 관련 API입니다.")
@@ -62,7 +60,7 @@ public class FestivalController {
                         @RequestParam(required = true, name = "province") ProvinceType province) {
                 if (province == null)
                         return ResponseEntity.badRequest().body(ApiResult.error("province 파라미터 누락"));
-                return ResponseEntity.ok(ApiResult.success(festivalService.getFestivalList(province)));
+                return ResponseEntity.ok(ApiResult.success(festivalService.getFestivals(province)));
         }
 
         @GetMapping("/top")
