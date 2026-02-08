@@ -4,6 +4,7 @@ export interface ZoneDataType {
   name: string;
   category: string;
   spotList: SpotType[];
+  color: string;
 }
 export interface SpotType {
   latitude: number;
