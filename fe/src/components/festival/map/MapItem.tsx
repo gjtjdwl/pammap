@@ -273,9 +273,16 @@ export default function MapItem({ festivalId }: MapItemProps) {
       setNavigation(null);
       setSearchKeyword(keyword);
       setSelectedZoneId(null); // Reset zone selection on search
-    } else {
       setSearchKeyword('');
     }
+  };
+
+  const handleSearchBarClick = () => {
+    setSelectedPlace(null);
+    setSelectedCategory(null);
+    setNavigation(null);
+    setSelectedZoneId(null);
+    setSearchKeyword('');
   };
 
   return (
@@ -295,6 +302,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
               placeholder="시설물 검색 (예: 화장실, 푸드트럭)"
               onSearch={handleSearch}
               value={searchKeyword}
+              onClick={handleSearchBarClick}
             />
           </div>
         </div>
