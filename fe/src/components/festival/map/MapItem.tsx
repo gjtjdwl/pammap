@@ -273,7 +273,6 @@ export default function MapItem({ festivalId }: MapItemProps) {
       setNavigation(null);
       setSearchKeyword(keyword);
       setSelectedZoneId(null); // Reset zone selection on search
-      setSearchKeyword('');
     }
   };
 
