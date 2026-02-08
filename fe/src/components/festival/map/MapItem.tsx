@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Script from 'next/script';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import { getMarkerContent, getAnchorPoint, moveMapToOffset } from '@/utils/mapUtils';
@@ -15,6 +15,7 @@ import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
 import SearchBar from '@/components/common/SearchBar';
 import { useCallback } from 'react';
+import CurrentZoneCard from './CurrentZoneCard';
 interface MapItemProps {
   festivalId: string;
 }
@@ -46,6 +47,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
     zoneBooths,
   } = useMapStore();
 
+  const [isZoneCardVisible, setIsZoneCardVisible] = useState(false);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
   // 축제장 데이터 로딩
@@ -312,17 +314,32 @@ export default function MapItem({ festivalId }: MapItemProps) {
         </div>
 
         <div ref={mapElement} className="w-full h-full outline-none" />
-        {/* 3. 내 위치로 이동 버튼 (우측 하단) */}
-        <button
-          onClick={moveToMyLocation}
-          className="group absolute bottom-24 right-6 z-[500] bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
-          aria-label="내 위치로 이동"
-        >
-          <GpsFixedIcon className="text-gray-700" />
-          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-md pointer-events-none">
-            내 위치로 이동
-          </span>
-        </button>
+
+        {/* [핵심 레이아웃] 하단 UI 스택 컨테이너
+          - absolute bottom-0: 화면 바닥에 고정
+          - pb-20: FestivalBottomNav 높이(약 80px)만큼 빈 공간 확보 -> Nav 위에 얹혀있는 효과
+          - flex-col: 세로로 쌓음 (위: 내 위치 버튼, 아래: 구역 카드)
+        */}
+        <div className="absolute bottom-2 left-0 right-0 z-[500] pointer-events-none flex flex-col justify-end pb-20 gap-3">
+          {/* 1. 내 위치로 이동 버튼 */}
+          {/* flex 컨테이너 안에 있으므로, 아래에 카드가 생기면 자동으로 위로 밀려 올라갑니다. */}
+          <div className="flex justify-end px-6 pointer-events-auto transition-all duration-300">
+            <button
+              onClick={moveToMyLocation}
+              className="group bg-white p-3 rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 active:scale-95 transition-transform"
+              aria-label="내 위치로 이동"
+            >
+              <GpsFixedIcon className="text-gray-700" />
+              <span className="absolute right-full mr-2 top-1/2 -translate-y-1/2 hidden group-hover:block whitespace-nowrap bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-md pointer-events-none">
+                내 위치로 이동
+              </span>
+            </button>
+          </div>
+
+          {/* 2. 현재 구역 알림 카드 */}
+          {/* 카드가 렌더링되면 공간을 차지하며 위쪽 버튼을 밀어 올립니다. */}
+          <CurrentZoneCard onZoneClick={handleZoneClick} />
+        </div>
       </div>
     </>
   );
