@@ -69,20 +69,13 @@
 
 ### Frontend
 1.  `fe` 디렉토리로 이동합니다.
-2.  **환경 변수 설정**:
-    - `.env.template` 파일을 복사하여 `.env` 파일을 생성합니다.
-    - `cp .env.template .env`
-    - 내용은 그대로 두거나 필요한 경우 수정합니다 (지도 API 키 등).
-3.  의존성 설치: `pnpm install --frozen-lockfile`
-4.  빌드: `pnpm build`
-5.  실행: `pnpm start` (Standalone 모드 사용 시 `node server.js`)
+2.  의존성 설치: `pnpm install --frozen-lockfile`
+3.  빌드: `pnpm build`
+4.  실행: `pnpm start` (Standalone 모드 사용 시 `node server.js`)
 
 ### AI
 1.  `ai` 디렉토리로 이동합니다.
-2.  **환경 변수 설정**:
-    - `.env` 파일을 생성하고 다음 내용을 추가합니다.
-    - `GROQ_API_KEY=YOUR_API_KEY_HERE`
-3.  패키지 설치: `pip install -r requirements.txt`
-4.  실행: `python main.py` (또는 `uvicorn` 직접 실행)
+2.  패키지 설치: `pip install -r requirements.txt`
+3.  실행: `python main.py` (또는 `uvicorn` 직접 실행)
 
 
