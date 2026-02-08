@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { ChevronLeft, Search } from 'lucide-react';
 import { GRAY } from '@/utils/colors';
 
@@ -13,6 +13,8 @@ interface SearchBarProps {
   onBack?: () => void;
   // 외부 값 제어
   value?: string;
+  // 입력창 클릭 시 동작
+  onClick?: () => void;
 }
 
 export default function SearchBar({
@@ -21,8 +23,10 @@ export default function SearchBar({
   showBackButton = false,
   onBack,
   value,
+  onClick,
 }: SearchBarProps) {
   const [keyword, setKeyword] = useState(value || '');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // 외부 value가 변경되면 내부 keyword도 업데이트
   useEffect(() => {
@@ -38,6 +42,14 @@ export default function SearchBar({
   const handleBack = () => {
     setKeyword(''); // 입력값 초기화
     onBack?.();
+  };
+
+  const handleInputClick = () => {
+    onClick?.();
+    // 포커스 유실 방지를 위해 약간의 지연 후 강제 포커스
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
   };
 
   return (
@@ -58,9 +70,11 @@ export default function SearchBar({
         )}
 
         <input
+          ref={inputRef}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          onClick={handleInputClick}
           placeholder={placeholder}
           className="flex-1 text-sm outline-none placeholder:text-gray-400 pl-1"
         />

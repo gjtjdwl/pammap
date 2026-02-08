@@ -1,6 +1,7 @@
 import api from '@/api/axios';
 import type {
   Booth,
+  BoothItem,
   BoothListResponse,
   CreateBoothRequest,
   UpdateBoothRequest,
@@ -29,7 +30,20 @@ export const fetchBooth = async (festivalId: string, boothId: number): Promise<B
     return null;
   }
 };
-
+export const fetchBoothItem = async (
+  festivalId: string,
+  boothId: number,
+): Promise<BoothItem[] | null> => {
+  try {
+    const res = await api.get<{ data: BoothItem[] }>(
+      `festivals/${festivalId}/booths/${boothId}/items`,
+    );
+    return res.data.data;
+  } catch (error) {
+    console.error('부스 제품 조회 실패:', error);
+    return null;
+  }
+};
 export const createBooth = async (
   festivalId: string,
   data: CreateBoothRequest,

@@ -70,13 +70,33 @@ export default function PlaceList() {
             ? getDistance(myLocation.lat, myLocation.lng, place.latitude, place.longitude)
             : null;
 
+          const isDirectNav = DIRECT_NAV_CATEGORIES.includes(place.category);
+
+          if (isDirectNav) {
+            return (
+              <div
+                key={index}
+                onClick={() => handleItemClick(place)}
+                className="flex items-center justify-between p-4 border border-gray-100 bg-white rounded-xl active:bg-gray-50 cursor-pointer transition"
+              >
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <div className="font-bold text-gray-900 break-keep">{place.name}</div>
+                  <div className="text-xs text-gray-500 line-clamp-1">{place.content}</div>
+                </div>
+                <div className="flex items-center justify-center pl-4 border-l border-gray-100 h-full">
+                  <span className="text-blue-600 font-bold text-sm whitespace-nowrap">길찾기</span>
+                </div>
+              </div>
+            );
+          }
+
           return (
             <div
               key={index}
               onClick={() => handleItemClick(place)}
               className="flex flex-col p-4 border border-gray-100 rounded-xl hover:bg-blue-50/50 active:bg-blue-50 cursor-pointer transition"
             >
-              <div className="flex justify-between items-start gap-2">
+              <div className="flex justify-between items-center gap-2">
                 <div className="font-bold text-gray-900 break-keep">{place.name}</div>
                 {distance !== null && (
                   <span className="shrink-0 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">
