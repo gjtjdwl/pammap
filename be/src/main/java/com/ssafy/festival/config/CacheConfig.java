@@ -19,24 +19,30 @@ import java.util.concurrent.TimeUnit;
 @EnableCaching
 public class CacheConfig {
 
-    @Bean
-    public CacheManager cacheManager() {
-        SimpleCacheManager cacheManager = new SimpleCacheManager();
+        @Bean
+        public CacheManager cacheManager() {
+                SimpleCacheManager cacheManager = new SimpleCacheManager();
 
-        List<CaffeineCache> caches = Arrays.asList(
-                new CaffeineCache(
-                        "festivalWeather",
-                        Caffeine.newBuilder()
-                                .expireAfter(new HourlyExpiry<>())
-                                .build()),
-                new CaffeineCache(
-                        "festivalList",
-                        Caffeine.newBuilder()
-                                .expireAfterWrite(60, TimeUnit.SECONDS)
-                                .maximumSize(1000)
-                                .build()));
+                List<CaffeineCache> caches = Arrays.asList(
+                                new CaffeineCache(
+                                                "festivalWeather",
+                                                Caffeine.newBuilder()
+                                                                .expireAfter(new HourlyExpiry<>())
+                                                                .build()),
+                                new CaffeineCache(
+                                                "festivalList",
+                                                Caffeine.newBuilder()
+                                                                .expireAfterWrite(60, TimeUnit.SECONDS)
+                                                                .maximumSize(1000)
+                                                                .build()),
+                                new CaffeineCache(
+                                                "festivalTop",
+                                                Caffeine.newBuilder()
+                                                                .expireAfterWrite(1, TimeUnit.HOURS)
+                                                                .maximumSize(100)
+                                                                .build()));
 
-        cacheManager.setCaches(caches);
-        return cacheManager;
-    }
+                cacheManager.setCaches(caches);
+                return cacheManager;
+        }
 }
