@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 
 import SearchBar from '@/components/common/SearchBar';
-import FilterButton from '@/components/common/FilterButton';
 import TopFestivalList from '@/components/main/TopFestivalList';
 import FestivalSearchList from '@/components/main/FestivalSearchList';
 import useGeolocationPermission from '@/hooks/useGeolocationPermission';
@@ -14,49 +13,12 @@ import { searchFestivals } from '@/api/festivalSearchApi';
 import { useMapStore } from '@/store/useMapStore';
 import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
 import { getTopFestivals } from '@/api/topFestivalApi';
-import type { FestivalSearchParams, FestivalSearchResult, Province } from '@/types/festivalSearch';
+import type { FestivalSearchParams, FestivalSearchResult } from '@/types/festivalSearch';
 import type { TopFestival } from '@/types/topFestival';
+import FestivalLoadingModal from '@/components/main/FestivalLoadingModal';
 
-// 드롭다운 옵션 및 라벨 맵핑
-const PROVINCE_LABEL_MAP: Record<Province, string> = {
-  SEOUL: '서울',
-  GYEONGGI: '경기',
-  GANGWON: '강원',
-  CHUNGBUK: '충북',
-  CHUNGNAM: '충남',
-  JEONBUK: '전북',
-  JEONNAM: '전남',
-  GYEONGBUK: '경북',
-  GYEONGNAM: '경남',
-  JEJU: '제주',
-  BUSAN: '부산',
-  DAEJEON: '대전',
-  INCHEON: '인천',
-  ULSAN: '울산',
-  DAEGU: '대구',
-  GWANGJU: '광주',
-};
-
-const REGION_OPTIONS = Object.entries(PROVINCE_LABEL_MAP).map(([value, label]) => ({
-  value: value as Province,
-  label,
-}));
-
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({
-  value: i + 1,
-  label: `${i + 1}월`,
-}));
-
-// 필터 버튼에 표시할 라벨 반환 함수
-const getRegionLabel = (province?: Province) => {
-  if (!province) return '지역';
-  return PROVINCE_LABEL_MAP[province];
-};
-
-const getMonthLabel = (month?: number) => {
-  if (!month) return '월별';
-  return `${month}월`;
-};
+import FestivalFilter from '@/components/main/FestivalFilter';
+import { NearbyFestival } from '@/types/nearbyFestival';
 
 export default function HomePage() {
   const [filters, setFilters] = useState<FestivalSearchParams>({});
@@ -65,16 +27,107 @@ export default function HomePage() {
 
   const [topFestivals, setTopFestivals] = useState<TopFestival[]>([]);
   const [topLoading, setTopLoading] = useState(true);
+  const [showLocationModal, setShowLocationModal] = useState(false);
 
-  const [gpsChecked, setGpsChecked] = useState(false);
+  // const [gpsChecked, setGpsChecked] = useState(false);
 
-  const { permission } = useGeolocationPermission();
+  const permission = useGeolocationPermission();
   const { myLocation, setMyLocation } = useMapStore();
+  // -----------------------------------------------------------
+  // 1. 공통 데이터 로딩 함수 (인기 축제)
+  // -----------------------------------------------------------
+  const fetchTopList = async () => {
+    // 이미 데이터가 있으면 다시 부르지 않음 (최적화)
+    if (topFestivals.length > 0 && !topLoading) return;
 
-  // 필터 드롭다운
-  const [isRegionOpen, setIsRegionOpen] = useState(false);
-  const [isMonthOpen, setIsMonthOpen] = useState(false);
+    try {
+      setTopLoading(true);
+      const data = await getTopFestivals();
+      if (data) setTopFestivals(data);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setTopLoading(false);
+    }
+  };
 
+  // -----------------------------------------------------------
+  // 2. 초기 진입 로직 (모달 띄울지 vs 바로 데이터 부를지 결정)
+  // -----------------------------------------------------------
+  useEffect(() => {
+    // 검색 중이면 패스
+    if (filters.keyword) return;
+
+    // 이미 위치 권한이 있고 위치도 잡혀있다면 -> 모달 필요 없이 바로 주변 축제 로딩
+    if (permission === 'granted' && myLocation) {
+      // (아래 3번 useEffect에서 처리되므로 여기선 아무것도 안 해도 됨)
+      return;
+    }
+
+    // 모달을 본 적 있는지 체크
+    const hasSeenModal = sessionStorage.getItem('hasSeenLocationModal');
+
+    if (!hasSeenModal) {
+      // 안 봤으면 모달 띄우기 (데이터 로딩 X -> 스켈레톤 상태 유지)
+      setShowLocationModal(true);
+    } else {
+      // 이미 봤으면 모달 안 띄우고 인기 축제 바로 로딩
+      fetchTopList();
+    }
+  }, []); // 마운트 시 1회만 실행
+
+  // -----------------------------------------------------------
+  // 3. 위치 정보가 들어왔을 때 데이터 교체 (주변 축제)
+  // -----------------------------------------------------------
+  useEffect(() => {
+    if (!myLocation) return;
+
+    // 위치가 잡히면 주변 축제로 리스트 업데이트 (Silent Update)
+    const fetchNearby = async () => {
+      setTopLoading(true);
+      try {
+        const nearby = await getNearbyFestivals(myLocation.lat, myLocation.lng);
+        if (nearby && nearby.length > 0) {
+          setTopFestivals(nearby as unknown as TopFestival[]);
+        } else {
+          // 주변에 축제가 없으면 인기 축제로 유지 (혹은 안내 메시지)
+          if (topFestivals.length === 0) fetchTopList();
+        }
+      } catch (e) {
+        console.error(e);
+        fetchTopList(); // 에러 나면 안전하게 인기 축제로
+      } finally {
+        setTopLoading(false);
+      }
+    };
+
+    fetchNearby();
+  }, [myLocation]);
+
+  // -----------------------------------------------------------
+  // 4. 모달 핸들러
+  // -----------------------------------------------------------
+
+  // 모달 닫기 (취소/거부) -> 인기 축제 보여주기
+  const handleCloseModal = () => {
+    setShowLocationModal(false);
+    sessionStorage.setItem('hasSeenLocationModal', 'true');
+
+    // 거절했으니 인기 축제 로딩
+    if (topFestivals.length === 0) {
+      fetchTopList();
+    }
+  };
+
+  // 모달 성공 (위치 찾음) -> 모달에서 받은 데이터로 교체
+  const handleUpdateList = (nearbyData: NearbyFestival[]) => {
+    setTopFestivals(nearbyData as unknown as TopFestival[]);
+    setTopLoading(false);
+    // 여기서 setShowLocationModal(false)는 하지 않음 (모달이 결과 화면을 보여주고 있으므로)
+    // 사용자가 모달의 "닫기"나 "보러가기"를 누를 때 닫힘
+  };
+
+  // 축제 검색 api 호출
   const fetchFestivals = async (params: FestivalSearchParams) => {
     setLoading(true);
     try {
@@ -94,6 +147,11 @@ export default function HomePage() {
     fetchFestivals(next);
   };
 
+  const handleFilterChange = (newFilters: FestivalSearchParams) => {
+    setFilters(newFilters);
+    fetchFestivals(newFilters);
+  };
+
   // 뒤로 가기 버튼 클릭 시 필터 초기화
   const handleBack = () => {
     setFilters({});
@@ -103,59 +161,15 @@ export default function HomePage() {
   const isSearching = Boolean(filters.keyword);
   const isNearbyMode = permission === 'granted' && Boolean(myLocation);
 
-  // GPS 위치 정보 가져오기 (메인 진입 시 1회)
+  // GPS 위치 수집 로직 (기존 유지하되, gpsChecked state는 이제 안 씀)
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setGpsChecked(true);
-      return;
-    }
-
+    if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-
-        setMyLocation({
-          lat: latitude,
-          lng: longitude,
-        });
-
-        setGpsChecked(true);
-      },
-      () => {
-        setGpsChecked(true);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-      },
+      (pos) => setMyLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => console.log('위치 수집 실패'),
+      { timeout: 10000 }, // 정확도 낮춤 (속도 위주)
     );
   }, [setMyLocation]);
-
-  // 추천 / 주변 축제 분기
-  useEffect(() => {
-    if (isSearching) return;
-    if (!gpsChecked) return;
-
-    const fetchTop = async () => {
-      setTopLoading(true);
-      try {
-        if (permission === 'granted' && myLocation) {
-          const nearby = await getNearbyFestivals(myLocation.lat, myLocation.lng);
-          if (nearby) {
-            setTopFestivals(nearby as unknown as TopFestival[]);
-            return;
-          }
-        }
-
-        const top = await getTopFestivals();
-        if (top) setTopFestivals(top);
-      } finally {
-        setTopLoading(false);
-      }
-    };
-
-    fetchTop();
-  }, [permission, myLocation, isSearching, gpsChecked]);
 
   return (
     <main className="min-h-screen px-6 py-6 bg-gray-50">
@@ -166,85 +180,7 @@ export default function HomePage() {
         onBack={handleBack}
       />
 
-      <div className="relative mb-6 flex gap-2">
-        {/* 지역 필터 */}
-        <div className="relative">
-          <FilterButton
-            label={getRegionLabel(filters.province)}
-            selected={Boolean(filters.province)}
-            opened={isRegionOpen}
-            onClick={() => {
-              setIsRegionOpen((prev) => !prev);
-              setIsMonthOpen(false);
-            }}
-          />
-
-          {isRegionOpen && (
-            <div
-              className="absolute left-0 z-10 mt-2 w-36 rounded-xl bg-white border"
-              style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-            >
-              {REGION_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 first:rounded-t-xl last:rounded-b-xl"
-                  onClick={() => {
-                    const next = {
-                      ...filters,
-                      province: option.value,
-                    };
-                    setFilters(next);
-                    fetchFestivals(next);
-                    setIsRegionOpen(false);
-                  }}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 월별 필터 */}
-        <div className="relative">
-          <FilterButton
-            label={getMonthLabel(filters.month)}
-            selected={Boolean(filters.month)}
-            opened={isMonthOpen}
-            onClick={() => {
-              setIsMonthOpen((prev) => !prev);
-              setIsRegionOpen(false);
-            }}
-          />
-
-          {isMonthOpen && (
-            <div
-              className="absolute left-0 z-10 mt-2 w-28 rounded-xl bg-white border"
-              style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-            >
-              {MONTH_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 first:rounded-t-xl last:rounded-b-xl"
-                  onClick={() => {
-                    const next = {
-                      ...filters,
-                      month: option.value,
-                    };
-                    setFilters(next);
-                    fetchFestivals(next);
-                    setIsMonthOpen(false);
-                  }}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      <FestivalFilter filters={filters} onChange={handleFilterChange} />
 
       {isSearching ? (
         <FestivalSearchList festivals={festivals} loading={loading} />
@@ -274,6 +210,10 @@ export default function HomePage() {
             loading={topLoading}
             showDistance={isNearbyMode}
           />
+
+          {showLocationModal && (
+            <FestivalLoadingModal onClose={handleCloseModal} onUpdateList={handleUpdateList} />
+          )}
         </>
       )}
     </main>
