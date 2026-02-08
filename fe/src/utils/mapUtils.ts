@@ -241,3 +241,58 @@ export const CATEGORIES = [
   { label: '안내소', code: 'INFORMATION_CENTER', icon: 'ℹ️' },
   { label: '매표소', code: 'OTHERS', icon: '🛒' },
 ];
+
+const isLeft = (
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+) => {
+  return (p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y);
+};
+
+// Winding Number 알고리즘을 사용한 정확한 포함 여부 확인
+export const isPointInPolygon = (
+  latitude: number,
+  longitude: number,
+  polygon: { latitude: number; longitude: number }[],
+) => {
+  if (!polygon || polygon.length < 3) return false;
+
+  const x = Number(longitude); // 내 위치 X
+  const y = Number(latitude); // 내 위치 Y
+
+  let wn = 0; // Winding Number (회전수 카운터)
+
+  // 폴리곤의 모든 변을 순회
+  for (let i = 0; i < polygon.length; i++) {
+    // 현재 점(P1)과 다음 점(P2) 연결 (마지막 점은 다시 처음 점과 연결)
+    const p1 = polygon[i];
+    const p2 = polygon[(i + 1) % polygon.length];
+
+    const x1 = Number(p1.longitude);
+    const y1 = Number(p1.latitude);
+    const x2 = Number(p2.longitude);
+    const y2 = Number(p2.latitude);
+
+    if (y1 <= y) {
+      // 상향 교차 (Upward crossing) 시도
+      if (y2 > y) {
+        // 점이 선분의 왼쪽에 있다면 유효한 교차로 간주
+        if (isLeft({ x: x1, y: y1 }, { x: x2, y: y2 }, { x: x, y: y }) > 0) {
+          wn++;
+        }
+      }
+    } else {
+      // 하향 교차 (Downward crossing) 시도
+      if (y2 <= y) {
+        // 점이 선분의 오른쪽에 있다면 유효한 교차로 간주
+        if (isLeft({ x: x1, y: y1 }, { x: x2, y: y2 }, { x: x, y: y }) < 0) {
+          wn--;
+        }
+      }
+    }
+  }
+
+  // 회전수가 0이 아니면 내부, 0이면 외부
+  return wn !== 0;
+};

@@ -1,5 +1,6 @@
 // 존 데이터
 export interface ZoneDataType {
+  description: string;
   id: number;
   name: string;
   category: string;
