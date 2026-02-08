@@ -111,17 +111,27 @@ export default function FestivalLoadingModal({ onClose, onUpdateList }: Festival
           </>
         )}
 
-        {/* --- 2. 로딩 중 --- */}
+        {/* --- 2. 로딩 중 (텍스트 + 스켈레톤) --- */}
         {step === 'LOADING' && (
-          <>
-            <div className="py-8 flex flex-col items-center">
-              {/* ... (기존 로딩 애니메이션 유지) ... */}
-              <div className="text-3xl animate-bounce">🏃</div>
-            </div>
-            <h2 className="text-xl font-bold text-gray-900 animate-pulse">
-              가장 가까운 축제를 찾는 중...
+          <div className="w-full text-left animate-pulse">
+            {' '}
+            {/* 전체에 animate-pulse 적용 */}
+            {/* 1. 상단 배지 스켈레톤 (결과 화면의 D-day 배지 자리 확보) */}
+            <div className="w-16 h-6 bg-gray-200 rounded-full mb-3" />
+            {/* 2. 🔥 핵심: 텍스트 노출 (회색 박스 대신 진짜 글씨를 넣음) */}
+            <h2 className="text-xl font-bold text-gray-900 mb-4 h-8 flex items-center">
+              가장 가까운 축제를 찾는 중... 🏃
             </h2>
-          </>
+            {/* 3. 이미지 카드 스켈레톤 (높이 h-72 고정 -> CLS 방지 핵심!) */}
+            <div className="w-full h-72 rounded-xl bg-gray-200 mb-5 flex items-center justify-center"></div>
+            {/* 4. 버튼 영역 스켈레톤 */}
+            <div className="w-full space-y-3">
+              {/* 메인 버튼 (축제 보러가기) 자리 */}
+              <div className="w-full h-14 bg-gray-200 rounded-xl" />
+              {/* 서브 버튼 (닫기) 자리 */}
+              <div className="w-full h-5 bg-gray-200 rounded mx-auto mt-2 w-1/2" />
+            </div>
+          </div>
         )}
 
         {/* --- 3. 권한 거절됨 (Denied) --- */}
