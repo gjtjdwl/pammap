@@ -16,9 +16,20 @@ export default function TopFestivalList({
 }: TopFestivalListProps) {
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-6 min-h-[calc(100vh-250px)]">
-        <div className="w-10 h-10 border-4 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
-        <div className="text-sm font-semibold text-gray-600">축제 정보를 불러오는 중입니다.</div>
+      <div className="flex flex-col gap-3">
+        {/* 4개 정도의 가짜 카드를 보여줌 */}
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex p-4 border border-gray-100 rounded-xl bg-white">
+            {/* 이미지 영역 뼈대 */}
+            <div className="w-20 h-28 bg-gray-200 rounded-lg mr-6 animate-pulse" />
+            <div className="flex-1 space-y-3 py-2">
+              {/* 텍스트 영역 뼈대 */}
+              <div className="h-5 bg-gray-200 rounded w-3/4 animate-pulse" />
+              <div className="h-4 bg-gray-200 rounded w-1/2 animate-pulse" />
+              <div className="h-4 bg-gray-200 rounded w-2/3 animate-pulse" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
