@@ -15,6 +15,7 @@ HOST_IP=YOUR_HOST_IP
 OPENAI_API_KEY=YOUR_OPENAI_API_KEY
 WEATHER_API_KEY=YOUR_WEATHER_API_KEY
 WEATHER_BASE_URL=https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0
+AI_BASEURL=http://localhost:8000
 ```
 
 ### 1-2. Frontend (`fe/.env.local`)
