@@ -21,7 +21,7 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
 
   useEffect(() => {
     const loadBoothDetail = async () => {
-      if (selectedPlace?.id && festivalId) {
+      if (selectedPlace?.id && festivalId && selectedPlace.category === 'BOOTH') {
         // 병렬로 요청하여 상세 정보와 아이템 목록을 모두 가져옴
         const [detailData, itemsData] = await Promise.all([
           fetchBooth(festivalId, Number(selectedPlace.id)),
@@ -30,6 +30,9 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
 
         setBoothDetail(detailData);
         setBoothItems(itemsData || []);
+      } else {
+        setBoothDetail(null);
+        setBoothItems([]);
       }
     };
 
@@ -71,17 +74,20 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
           >
             길찾기
           </button>
-          <button
-            className="flex-1 bg-white border border-blue-100 hover:bg-blue-50 text-blue-600 font-bold py-2.5 rounded-full shadow-sm transition flex items-center justify-center gap-1.5 text-sm"
-            onClick={() => {
-              // 더보기 버튼 클릭 시 바텀시트 확장
-              if (onExpand) {
-                onExpand();
-              }
-            }}
-          >
-            자세히
-          </button>
+
+          {selectedPlace.category === 'BOOTH' && (
+            <button
+              className="flex-1 bg-white border border-blue-100 hover:bg-blue-50 text-blue-600 font-bold py-2.5 rounded-full shadow-sm transition flex items-center justify-center gap-1.5 text-sm"
+              onClick={() => {
+                // 더보기 버튼 클릭 시 바텀시트 확장
+                if (onExpand) {
+                  onExpand();
+                }
+              }}
+            >
+              자세히
+            </button>
+          )}
         </div>
 
         <div className="py-4 border-t border-gray-100">
