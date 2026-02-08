@@ -62,14 +62,15 @@ export default function useInitializeMap({
       const path = zone.spotList.map(
         (c: SpotType) => new naver.maps.LatLng(c.latitude, c.longitude),
       );
-      const colorSet = POLYGON_COLORS[index % POLYGON_COLORS.length];
+      const zoneColor = zone.color || POLYGON_COLORS[index % POLYGON_COLORS.length].fill;
+      const strokeColor = zone.color || POLYGON_COLORS[index % POLYGON_COLORS.length].stroke;
 
       const polygon = new naver.maps.Polygon({
         map: map,
         paths: [path],
-        fillColor: colorSet.fill,
+        fillColor: zoneColor,
         fillOpacity: 0.4,
-        strokeColor: colorSet.stroke,
+        strokeColor: strokeColor,
         strokeWeight: 1,
         clickable: true,
       });
