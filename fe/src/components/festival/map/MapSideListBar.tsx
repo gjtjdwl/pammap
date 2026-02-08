@@ -1,7 +1,7 @@
 import { useMapStore } from '@/store/useMapStore';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { X } from 'lucide-react';
-import BottomSheet from '@/components/common/BottomSheet';
+import BottomSheet, { BottomSheetRef } from '@/components/common/BottomSheet';
 
 import PlaceList from './sheetContent/PlaceList';
 import PlaceDetail from './sheetContent/PlaceDetail';
@@ -17,20 +17,22 @@ export default function MapSideListBar() {
     setSelectedCategory,
     navigation,
     setNavigation,
-    searchKeyword, // store에서 가져옴
+    searchKeyword,
     setSearchKeyword,
     selectedZoneId,
     setSelectedZoneId,
   } = useMapStore();
 
-  // 뷰 모드 결정 (Nav > Detail > List 순서)
+  const sheetRef = useRef<BottomSheetRef>(null);
+
+  // 뷰 모드 우선순위 결정
   const viewMode = navigation
     ? 'NAV'
-    : selectedPlace // [수정] 상세 정보(DETAIL)가 검색(SEARCH)보다 우선
+    : selectedPlace
       ? 'DETAIL'
       : searchKeyword
         ? 'SEARCH'
-        : selectedZoneId // [Add] Zone Mode
+        : selectedZoneId
           ? 'ZONE'
           : selectedCategory
             ? 'LIST'
@@ -38,49 +40,48 @@ export default function MapSideListBar() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [prevViewMode, setPrevViewMode] = useState(viewMode);
+  // 애니메이션 중에도 컨텐츠를 유지하기 위한 상태
+  const [contentMode, setContentMode] = useState(viewMode);
 
-  // 모드가 바뀔 때마다 시트 열림 상태 동기화 (Render Phase Update)
-  // useEffect 대신 렌더링 도중 상태를 업데이트하여 cascading render 방지
+  // 뷰 모드 변경 시 열림/닫힘 상태 동기화 및 컨텐츠 모드 업데이트
   if (viewMode !== prevViewMode) {
     setPrevViewMode(viewMode);
+    setIsOpen(!!viewMode);
     if (viewMode) {
-      setIsOpen(true);
-    } else {
-      setIsOpen(false);
+      setContentMode(viewMode);
     }
   }
 
-  // 닫기 핸들러
   const handleClose = () => {
     setIsOpen(false);
-    // 애니메이션이 끝난 후 상태 초기화 (0.3초 딜레이)
-    // 애니메이션이 끝난 후 상태 초기화 (0.3초 딜레이)
+    // 닫힘 애니메이션 후 상태 초기화
     setTimeout(() => {
       setSelectedPlace(null);
       setSelectedCategory(null);
       setNavigation(null);
       setSearchKeyword('');
       setSelectedZoneId(null);
+      // 완전히 닫힌 후에 contentMode 초기화 (선택사항, 안 해도 됨)
     }, 300);
   };
 
-  // 모드별 초기 스냅 포인트 설정
+  // 모드별 초기 스냅 높이
   const getInitialSnap = () => {
-    if (viewMode === 'NAV') return 0.25; // 길안내: 작게
-    return 0.5; // 그 외: 중간
+    if (contentMode === 'NAV') return 0.25;
+    return 0.5;
   };
 
   return (
     <BottomSheet
+      ref={sheetRef}
       isOpen={isOpen}
       onClose={handleClose}
       snapPoints={[0.25, 0.5, 1]}
       initialSnap={getInitialSnap()}
-      // 모드가 바뀔 때마다 시트 상태를 재설정하기 위해 key 사용
-      key={viewMode}
+      // key를 contentMode로 변경하여 닫힐 때 리마운트 방지
+      key={contentMode}
     >
       <div className="flex-1 overflow-y-auto px-4 pb-4 bg-white relative">
-        {/* 우측 상단 닫기 버튼 */}
         <div className="absolute top-3 right-4 z-50">
           <button
             onClick={handleClose}
@@ -91,12 +92,14 @@ export default function MapSideListBar() {
           </button>
         </div>
 
-        {/* 조건부 렌더링 */}
-        {viewMode === 'NAV' && <RouteNavigation />}
-        {viewMode === 'DETAIL' && <PlaceDetail />}
-        {viewMode === 'LIST' && <PlaceList />}
-        {viewMode === 'SEARCH' && <SearchList />}
-        {viewMode === 'ZONE' && <ZoneBoothList />}
+        {contentMode === 'NAV' && <RouteNavigation />}
+
+        {/* '자세히' 버튼 클릭 시 Ref를 통해 즉시 100%로 확장 */}
+        {contentMode === 'DETAIL' && <PlaceDetail onExpand={() => sheetRef.current?.snapTo(1)} />}
+
+        {contentMode === 'LIST' && <PlaceList />}
+        {contentMode === 'SEARCH' && <SearchList />}
+        {contentMode === 'ZONE' && <ZoneBoothList />}
       </div>
     </BottomSheet>
   );
