@@ -42,6 +42,7 @@ public class FestivalService {
                                 .toList();
         }
 
+        @Cacheable(value = "festivalTop", unless = "#result.isEmpty()")
         @Timed(value = "festival.top", description = "Time taken to fetch top N festivals")
         public List<FestivalResponse> getTopFestivals(int limit) {
                 List<Festival> festivalList = festivalRepository.findTopFestivals(limit);
