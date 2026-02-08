@@ -10,7 +10,7 @@ services:
       MYSQL_USER: ssafy
       MYSQL_PASSWORD: malbul507!
     ports:
-      - "8082:3306" # Local port 8082 mapped to container port 3306 to match remote structure
+      - "3306:3306" # Local port 3306 mapped to container port 3306
 
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     restart: always
