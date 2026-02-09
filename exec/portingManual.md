@@ -60,7 +60,7 @@
     ```
 
 ### Backend
-1.  `be` 디렉토리로 이동합니다.
+1.  `be` 디렉토리로 이동합니다. (develop 브랜치)
 2.  실행 권한 부여(Linux/Mac): `chmod +x gradlew`
 3.  빌드:
     - **Linux/Mac**: `./gradlew clean bootJar -x test`
@@ -68,13 +68,13 @@
 4.  실행: `java -jar build/libs/*-SNAPSHOT.jar`
 
 ### Frontend
-1.  `fe` 디렉토리로 이동합니다.
+1.  `fe` 디렉토리로 이동합니다. (develop 브랜치)
 2.  의존성 설치: `pnpm install --frozen-lockfile`
 3.  빌드: `pnpm build`
 4.  실행: `pnpm start` (Standalone 모드 사용 시 `node server.js`)
 
 ### AI
-1.  `ai` 디렉토리로 이동합니다.
+1.  `ai` 디렉토리로 이동합니다. (develop 브랜치)
 2.  패키지 설치: `pip install -r requirements.txt`
 3.  실행: `python main.py` (또는 `uvicorn` 직접 실행)
 
