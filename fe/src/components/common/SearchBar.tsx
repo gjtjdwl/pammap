@@ -55,7 +55,7 @@ export default function SearchBar({
   return (
     <div className="mb-4">
       <div
-        className="flex items-center gap-1 rounded-full bg-white px-5 py-3"
+        className="flex items-center gap-2 rounded-full bg-white px-4 py-3"
         style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
       >
         {showBackButton && (
@@ -63,7 +63,7 @@ export default function SearchBar({
             type="button"
             onClick={handleBack}
             aria-label="뒤로 가기"
-            className="flex items-center"
+            className="flex items-center shrink-0" // shrink-0 추가 (찌그러짐 방지)
           >
             <ChevronLeft size={18} color={GRAY[700]} strokeWidth={2.5} />
           </button>
@@ -76,9 +76,16 @@ export default function SearchBar({
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           onClick={handleInputClick}
           placeholder={placeholder}
-          className="flex-1 text-sm outline-none placeholder:text-gray-400 pl-1"
+          // [수정] min-w-0 추가: Flex 컨테이너 내에서 input이 넘치지 않도록 함
+          className="flex-1 min-w-0 text-sm outline-none placeholder:text-gray-400 pl-1 bg-transparent"
         />
-        <button type="button" onClick={handleSearch} aria-label="검색">
+        <button
+          type="button"
+          onClick={handleSearch}
+          aria-label="검색"
+          // [수정] shrink-0 추가: 공간이 부족해도 버튼 사이즈 유지
+          className="shrink-0 flex items-center"
+        >
           <Search size={18} color={GRAY[700]} strokeWidth={2.5} />
         </button>
       </div>
