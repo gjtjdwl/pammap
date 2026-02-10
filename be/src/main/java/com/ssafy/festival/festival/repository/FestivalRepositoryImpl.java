@@ -63,12 +63,24 @@ public class FestivalRepositoryImpl implements FestivalRepositoryCustom {
 
         LocalDate today = LocalDate.now();
 
+        // 50km 반경 Bounding Box 계산
+        // 1도 차이 = 약 111km
+        double radiusKm = 50.0;
+        double latDiff = radiusKm / 111.0;
+        // 경도 차이는 위도에 따라 다름. 안전하게 조금 더 넓게 잡거나 계산
+        double lonDiff = radiusKm / (111.0 * Math.cos(Math.toRadians(latitude)));
+
+        Double minLat = latitude - latDiff;
+        Double maxLat = latitude + latDiff;
+        Double minLon = longitude - lonDiff;
+        Double maxLon = longitude + lonDiff;
+
         return queryFactory
                 .select(festival, distanceExpression)
                 .from(festival)
                 .where(
-                        festival.latitude.isNotNull(),
-                        festival.longitude.isNotNull(),
+                        festival.latitude.between(minLat, maxLat),
+                        festival.longitude.between(minLon, maxLon),
                         onlyOngoing ? festival.startDate.loe(today).and(festival.endDate.goe(today)) : null)
                 .orderBy(distanceExpression.asc())
                 .limit(limit)
@@ -87,8 +99,15 @@ public class FestivalRepositoryImpl implements FestivalRepositoryCustom {
         if (month == null) {
             return null;
         }
-        // startDate의 월이 month와 같거나, 기간 내에 해당 월이 포함되는지 등 로직 필요.
-        // 요구사항: "start_date의 '월(Month)'이 선택한 월과 일치하는가?" -> 단순하게 start_date 기준
-        return festival.startDate.month().eq(month);
+
+        LocalDate now = LocalDate.now();
+        int year = now.getYear();
+
+        // 사용자가 검색한 월이 현재 월보다 이전이면 내년을 검색하는 것으로 간주 (선택 사항, 여기서는 단순히 현재 연도로 처리)
+        // 로직: 해당 월의 1일 ~ 말일
+        LocalDate startOfMonth = LocalDate.of(year, month, 1);
+        LocalDate endOfMonth = startOfMonth.withDayOfMonth(startOfMonth.lengthOfMonth());
+
+        return festival.startDate.between(startOfMonth, endOfMonth);
     }
 }

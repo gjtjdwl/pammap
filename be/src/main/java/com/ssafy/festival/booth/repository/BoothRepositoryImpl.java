@@ -21,6 +21,7 @@ public class BoothRepositoryImpl implements BoothRepositoryCustom {
         return queryFactory
                 .selectFrom(booth)
                 .leftJoin(booth.boothTimes).fetchJoin() // N+1 문제 해결
+                .leftJoin(booth.boothItems, boothItem) // 명시적 조인 추가
                 .where(
                         booth.festivalId.eq(festivalId),
                         containsKeyword(keyword),
