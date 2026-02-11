@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FestivalProgramResponse } from '@/types/program';
 import { Circle, CircleDashed, CircleCheck, ChevronDown } from 'lucide-react';
-import { GRAY } from '@/utils/colors';
 
 import ProgramsItem from '@/components/festival/programs/ProgramsItem';
 
@@ -28,9 +27,7 @@ function ProgramList({
   emptyText: string;
 }) {
   return !hasPrograms(programs) ? (
-    <div className="text-[0.875rem]" style={{ color: GRAY[600] }}>
-      {emptyText}
-    </div>
+    <div className="text-[0.875rem] text-gray-600">{emptyText}</div>
   ) : (
     programs.map((program) => <ProgramsItem key={program.id} program={program} />)
   );
@@ -82,9 +79,7 @@ export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps)
                 style={{ color: '#2b6cee' }}
               />
             </div>
-            {hasPrograms(ongoingPrograms) && (
-              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
-            )}
+            {hasPrograms(ongoingPrograms) && <div className="w-0.5 flex-grow mt-2 bg-gray-300" />}
           </div>
           <div className="flex flex-col gap-[12px] flex-grow">
             <div
@@ -104,19 +99,12 @@ export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps)
         <div className="flex gap-3">
           <div className="flex flex-col items-center flex-shrink-0 w-4">
             <div className="flex items-center justify-center h-4">
-              <CircleDashed size={16} strokeWidth={2.5} style={{ color: GRAY[600] }} />
+              <CircleDashed size={16} strokeWidth={2.5} className="text-gray-600" />
             </div>
-            {hasPrograms(upcomingPrograms) && (
-              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
-            )}
+            {hasPrograms(upcomingPrograms) && <div className="w-0.5 flex-grow mt-2 bg-gray-300" />}
           </div>
           <div className="flex flex-col gap-[12px] flex-grow">
-            <div
-              className="text-[1rem] font-bold h-4 flex items-center"
-              style={{ color: GRAY[700] }}
-            >
-              예정
-            </div>
+            <div className="text-[1rem] font-bold h-4 flex items-center text-gray-700">예정</div>
             <ProgramList programs={upcomingPrograms} emptyText="예정된 프로그램이 없습니다." />
           </div>
         </div>
@@ -125,10 +113,10 @@ export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps)
         <div className="flex gap-3">
           <div className="flex flex-col items-center flex-shrink-0 w-4">
             <div className="flex items-center justify-center h-4">
-              <CircleCheck size={16} strokeWidth={2.8} style={{ color: GRAY[600] }} />
+              <CircleCheck size={16} strokeWidth={2.8} className="text-gray-600" />
             </div>
             {isCompletedOpen && hasPrograms(completedPrograms) && (
-              <div className="w-0.5 flex-grow mt-2" style={{ backgroundColor: GRAY[300] }} />
+              <div className="w-0.5 flex-grow mt-2 bg-gray-300" />
             )}
           </div>
           <div className="flex flex-col gap-[12px] flex-grow">
@@ -138,10 +126,10 @@ export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps)
               onClick={() => setIsCompletedOpen((prev) => !prev)}
               aria-expanded={isCompletedOpen}
             >
-              <div className="text-[1rem] font-bold flex items-center" style={{ color: GRAY[700] }}>
+              <div className="text-[1rem] font-bold flex items-center text-gray-700">
                 종료된 프로그램 {completedPrograms.length}건
               </div>
-              <span className="inline-flex items-center" style={{ color: GRAY[600] }}>
+              <span className="inline-flex items-center text-gray-600">
                 <ChevronDown size={18} strokeWidth={3} />
               </span>
             </button>
@@ -158,7 +146,7 @@ export default function ProgramsCard({ programs, dateLabel }: ProgramsCardProps)
               className="mt-12 text-center font-semibold"
               style={{
                 fontSize: '14px',
-                color: GRAY[600],
+                color: 'var(--color-gray-600)',
               }}
             >
               오늘의 프로그램이 모두 종료되었습니다.

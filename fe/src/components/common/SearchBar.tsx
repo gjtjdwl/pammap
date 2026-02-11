@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { ChevronLeft, Search } from 'lucide-react';
-import { GRAY } from '@/utils/colors';
 
 interface SearchBarProps {
   placeholder?: string;
@@ -65,7 +64,7 @@ export default function SearchBar({
             aria-label="뒤로 가기"
             className="flex items-center shrink-0" // shrink-0 추가 (찌그러짐 방지)
           >
-            <ChevronLeft size={18} color={GRAY[700]} strokeWidth={2.5} />
+            <ChevronLeft size={18} className="text-gray-700" strokeWidth={2.5} />
           </button>
         )}
 
@@ -86,7 +85,7 @@ export default function SearchBar({
           // [수정] shrink-0 추가: 공간이 부족해도 버튼 사이즈 유지
           className="shrink-0 flex items-center"
         >
-          <Search size={18} color={GRAY[700]} strokeWidth={2.5} />
+          <Search size={18} className="text-gray-700" strokeWidth={2.5} />
         </button>
       </div>
     </div>

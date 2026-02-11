@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { TopFestival } from '@/types/topFestival';
-import { GRAY } from '@/utils/colors';
+
 import { Calendar, MapPin, Image, Car } from 'lucide-react';
 
 interface FestivalCardProps {
@@ -22,8 +22,7 @@ export default function FestivalCard({ festival, showDistance }: FestivalCardPro
   return (
     <div
       onClick={handleClick}
-      className="flex cursor-pointer rounded-xl bg-white p-4 border"
-      style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+      className="flex cursor-pointer rounded-xl bg-white p-4 border border-gray-100 shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]"
     >
       <div className="mr-6 flex-shrink-0">
         {festival.imageUrl ? (

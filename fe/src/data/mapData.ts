@@ -38,6 +38,7 @@ export interface FacilityDataType {
   longitude: number;
   latitude: number;
 }
+
 export interface SearchResultType {
   type: string;
   id: number;

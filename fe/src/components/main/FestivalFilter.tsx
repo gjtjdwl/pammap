@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import FilterButton from '@/components/common/FilterButton';
-import { GRAY } from '@/utils/colors';
+
 import { FestivalSearchParams, Province } from '@/types/festivalSearch';
 
 // 드롭다운 옵션 및 라벨 맵핑
@@ -70,10 +70,7 @@ export default function FestivalFilter({ filters, onChange }: FestivalFilterProp
         />
 
         {isRegionOpen && (
-          <div
-            className="absolute left-0 z-10 mt-2 w-36 rounded-xl bg-white border"
-            style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-          >
+          <div className="absolute left-0 z-10 mt-2 w-36 rounded-xl bg-white border border-gray-100 shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]">
             {REGION_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -107,10 +104,7 @@ export default function FestivalFilter({ filters, onChange }: FestivalFilterProp
         />
 
         {isMonthOpen && (
-          <div
-            className="absolute left-0 z-10 mt-2 w-28 rounded-xl bg-white border"
-            style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-          >
+          <div className="absolute left-0 z-10 mt-2 w-28 rounded-xl bg-white border border-gray-100 shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]">
             {MONTH_OPTIONS.map((option) => (
               <button
                 key={option.value}
