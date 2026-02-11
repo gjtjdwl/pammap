@@ -4,7 +4,7 @@
 
 <br>
 
-<p align="center">
+<div align="center">
   <a href="https://lab.ssafy.com/s14-webmobile2-sub1/S14P11A507" target="_blank">
     <img src="https://img.shields.io/badge/GitLab-88B04B" style="margin-right: 10px;"/>
   </a>
@@ -17,11 +17,11 @@
   <a href="https://www.figma.com/design/soISICubBRNR0JQSemd6sa/A507?node-id=160-275&t=koGEF6fbbJLBg5CJ-1" target="_blank">
     <img src="https://img.shields.io/badge/Figma-88B04B" style="margin-right: 10px;"/>
   </a>
-</p>
+</div>
 
 <br>
 
-<p align="center">
+<div align="center">
   <img src="https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white" />
   <img src="https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white" />
   <img src="https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white" />
@@ -32,7 +32,7 @@
   <img src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB" />
   <img src="https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white" />
   <img src="https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E" />
-</p>
+</div>
 
 <br>
 
