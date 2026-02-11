@@ -8,10 +8,13 @@ import FestivalSearchList from '@/components/main/FestivalSearchList';
 import useGeolocationPermission from '@/hooks/useGeolocationPermission';
 
 import { LocateFixed, TrendingUp } from 'lucide-react';
-import { searchFestivals } from '@/api/festivalSearchApi';
+import {
+  getFestivalById,
+  searchFestivals,
+  getNearbyFestivals,
+  getTopFestivals,
+} from '@/api/festivalApi';
 import { useMapStore } from '@/store/useMapStore';
-import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
-import { getTopFestivals } from '@/api/topFestivalApi';
 import type { FestivalSearchParams, FestivalDataType } from '@/types/festival';
 import FestivalLoadingModal from '@/components/main/FestivalLoadingModal';
 import FestivalFilter from '@/components/main/FestivalFilter';
