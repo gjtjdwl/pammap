@@ -6,7 +6,7 @@ import { fetchBooths } from '@/api/boothApi';
 import { fetchActiveNotices } from '@/api/noticeApi';
 
 import type { FestivalProgramResponse } from '@/types/program';
-import type { FestivalDetailResponse } from '@/types/festival';
+import type { FestivalDataType } from '@/types/festival';
 
 import { useParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
@@ -42,7 +42,7 @@ export default function AdminMainPage() {
   const festivalId = params.id as string;
 
   // 축제 정보 가져오기
-  const [festival, setFestival] = useState<FestivalDetailResponse | null>(null);
+  const [festival, setFestival] = useState<FestivalDataType | null>(null);
 
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
