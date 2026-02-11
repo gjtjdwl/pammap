@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { TopFestival } from '@/types/topFestival';
 
-import { Calendar, MapPin, Image, Car } from 'lucide-react';
+import Image from 'next/image';
+import { Calendar, MapPin, Image as ImageIcon, Car } from 'lucide-react';
 
 interface FestivalCardProps {
   festival: TopFestival;
@@ -26,14 +27,18 @@ export default function FestivalCard({ festival, showDistance }: FestivalCardPro
     >
       <div className="mr-6 flex-shrink-0">
         {festival.imageUrl ? (
-          <img
-            src={`${IMAGE_BASE_URL}${festival.imageUrl}`}
-            alt={festival.name}
-            className="h-28 w-20 rounded-lg object-cover"
-          />
+          <div className="relative h-28 w-20 rounded-lg overflow-hidden">
+            <Image
+              src={`${IMAGE_BASE_URL}${festival.imageUrl}`}
+              alt={festival.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+          </div>
         ) : (
           <div className="h-28 w-20 rounded-lg bg-gray-50 flex items-center justify-center">
-            <Image className="h-8 w-8 text-gray-300" strokeWidth={1.5} aria-hidden="true" />
+            <ImageIcon className="h-8 w-8 text-gray-300" strokeWidth={1.5} aria-hidden="true" />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
 import { TopFestival } from '@/types/topFestival';
 import useGeolocationPermission from '@/hooks/useGeolocationPermission'; // 훅 임포트
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { NearbyFestival } from '@/types/nearbyFestival';
 
 interface FestivalLoadingModalProps {
@@ -177,17 +178,19 @@ export default function FestivalLoadingModal({ onClose, onUpdateList }: Festival
                   <>
                     {/* 배경: 블러 처리된 이미지 */}
                     <div className="absolute inset-0">
-                      <img
+                      <Image
                         src={`${IMAGE_BASE_URL}${nearestFestival.imageUrl}`}
-                        alt=""
-                        className="w-full h-full object-cover blur-md opacity-50 scale-110"
+                        alt="background"
+                        fill
+                        className="object-cover blur-md opacity-50 scale-110"
                       />
                     </div>
                     {/* 메인: 비율 유지하며 중앙 정렬 */}
-                    <img
+                    <Image
                       src={`${IMAGE_BASE_URL}${nearestFestival.imageUrl}`}
                       alt={nearestFestival.name}
-                      className="relative z-10 w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      fill
+                      className="relative z-10 object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </>
                 ) : (
