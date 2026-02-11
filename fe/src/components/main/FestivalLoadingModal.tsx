@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
-import { TopFestival } from '@/types/topFestival';
-import useGeolocationPermission from '@/hooks/useGeolocationPermission'; // 훅 임포트
+import { FestivalDataType } from '@/types/festival';
+import useGeolocationPermission from '@/hooks/useGeolocationPermission';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { NearbyFestival } from '@/types/nearbyFestival';
 
 interface FestivalLoadingModalProps {
   onClose: () => void;
-  onUpdateList: (festivals: NearbyFestival[]) => void;
+  onUpdateList: (festivals: FestivalDataType[]) => void;
 }
 
 // 내부 UI 단계 (PERMISSION, LOADING, RESULT) + 거절됨(DENIED)
@@ -21,7 +20,7 @@ export default function FestivalLoadingModal({ onClose, onUpdateList }: Festival
   const permissionState = useGeolocationPermission();
 
   const [step, setStep] = useState<ModalStep>('PERMISSION');
-  const [nearestFestival, setNearestFestival] = useState<NearbyFestival | null>(null);
+  const [nearestFestival, setNearestFestival] = useState<FestivalDataType | null>(null);
   // 위치 찾기 로직 (Loading -> Result)
   const startSearching = () => {
     setStep('LOADING'); // 로딩 화면 전환

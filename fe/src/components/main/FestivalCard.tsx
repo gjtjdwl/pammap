@@ -1,13 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { TopFestival } from '@/types/topFestival';
+import { FestivalDataType } from '@/types/festival';
 
 import Image from 'next/image';
 import { Calendar, MapPin, Image as ImageIcon, Car } from 'lucide-react';
 
 interface FestivalCardProps {
-  festival: TopFestival;
+  festival: FestivalDataType;
   showDistance?: boolean;
 }
 
@@ -64,7 +64,7 @@ export default function FestivalCard({ festival, showDistance }: FestivalCardPro
           <div className="flex-1">{festival.address}</div>
         </div>
 
-        {showDistance && festival.distance !== null && (
+        {showDistance && festival.distance != null && (
           <div className="text-xs text-gray-600 flex items-start gap-2">
             <div className="flex items-center gap-1 flex-shrink-0">
               <Car className="w-3.5 h-3.5 text-gray-700" />

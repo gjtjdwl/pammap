@@ -1,10 +1,10 @@
 'use client';
 
 import FestivalCard from '@/components/main/FestivalCard';
-import type { FestivalSearchResult } from '@/types/festivalSearch';
+import type { FestivalDataType } from '@/types/festival';
 
 interface FestivalSearchListProps {
-  festivals: FestivalSearchResult[];
+  festivals: FestivalDataType[];
   loading: boolean;
 }
 
