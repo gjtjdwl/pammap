@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { GRAY } from '@/utils/colors';
+
 import { Check, ChevronDown } from 'lucide-react';
 import { getFestivalById } from '@/api/festivalApi';
 import { getWeatherNow, getWeatherForecast, getWeatherRecommendation } from '@/api/weatherApi';
@@ -16,11 +16,8 @@ interface WeatherDetailCardProps {
 
 function WeatherDetailCard({ icon, label, value, unit }: WeatherDetailCardProps) {
   return (
-    <div
-      className="rounded-xl bg-white p-4 border"
-      style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-    >
-      <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: GRAY[700] }}>
+    <div className="rounded-xl bg-white p-4 border border-gray-100 shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]">
+      <div className="mb-2 flex items-center gap-2 text-sm text-gray-700">
         <span>{icon}</span>
         <span className="font-medium">{label}</span>
       </div>
@@ -111,9 +108,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       <div className="bg-gradient-to-br from-blue-50 to-white p-4 min-h-screen relative">
         <div className="fixed inset-0 flex flex-col items-center justify-center gap-6 pointer-events-none">
           <div className="w-10 h-10 border-4 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
-          <div className="text-sm font-semibold" style={{ color: GRAY[600] }}>
-            날씨 정보를 불러오는 중입니다.
-          </div>
+          <div className="text-sm font-semibold text-gray-600">날씨 정보를 불러오는 중입니다.</div>
         </div>
       </div>
     );
@@ -131,14 +126,12 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       {/* 메인 영역 */}
       <div className="mb-2">
         <div className="flex flex-col items-center py-6">
-          <div className="mt-3 mb-5 text-lg font-bold" style={{ color: GRAY[900] }}>
+          <div className="mt-3 mb-5 text-lg font-bold text-gray-900">
             {festival.address.split(' ').slice(0, 3).join(' ')}
           </div>
           <div className="mb-5 text-6xl">{getWeatherIconBySkyStatus(forecast[0]?.skyStatus)}</div>
           <div className="mb-4 text-5xl font-bold">{weatherData.temperature}°</div>
-          <div className="text-xs" style={{ color: GRAY[500] }}>
-            {formatTime(weatherData.time)} 기준
-          </div>
+          <div className="text-xs text-gray-500">{formatTime(weatherData.time)} 기준</div>
         </div>
       </div>
 
@@ -157,14 +150,10 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
       <div className="mb-6">
         <button
           onClick={handleOpenRecommendation}
-          className="w-full rounded-xl bg-white p-4 border transition-all"
-          style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
+          className="w-full rounded-xl bg-white p-4 border border-gray-100 transition-all shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]"
         >
           <div className="flex items-center justify-between">
-            <div
-              className="flex items-center gap-2 text-sm font-semibold"
-              style={{ color: GRAY[900] }}
-            >
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
               <span>🤖</span>
               <span>AI가 추천하는 오늘의 옷차림 · 준비물</span>
             </div>
@@ -174,18 +163,15 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
                 transform: isRecommendationOpen ? 'rotate(180deg)' : 'rotate(0deg)',
               }}
             >
-              <ChevronDown size={20} color={GRAY[700]} />
+              <ChevronDown size={20} className="text-gray-700" />
             </div>
           </div>
         </button>
 
         {isRecommendationOpen && (
-          <div
-            className="mt-2 rounded-xl bg-white p-4 border"
-            style={{ borderColor: GRAY[100], boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)' }}
-          >
+          <div className="mt-2 rounded-xl bg-white p-4 border border-gray-100 shadow-[0_1px_2px_0_rgba(0,0,0,0.03)]">
             {isRecommendationLoading && (
-              <div className="text-sm animate-pulse" style={{ color: GRAY[600] }}>
+              <div className="text-sm animate-pulse text-gray-600">
                 추천 정보를 생성 중입니다
                 <span className="inline-flex">
                   <span className="animate-pulse" style={{ animationDelay: '0ms' }}>
@@ -204,21 +190,11 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
             {!isRecommendationLoading && recommendation && (
               <>
                 <div className="mb-6">
-                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
-                    👔 옷차림 추천
-                  </div>
+                  <div className="mb-2 text-sm font-semibold text-gray-900">👔 옷차림 추천</div>
                   <div className="space-y-2">
                     {clothesSummary.map((item: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex gap-2 text-sm leading-relaxed"
-                        style={{ color: GRAY[700] }}
-                      >
-                        <Check
-                          size={16}
-                          className="flex-shrink-0 mt-0.5"
-                          style={{ color: GRAY[600] }}
-                        />
+                      <div key={idx} className="flex gap-2 text-sm leading-relaxed text-gray-700">
+                        <Check size={16} className="flex-shrink-0 mt-0.5 text-gray-600" />
                         <span>{item.replace(/^-\s*/, '')}</span>
                       </div>
                     ))}
@@ -226,21 +202,11 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
                 </div>
 
                 <div>
-                  <div className="mb-2 text-sm font-semibold" style={{ color: GRAY[900] }}>
-                    🎒 준비물 추천
-                  </div>
+                  <div className="mb-2 text-sm font-semibold text-gray-900">🎒 준비물 추천</div>
                   <div className="space-y-2">
                     {suppliesSummary.map((item: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex gap-2 text-sm leading-relaxed"
-                        style={{ color: GRAY[700] }}
-                      >
-                        <Check
-                          size={16}
-                          className="flex-shrink-0 mt-0.5"
-                          style={{ color: GRAY[600] }}
-                        />
+                      <div key={idx} className="flex gap-2 text-sm leading-relaxed text-gray-700">
+                        <Check size={16} className="flex-shrink-0 mt-0.5 text-gray-600" />
                         <span>{item.replace(/^-\s*/, '')}</span>
                       </div>
                     ))}
@@ -254,9 +220,7 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
 
       {/* 시간대별 예보 */}
       <div className="rounded-xl pl-1">
-        <div className="mb-4 text-sm font-semibold" style={{ color: GRAY[900] }}>
-          시간별 날씨
-        </div>
+        <div className="mb-4 text-sm font-semibold text-gray-900">시간별 날씨</div>
         <div
           className="flex gap-3 overflow-x-auto"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -265,9 +229,8 @@ export default function WeatherTab({ festivalId }: { festivalId: string }) {
             <div
               key={index}
               className={`flex min-w-[60px] flex-col items-center rounded-lg p-3 ${
-                index === 0 ? 'bg-blue-500 text-white' : 'bg-white'
+                index === 0 ? 'bg-blue-500 text-white' : 'bg-white text-gray-700'
               }`}
-              style={index !== 0 ? { color: GRAY[700] } : undefined}
             >
               <div className="mb-2 text-xs font-medium">{formatHourTime(item.time, index)}</div>
               <div className="mb-2 text-2xl">{getWeatherIconBySkyStatus(item.skyStatus)}</div>

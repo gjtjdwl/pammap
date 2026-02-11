@@ -7,7 +7,6 @@ import TopFestivalList from '@/components/main/TopFestivalList';
 import FestivalSearchList from '@/components/main/FestivalSearchList';
 import useGeolocationPermission from '@/hooks/useGeolocationPermission';
 
-import { GRAY } from '@/utils/colors';
 import { LocateFixed, TrendingUp } from 'lucide-react';
 import { searchFestivals } from '@/api/festivalSearchApi';
 import { useMapStore } from '@/store/useMapStore';
@@ -214,10 +213,7 @@ export default function HomePage() {
             {/* 상단 헤더 및 토글 버튼 */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2
-                  className="text-xl font-extrabold mb-1 flex items-center gap-1.5"
-                  style={{ color: GRAY[900] }}
-                >
+                <h2 className="text-xl font-extrabold mb-1 flex items-center gap-1.5 text-gray-900">
                   {viewMode === 'DISTANCE' ? (
                     <LocateFixed className="w-6 h-6 text-red-700" />
                   ) : (
@@ -227,7 +223,7 @@ export default function HomePage() {
                     ? '주변에서 즐기는 축제'
                     : '지금 주목받는 전국 축제 추천'}
                 </h2>
-                <p className="text-sm font-medium" style={{ color: GRAY[600] }}>
+                <p className="text-sm font-medium text-gray-600">
                   {viewMode === 'DISTANCE'
                     ? '현재 사용자의 위치 기준 가까운 축제 추천'
                     : '문화체육관광부 제공 방문객 수 기준 선정'}
