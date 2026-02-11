@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import Image from 'next/image';
 import { useMapStore } from '@/store/useMapStore';
 import { fetchBooth, fetchBoothItem } from '@/api/boothApi'; // fetchBoothItem 추가
 import useNavigation from '@/hooks/useNavigation';
@@ -108,11 +109,15 @@ export default function PlaceDetail({ onExpand }: PlaceDetailProps) {
                   className="flex gap-3 p-3 border border-gray-100 rounded-xl bg-gray-50/50"
                 >
                   {item.imageUrl && (
-                    <img
-                      src={`${IMAGE_BASE_URL}${item.imageUrl}`}
-                      alt={item.itemName}
-                      className="w-20 h-20 object-cover rounded-lg flex-shrink-0 bg-gray-200"
-                    />
+                    <div className="relative w-20 h-20 flex-shrink-0">
+                      <Image
+                        src={`${IMAGE_BASE_URL}${item.imageUrl}`}
+                        alt={item.itemName}
+                        fill
+                        className="object-cover rounded-lg bg-gray-200"
+                        sizes="80px"
+                      />
+                    </div>
                   )}
                   <div className="flex flex-col justify-center">
                     <div className="font-bold text-gray-900">{item.itemName}</div>
