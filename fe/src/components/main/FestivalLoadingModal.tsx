@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
+import { getNearbyFestivals } from '@/api/festivalApi';
 import { FestivalDataType } from '@/types/festival';
 import useGeolocationPermission from '@/hooks/useGeolocationPermission';
 import { useRouter } from 'next/navigation';
