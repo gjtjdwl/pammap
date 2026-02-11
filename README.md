@@ -1,4 +1,6 @@
-![메인 이미지](docs\images\logo.png)
+<p align="center">
+  <img src="./docs/images/logo.png" />
+</p>
 
 <br>
 
