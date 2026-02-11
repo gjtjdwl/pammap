@@ -12,22 +12,19 @@ import { searchFestivals } from '@/api/festivalSearchApi';
 import { useMapStore } from '@/store/useMapStore';
 import { getNearbyFestivals } from '@/api/nearbyFestivalApi';
 import { getTopFestivals } from '@/api/topFestivalApi';
-import type { FestivalSearchParams, FestivalSearchResult } from '@/types/festivalSearch';
-import type { TopFestival } from '@/types/topFestival';
+import type { FestivalSearchParams, FestivalDataType } from '@/types/festival';
 import FestivalLoadingModal from '@/components/main/FestivalLoadingModal';
-
 import FestivalFilter from '@/components/main/FestivalFilter';
-import { NearbyFestival } from '@/types/nearbyFestival';
 
 export default function HomePage() {
   const [filters, setFilters] = useState<FestivalSearchParams>({});
-  const [festivals, setFestivals] = useState<FestivalSearchResult[]>([]);
+  const [festivals, setFestivals] = useState<FestivalDataType[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const [topFestivals, setTopFestivals] = useState<TopFestival[]>([]);
+  const [topFestivals, setTopFestivals] = useState<FestivalDataType[]>([]);
   const [topLoading, setTopLoading] = useState(true);
 
-  const [nearbyFestivals, setNearbyFestivals] = useState<NearbyFestival[]>([]);
+  const [nearbyFestivals, setNearbyFestivals] = useState<FestivalDataType[]>([]);
   const [nearbyLoading, setNearbyLoading] = useState(false);
 
   const [viewMode, setViewMode] = useState<'POPULAR' | 'DISTANCE'>('POPULAR');
@@ -143,8 +140,8 @@ export default function HomePage() {
   };
 
   // 모달 성공 (위치 찾음) -> 데이터 업데이트 & 거리순 뷰 유지
-  const handleUpdateList = (nearbyData: NearbyFestival[]) => {
-    setNearbyFestivals(nearbyData);
+  const handleUpdateList = (newFestivals: FestivalDataType[]) => {
+    setNearbyFestivals(newFestivals);
     setNearbyLoading(false);
     setViewMode('DISTANCE');
     // setShowLocationModal(false); // 모달 자체 Close 버튼 등에서 처리됨
@@ -257,9 +254,7 @@ export default function HomePage() {
           </div>
 
           <TopFestivalList
-            festivals={
-              viewMode === 'DISTANCE' ? (nearbyFestivals as unknown as TopFestival[]) : topFestivals
-            }
+            festivals={viewMode === 'DISTANCE' ? nearbyFestivals : topFestivals}
             loading={viewMode === 'DISTANCE' ? nearbyLoading : topLoading}
             showDistance={viewMode === 'DISTANCE'}
           />

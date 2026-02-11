@@ -1,10 +1,10 @@
 'use client';
 
-import { TopFestival } from '@/types/topFestival';
+import { FestivalDataType } from '@/types/festival';
 import FestivalCard from '@/components/main/FestivalCard';
 
 interface TopFestivalListProps {
-  festivals: TopFestival[];
+  festivals: FestivalDataType[];
   loading: boolean;
   showDistance?: boolean;
 }

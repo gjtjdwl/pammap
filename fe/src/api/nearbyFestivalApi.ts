@@ -1,7 +1,7 @@
 // src/api/nearbyFestivalApi.ts
 
 import api from '@/api/axios';
-import { NearbyFestivalResponse } from '@/types/nearbyFestival';
+import { FestivalDataType } from '@/types/festival';
 
 interface NearbyFestivalApiResponse<T> {
   status: string;
@@ -13,10 +13,10 @@ interface NearbyFestivalApiResponse<T> {
 export const getNearbyFestivals = async (
   latitude: number,
   longitude: number,
-): Promise<NearbyFestivalResponse | null> => {
+): Promise<FestivalDataType[] | null> => {
   try {
-    const res = await api.get<NearbyFestivalApiResponse<NearbyFestivalResponse>>(
-      '/festivals/map/nearby',
+    const { data: resData } = await api.get<NearbyFestivalApiResponse<FestivalDataType[]>>(
+      '/festivals/nearby',
       {
         params: {
           latitude,
@@ -24,10 +24,10 @@ export const getNearbyFestivals = async (
         },
       },
     );
-    if (res.data.status !== 'SUCCESS') {
-      throw new Error(res.data.message);
+    if (resData.status !== 'SUCCESS') {
+      throw new Error(resData.message);
     }
-    return res.data.data;
+    return resData.data;
   } catch (error) {
     console.error('근처 축제 목록 조회 실패:', error);
     return null;

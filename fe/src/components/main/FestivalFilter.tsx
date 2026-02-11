@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import FilterButton from '@/components/common/FilterButton';
 
-import { FestivalSearchParams, Province } from '@/types/festivalSearch';
+import { FestivalSearchParams, Province } from '@/types/festival';
 
 // 드롭다운 옵션 및 라벨 맵핑
 const PROVINCE_LABEL_MAP: Record<Province, string> = {
