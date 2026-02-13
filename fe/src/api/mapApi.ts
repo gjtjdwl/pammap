@@ -1,4 +1,4 @@
-import { FacilityDataType, SearchResultType, ZoneDataType } from '@/data/mapData';
+import { FacilityDataType, SearchResultType, ZoneDataType } from '@/types/map';
 import { AxiosInstance } from 'axios';
 import api from '@/api/axios';
 

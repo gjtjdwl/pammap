@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ZoneDataType, FacilityDataType } from '@/data/mapData';
+import { ZoneDataType, FacilityDataType, BoothDataType } from '@/types/map';
 
 interface LocationType {
   lat: number;
@@ -28,8 +28,8 @@ interface MapState {
   zones: ZoneDataType[];
   setZones: (zones: ZoneDataType[]) => void;
 
-  facilities: FacilityDataType[];
-  setFacilities: (facilities: FacilityDataType[]) => void;
+  facilities: (FacilityDataType | BoothDataType)[];
+  setFacilities: (facilities: (FacilityDataType | BoothDataType)[]) => void;
 
   navigation: NavigationType | null;
   setNavigation: (nav: NavigationType | null) => void;
@@ -37,14 +37,14 @@ interface MapState {
   searchKeyword: string;
   setSearchKeyword: (keyword: string) => void;
 
-  searchResults: FacilityDataType[];
-  setSearchResults: (results: FacilityDataType[]) => void;
+  searchResults: (FacilityDataType | BoothDataType)[];
+  setSearchResults: (results: (FacilityDataType | BoothDataType)[]) => void;
 
   selectedZoneId: number | null;
   setSelectedZoneId: (zoneId: number | null) => void;
 
-  zoneBooths: FacilityDataType[];
-  setZoneBooths: (booths: FacilityDataType[]) => void;
+  zoneBooths: BoothDataType[];
+  setZoneBooths: (booths: BoothDataType[]) => void;
 }
 
 // 스토어 생성

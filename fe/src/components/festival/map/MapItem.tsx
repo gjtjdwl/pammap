@@ -9,7 +9,7 @@ import useGeolocation from '@/hooks/useGeolocation';
 import { useMapStore } from '@/store/useMapStore';
 import { mapapi } from '@/api/mapApi';
 import { fetchBooths } from '@/api/boothApi';
-import { FacilityDataType, SpotType } from '@/data/mapData';
+import { FacilityDataType, SpotType, BoothDataType } from '@/types/map';
 import useDrawMarker from '@/hooks/useDrawMarker';
 import MapCategoryList from './MapCategoryList';
 import useDrawRoute from '@/hooks/useDrawLine';
@@ -63,7 +63,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
         // 부스 데이터 로딩
         const boothData = await fetchBooths(festivalId);
         // facilityData와 동일한 타입으로 변환
-        const formattedBooths: FacilityDataType[] = (boothData || []).map((booth) => ({
+        const formattedBooths: BoothDataType[] = (boothData || []).map((booth) => ({
           id: booth.boothId,
           name: booth.boothName,
           category: 'BOOTH',
@@ -126,7 +126,7 @@ export default function MapItem({ festivalId }: MapItemProps) {
       try {
         const booths = await fetchBooths(festivalId, String(zoneId));
 
-        const formattedBooths: FacilityDataType[] = (booths || []).map((booth) => ({
+        const formattedBooths: BoothDataType[] = (booths || []).map((booth) => ({
           id: booth.boothId,
           name: booth.boothName,
           category: 'BOOTH',

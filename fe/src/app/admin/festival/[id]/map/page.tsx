@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { ImagePoint, MapPoint } from '@/types/adminMap';
 import api from '@/api/axios';
-import { ZoneDataType } from '@/data/mapData';
+import { ZoneDataType } from '@/types/map';
 
 // --- 타입 ---
 interface Zone {
