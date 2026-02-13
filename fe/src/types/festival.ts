@@ -1,9 +1,3 @@
-// 축제 세부 정보 데이터 API 응답 내 이미지 정보
-export interface FestivalImage {
-  imageUrl: string;
-  type: 'MAIN';
-}
-
 // 지역 코드 타입
 export type Province =
   | 'GYEONGGI'
