@@ -1,7 +1,7 @@
 import { useMapStore } from '@/store/useMapStore';
 import { getDistance } from '@/utils/mapUtils';
 import { getRoute } from '@/api/tmapApi';
-import { FacilityDataType } from '@/data/mapData';
+import { FacilityDataType, BoothDataType } from '@/types/map';
 
 export default function useNavigation() {
   const {
@@ -106,7 +106,7 @@ export default function useNavigation() {
   };
 
   // 특정 장소로 바로 길찾기
-  const navigateDirectly = async (place: FacilityDataType) => {
+  const navigateDirectly = async (place: FacilityDataType | BoothDataType) => {
     if (!myLocation) {
       alert('현재 위치를 찾을 수 없어 길찾기를 할 수 없습니다.\n위치 권한을 확인해주세요.');
       return;

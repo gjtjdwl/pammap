@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, RefObject, useRef } from 'react';
-import { ZoneDataType, FacilityDataType, SpotType } from '@/data/mapData';
+import { ZoneDataType, FacilityDataType, SpotType, BoothDataType } from '@/types/map';
 import { getPolygonCenter, createTextMarker } from '@/utils/mapUtils';
 import { NavigationType } from '@/store/useMapStore';
 const POLYGON_COLORS = [
@@ -15,14 +15,14 @@ const POLYGON_COLORS = [
 
 // 마커 객체에 커스텀 데이터를 넣기 위한 타입 확장
 export interface CustomMarker extends naver.maps.Marker {
-  customData?: FacilityDataType;
+  customData?: FacilityDataType | BoothDataType;
 }
 
 interface UseInitializeMapProps {
   map: naver.maps.Map | null;
   zones: ZoneDataType[];
   labelMarkersRef: RefObject<naver.maps.Marker[]>;
-  setSelectedPlace: (place: FacilityDataType | null) => void;
+  setSelectedPlace: (place: FacilityDataType | BoothDataType | null) => void;
   setNavigation: (nav: NavigationType | null) => void;
   onZoneClick: (zoneId: number) => void;
   selectedZoneId?: number | null;

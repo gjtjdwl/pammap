@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useMapStore } from '@/store/useMapStore';
 import { isPointInPolygon } from '@/utils/mapUtils';
 import { MapPin, ChevronRight } from 'lucide-react';
-import { ZoneDataType } from '@/data/mapData';
+import { ZoneDataType } from '@/types/map';
 
 interface CurrentZoneCardProps {
   onZoneClick: (zoneId: number) => void;

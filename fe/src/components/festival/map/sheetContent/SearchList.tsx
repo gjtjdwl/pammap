@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useMapStore } from '@/store/useMapStore';
 import { getDistance, formatDistance, moveMapToOffset } from '@/utils/mapUtils';
 import { mapapi } from '@/api/mapApi';
-import { FacilityDataType, SearchResultType } from '@/data/mapData';
+import { FacilityDataType, SearchResultType, BoothDataType } from '@/types/map';
 
 export default function SearchList() {
   const { searchKeyword, myLocation, setSelectedPlace, map, searchResults, setSearchResults } =
@@ -56,30 +56,40 @@ export default function SearchList() {
     return () => clearTimeout(debounceTimer);
   }, [searchKeyword, festivalId, myLocation]);
 
-  const transformSearchResultToFacility = (result: SearchResultType): FacilityDataType => {
-    return {
+  const transformSearchResultToFacility = (
+    result: SearchResultType,
+  ): FacilityDataType | BoothDataType => {
+    const isBooth = ![
+      'TOILET',
+      'PARKING',
+      'REST_AREA',
+      'INFORMATION_CENTER',
+      'FIRST_AID',
+      'WHEELCHAIR_RENTAL',
+      'NURSING_ROOM',
+    ].includes(result.category);
+
+    const baseData = {
       id: result.id,
       name: result.name,
-      // API 카테고리와 프론트엔드 카테고리 매핑 (없을경우 BOOTH로 default 처리)
-      category: [
-        'TOILET',
-        'PARKING',
-        'REST_AREA',
-        'INFORMATION_CENTER',
-        'FIRST_AID',
-        'WHEELCHAIR_RENTAL',
-        'NURSING_ROOM',
-      ].includes(result.category)
-        ? (result.category as FacilityDataType['category'])
-        : 'BOOTH',
+      category: (isBooth ? 'BOOTH' : result.category) as FacilityDataType['category'],
       content: result.description || '',
-      startTime: '', // 검색 결과에서 제공되지 않는 경우 빈 값
-      endTime: '',
-      startDate: '',
-      endDate: '',
       latitude: result.latitude,
       longitude: result.longitude,
     };
+
+    if (isBooth) {
+      return {
+        ...baseData,
+        category: 'BOOTH',
+        startTime: '',
+        endTime: '',
+        startDate: '',
+        endDate: '',
+      } as BoothDataType;
+    }
+
+    return baseData as FacilityDataType;
   };
 
   return (

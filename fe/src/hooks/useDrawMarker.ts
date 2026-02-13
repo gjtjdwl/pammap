@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { FacilityDataType } from '@/data/mapData';
+import { FacilityDataType, BoothDataType } from '@/types/map';
 import { getMarkerContent, getAnchorPoint } from '@/utils/mapUtils';
 import { CustomMarker } from './useInitializeMap'; // 인터페이스 재사용
 
 interface UseMarkerManagerProps {
   map: naver.maps.Map | null;
-  facilities: FacilityDataType[]; // 필터링된 시설 목록
-  setSelectedPlace: (place: FacilityDataType | null) => void;
+  facilities: (FacilityDataType | BoothDataType)[]; // 필터링된 시설 목록
+  setSelectedPlace: (place: FacilityDataType | BoothDataType | null) => void;
   setNavigation: (nav: any | null) => void;
 }
 
