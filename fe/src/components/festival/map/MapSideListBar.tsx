@@ -3,11 +3,11 @@ import { useState, useRef } from 'react';
 import { X } from 'lucide-react';
 import BottomSheet, { BottomSheetRef } from '@/components/common/BottomSheet';
 
-import PlaceList from './sheetContent/PlaceList';
-import PlaceDetail from './sheetContent/PlaceDetail';
-import RouteNavigation from './sheetContent/NavigationDetail';
-import SearchList from './sheetContent/SearchList';
-import ZoneBoothList from './sheetContent/ZoneBoothList';
+import PlaceList from './bottomSheetContent/PlaceList';
+import PlaceDetail from './bottomSheetContent/PlaceDetail';
+import RouteNavigation from './bottomSheetContent/NavigationDetail';
+import SearchList from './bottomSheetContent/SearchList';
+import ZoneBoothList from './bottomSheetContent/ZoneBoothList';
 
 export default function MapSideListBar() {
   const {

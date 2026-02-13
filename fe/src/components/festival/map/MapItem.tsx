@@ -40,14 +40,12 @@ export default function MapItem({ festivalId }: MapItemProps) {
     searchKeyword,
     setSearchKeyword,
     searchResults,
-    // Zone selection state
     selectedZoneId,
     setSelectedZoneId,
     setZoneBooths,
     zoneBooths,
   } = useMapStore();
 
-  const [isZoneCardVisible, setIsZoneCardVisible] = useState(false);
   const labelMarkersRef = useRef<naver.maps.Marker[]>([]);
 
   // 축제장 데이터 로딩

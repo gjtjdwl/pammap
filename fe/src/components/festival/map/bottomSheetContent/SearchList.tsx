@@ -1,4 +1,4 @@
-// src/components/festival/map/sheetContent/SearchList.tsx
+// src/components/festival/map/bottomSheetContent/SearchList.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
