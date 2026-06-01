@@ -5,23 +5,6 @@
 <br>
 
 <div align="center">
-  <a href="https://lab.ssafy.com/s14-webmobile2-sub1/S14P11A507" target="_blank">
-    <img src="https://img.shields.io/badge/GitLab-88B04B" style="margin-right: 10px;"/>
-  </a>
-  <a href="https://ssafy.atlassian.net/projects/S14P11A507" target="_blank">
-    <img src="https://img.shields.io/badge/Jira-88B04B" style="margin-right: 10px;"/>
-  </a>
-  <a href="https://www.notion.so/2e9c4d7bd3e480f682c3f8fd5acc209a?source=copy_link" target="_blank">
-    <img src="https://img.shields.io/badge/Notion-88B04B" style="margin-right: 10px;"/>
-  </a>
-  <a href="https://www.figma.com/design/soISICubBRNR0JQSemd6sa/A507?node-id=160-275&t=koGEF6fbbJLBg5CJ-1" target="_blank">
-    <img src="https://img.shields.io/badge/Figma-88B04B" style="margin-right: 10px;"/>
-  </a>
-</div>
-
-<br>
-
-<div align="center">
   <img src="https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white" />
   <img src="https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white" />
   <img src="https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white" />
@@ -45,7 +28,7 @@
 
 ### 주요 기능
 
-###📍 GPS 기반 모바일 스마트 지도
+### 📍 GPS 기반 모바일 스마트 지도
 
 현재 위치를 기준으로 주변에서 진행 중인 축제를 추천합니다.
 
